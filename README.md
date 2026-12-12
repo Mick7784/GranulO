@@ -10,8 +10,6 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 [**Télécharger le projet en ZIP**](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
-**Vous avez déjà installé Pellet Level ?** [Passez à GranulO](#migration) pour utiliser la nouvelle adresse `granulo.local`.
-
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
   <img src="docs/images/reglages.png" width="265" alt="Réglages de consommation, de capacité et de seuil, puis boutons pour le zéro et le plein">
@@ -261,14 +259,9 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 | Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 2 à 120 cm pour le plein. |
 | Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, rejoignez le réseau de secours et reprenez l’étape 5. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
 
-<a id="migration"></a>
+## Mettre à jour GranulO
 
-## Mettre à jour la carte ou passer de Pellet Level à GranulO
-
-1. Notez vos réglages dans **Configuration** et conservez une copie privée de votre ancien dossier, en particulier de `secrets.yaml`.
-2. Extrayez le [nouveau ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) dans un autre dossier. Copiez-y votre `secrets.yaml`, à côté de `installer.py`.
-3. Rebranchez la carte en USB et reprenez l’étape 4 avec le même profil. Pour Home Assistant, utilisez [la procédure avec `--ha`](docs/home-assistant.md). Télécharger le ZIP seul ne change rien sur la carte.
-4. Après le redémarrage, remplacez `pellet-level.local` par **[http://granulo.local/](http://granulo.local/)** dans vos favoris. Si la carte attend vos identifiants Wi-Fi, suivez l’étape 5 avec **granulo fallback**. Vérifiez le zéro, le plein, la capacité, le seuil et la consommation.
+Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Reprenez l’étape 4 avec le même profil, puis vérifiez vos réglages sur [granulo.local](http://granulo.local/).
 
 **Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
 
