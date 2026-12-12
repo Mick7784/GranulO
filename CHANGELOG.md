@@ -2,7 +2,11 @@
 
 [Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
 
-## En préparation
+## [v2.0.0](https://github.com/Mick7784/GranulO/releases/tag/v2.0.0) · 12 décembre 2026
+
+**Rupture de compatibilité.** Le serveur dédié remplace les routes web ESPHome. Les configurations manuelles exigent le composant GranulO et deux clés de consultation supplémentaires. Conservez vos clés Wi-Fi et API. [Migration et installation](README.md) · [Home Assistant](docs/home-assistant.md).
+
+Les contrôles logiciels et les compilations couvrent les profils autonome et Home Assistant. La validation sur carte physique reste à faire. HTTPS est expérimental et facultatif.
 
 - Symbole officiel sur la jauge, le portail Wi-Fi et la page de reconnexion. Trémie couleur bois, alerte orange et graphique distinct, côte à côte sur grand écran. La démonstration inclut deux historiques simulés.
 
@@ -32,4 +36,4 @@ Première version stable de GranulO pour ESP32-C3 et TOF400C.
 
 ## Numérotation des versions
 
-À partir de v1.0.0, une correction compatible donnerait v1.0.1, une nouvelle fonctionnalité compatible v1.1.0 et un changement incompatible v2.0.0.
+À partir de v2.0.0, une correction compatible donnerait v2.0.1, une nouvelle fonctionnalité compatible v2.1.0 et un changement incompatible v3.0.0.

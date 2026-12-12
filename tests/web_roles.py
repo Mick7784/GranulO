@@ -15,7 +15,9 @@ wifi_html = build_page(component / "wifi.html", False)
 def serve(route, page):
     source, policy = page
     route.fulfill(body=source, content_type="text/html; charset=utf-8",
-                  headers={"Content-Security-Policy": policy})
+                  headers={"Content-Security-Policy": policy, "Referrer-Policy": "no-referrer",
+                           "Cache-Control": "no-store", "X-Frame-Options": "DENY",
+                           "X-Content-Type-Options": "nosniff"})
 
 
 with sync_playwright() as pw:
@@ -64,6 +66,24 @@ with sync_playwright() as pw:
     assert writes == [{"r": 0.8}]
     page.click("#view")
     expect(page.locator("#hours")).to_have_text("12 h 00")
+    page.click("#setup")
+    for field, button, value in [("capacity", "saveCap", "20"), ("alert", "saveAlert", "25")]:
+        page.fill("#" + field, value)
+        page.click("#" + button)
+        expect(page.locator("#note")).to_contain_text("confirmé")
+    page.click("#empty")
+    expect(page.locator("#zero")).to_have_text("28 cm")
+    data.update(d=12.4)
+    expect(page.locator("#distance")).to_contain_text("12,4", timeout=8000)
+    page.click("#full")
+    expect(page.locator("#max")).to_have_text("12,5 cm")
+    assert writes == [{"r": 0.8}, {"c": 20}, {"t": 25}, {"e": 28}, {"f": 12.5}]
+    data.update(ok=False)
+    expect(page.locator("#empty")).to_be_disabled(timeout=8000)
+    expect(page.locator("#full")).to_be_disabled()
+    page.click("#view")
+    for field in ("pct", "hours", "mass", "missing"):
+        expect(page.locator("#" + field)).to_have_text("—")
 
     page.route("http://secours.test/wifi", lambda route: serve(route, wifi_html))
     page.goto("http://secours.test/wifi")

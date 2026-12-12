@@ -113,7 +113,8 @@ async def to_code(config):
         for index, entity in enumerate(config[key]):
             cg.add(var.bind_entity(index, await cg.get_variable(entity)))
     cg.add(var.health(await cg.get_variable(config["health"])))
-    cg.add(var.page(0, *page(Path(CORE.relative_config_path("pellet.js")), True)))
+    # Toujours utiliser la jauge de la même révision que le serveur, y compris via Git.
+    cg.add(var.page(0, *page(Path(__file__).resolve().parents[2] / "pellet.js", True)))
     cg.add(var.page(1, *page(Path(__file__).with_name("wifi.html"), False)))
     for i, (name, mime) in enumerate(ASSETS):
         data = asset_bytes(name)

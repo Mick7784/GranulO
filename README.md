@@ -9,7 +9,7 @@
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
 > [!IMPORTANT]
-> Les deux comptes, le portail de cinq minutes et l’installation mobile sont en cours de validation sur ESP32-C3. Le ZIP stable v1.0.0 utilise encore l’ancienne interface. Pour installer une version, suivez le guide inclus dans son dossier. [Voir le bilan de sécurité et les essais à effectuer](docs/securite.md).
+> **Passage de la v1 à la v2** — Sauvegardez vos fichiers privés et notez votre calibration. Extrayez tout le nouveau dossier, copiez-y votre `secrets.yaml` et relancez l’assistant avec le même profil. Il complète les anciens fichiers simples avec un compte de consultation. Pour un YAML manuel, ajoutez les deux clés `pellet_view_username` et `pellet_view_password` du [modèle](secrets.exemple.txt). Les anciennes routes web génériques ont disparu. [Bilan logiciel et essais matériels restant à réaliser](docs/securite.md).
 
 [**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
@@ -133,7 +133,7 @@ Vérifiez qu’aucune soudure ne relie deux pastilles voisines, surtout près de
 
 ## 3. Préparer l’ordinateur
 
-1. Pour un premier montage, [téléchargez la version stable](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) puis ouvrez son `README.md`. Pour essayer les nouveaux accès sur une carte de test, ouvrez la branche qui contient ce guide sur GitHub puis choisissez **Code → Download ZIP**. Poursuivez ici avec ce dossier.
+1. [Téléchargez la version stable](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) puis ouvrez son `README.md`. Suivez le guide de la version téléchargée.
 
 2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml`, `pellet.js` et le dossier `components` sont côte à côte. Conservez tout le sous-dossier `components/granulo_web`.
 3. Installez Python en suivant les indications ci-dessous. L’assistant installera [ESPHome 2026.11.3](https://pypi.org/project/esphome/2026.11.3/) dans un dossier réservé au projet. Aucune ligne de code à modifier.

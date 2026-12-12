@@ -74,7 +74,7 @@ Les quatre compilations suivantes utilisent des accès fictifs, les icônes et l
 
 Les tests Chrome sur une origine locale de développement contrôlent le manifeste, les dimensions des icônes, les critères d’installation, les guides et la reconnexion. Le service worker traite uniquement les ouvertures de la jauge. En cas d’échec réseau, il fournit une page de reconnexion sans mesure. Il ne met en cache ni la jauge ni les réponses du capteur et n’intercepte aucune écriture. L’installation par le système du téléphone et les échanges TLS sur la carte restent à tester.
 
-## Vérifications avant diffusion stable
+## Essais matériels à réaliser
 
 La revue de code, la compilation des deux profils, l’inspection des options du firmware et les tests du navigateur avec données simulées ont été réalisés sur ordinateur. Les tests de politique d’accès emploient les mêmes fonctions C++ que la carte. Le comportement radio, l’authentification complète sur ESP-IDF et les écritures sur la carte nécessitent les essais suivants.
 
