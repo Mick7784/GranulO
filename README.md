@@ -27,6 +27,8 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 ## 1. Réunir le matériel
 
+**Liens affiliés Amazon.** En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. Vous pouvez aussi utiliser du matériel équivalent que vous possédez déjà.
+
 | Quantité | Matériel pour la version Wi-Fi | Point à vérifier |
 |---|---|---|
 | 1 | **ESP32-C3 Super Mini** | Prise USB-C et broches 5, 6 et 7 accessibles. Pour le boîtier Compact, prenez la carte sans barrettes de broches soudées. |
@@ -35,7 +37,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 | 1 bobine | **Étain à souder** | Choisissez du fil de soudure pour électronique. Prévoyez aussi un fer à souder et une pince à dénuder. |
 | 1 | **Câble USB-C** | Le câble doit transférer des données pour la programmation. Un câble de charge seul peut allumer la carte sans la faire apparaître sur l’ordinateur. |
 | 1 | **Alimentation USB** | Alimentation 5 V reliée à la prise USB-C de la carte après programmation. Le capteur reçoit le 3,3 V de la carte. |
-| 1 | **Gaine** | Elle regroupe les cinq fils. Si vous imprimez les boîtiers, visez un diamètre extérieur de 5 mm côté ESP32-C3 et 4 mm côté capteur au niveau des serre-câbles. |
+| 1 | **Gaine** · [Amazon](https://link.amazon/B01i5FYby) (lien rémunéré) | Gaine tressée extensible ETOPARS en PET, 4 mm × 10 m. Coupez la longueur utile. Vérifiez le diamètre du faisceau une fois gainé, environ 4 mm au capteur et 5 mm au serre-câble de l’ESP32-C3. |
 
 Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un téléphone et une box Wi-Fi acceptant le **2,4 GHz**. La carte et le téléphone doivent pouvoir communiquer sur le même réseau.
 
