@@ -2,7 +2,22 @@
 
 [Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
 
-## En préparation
+## [v2.0.0](https://github.com/Mick7784/GranulO/releases/tag/v2.0.0) · 12 décembre 2026
+
+**Rupture de compatibilité.** Le serveur dédié remplace les routes web ESPHome. Les configurations manuelles exigent le composant GranulO et deux clés de consultation supplémentaires. Conservez vos clés Wi-Fi et API. [Migration et installation](README.md) · [Home Assistant](docs/home-assistant.md).
+
+Les contrôles logiciels et les compilations couvrent les profils autonome et Home Assistant. La validation sur carte physique reste à faire. HTTPS est expérimental et facultatif.
+
+- Symbole officiel sur la jauge, le portail Wi-Fi et la page de reconnexion. Trémie couleur bois, alerte orange et graphique distinct, côte à côte sur grand écran. La démonstration inclut deux historiques simulés.
+
+- Bouton « Ajouter à mon téléphone » en consultation, guides Android et iPhone, icônes GranulO et [application web installable en HTTPS](docs/mobile.md). En cas de coupure, la page de reconnexion ne conserve aucune mesure.
+- Option expérimentale `--https` pour les deux profils, avec certificat individuel fourni par l’utilisateur et vérification de l’adresse de secours.
+- Vérification de la séparation des clés Wi-Fi, web et de secours lors de la configuration et des changements de réseau.
+
+- Deux comptes web distincts, avec lecture seule au quotidien et cinq réglages réservés à l’administration.
+- Portail de secours de cinq minutes, réouverture par BOOT hors connexion et suppression du chargement de firmware dans le navigateur.
+- Mise à jour USB en autonome. Chiffrement obligatoire des mises à jour réseau sur le profil Home Assistant. La clé Wi-Fi saisie via ce profil reste temporairement en mémoire sans publication de son état.
+- [Bilan de sécurité, étude HTTPS et essais sur carte](docs/securite.md).
 
 - Montage des deux manchons thermorétractables, raccourcis sur téléphone et précautions d’accès au réseau local.
 - Deux formulaires pour signaler un problème ou proposer une amélioration.
@@ -21,4 +36,4 @@ Première version stable de GranulO pour ESP32-C3 et TOF400C.
 
 ## Numérotation des versions
 
-À partir de v1.0.0, une correction compatible donnerait v1.0.1, une nouvelle fonctionnalité compatible v1.1.0 et un changement incompatible v2.0.0.
+À partir de v2.0.0, une correction compatible donnerait v2.0.1, une nouvelle fonctionnalité compatible v2.1.0 et un changement incompatible v3.0.0.

@@ -1,6 +1,7 @@
 substitutions:
   name: granulo
   friendly_name: GranulO
+  granulo_https: "false"
   # Adapter ces trois broches au câblage.
   sda_pin: GPIO6
   scl_pin: GPIO7
@@ -18,33 +19,45 @@ esp32:
   board: esp32-c3-devkitm-1
   framework:
     type: esp-idf
+    sdkconfig_options:
+      CONFIG_HTTPD_MAX_REQ_HDR_LEN: "2048"
 
 logger:
+  level: WARN
 
-web_server:
-  port: 80
-  version: 3
-  js_url: ""
-  css_url: ""
-  js_include: pellet.js
-  log: false
-  ota: false
-  auth:
-    type: digest
-    username: !secret pellet_web_username
-    password: !secret pellet_web_password
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [granulo_web]
+
+granulo_web:
+  id: granulo
+  hostname: ${name}
+  https: ${granulo_https}
+  admin_user: !secret pellet_web_username
+  admin_password: !secret pellet_web_password
+  viewer_user: !secret pellet_view_username
+  viewer_password: !secret pellet_view_password
+  ap_password: !secret fallback_ap_password
+  settings: [reference_rate, capacity_kg, low_threshold, dist_empty, dist_full]
+  readings: [level_pct, pellet_kg, pellet_distance, quality_pct, signal_db, drop_count]
+  texts: [day_log, week_log, current_ssid, local_ip]
+  health: distance_ok
 
 wifi:
+  min_auth_mode: WPA2
+  reboot_timeout: 0s
   post_connect_roaming: false
   power_save_mode: none
   on_disconnect:
     - lambda: 'id(wifi_drops) += 1;'
   output_power: 8.5dB
   ap:
+    ap_timeout: 0s
     ssid: "${name} fallback"
     password: !secret fallback_ap_password
 
-captive_portal:
 
 i2c:
   sda: ${sda_pin}
@@ -118,7 +131,7 @@ interval:
     then:
       - if:
           condition:
-            lambda: 'return millis() - id(last_ok_ms) > 5UL * 60UL * 1000UL;'
+            lambda: 'return wifi::global_wifi_component->has_sta() && !id(granulo).rescue_open() && millis() - id(last_ok_ms) > 5UL * 60UL * 1000UL;'
           then:
             - logger.log:
                 level: WARN
@@ -132,6 +145,7 @@ interval:
 # Réglages initiaux, modifiables depuis la page Configuration.
 number:
   - platform: template
+    id: reference_rate
     name: "Consommation de référence"
     unit_of_measurement: "kg/h"
     min_value: 0.01
@@ -267,12 +281,14 @@ sensor:
       return pct / 100.0f * id(capacity_kg).state;
 
   - platform: wifi_signal
+    id: signal_db
     name: "Signal WiFi"
     device_id: dev_esp
     entity_category: diagnostic
     update_interval: 60s
 
   - platform: template
+    id: drop_count
     name: "Coupures WiFi"
     device_id: dev_esp
     icon: mdi:wifi-alert
@@ -283,6 +299,7 @@ sensor:
     lambda: 'return id(wifi_drops);'
 
   - platform: template
+    id: quality_pct
     name: "Mesures valides"
     icon: mdi:target
     entity_category: diagnostic
@@ -298,7 +315,22 @@ sensor:
       return pct;
 
 binary_sensor:
+  # Le bouton BOOT est utilisé seulement après le démarrage.
+  - platform: gpio
+    id: wifi_rescue
+    internal: true
+    pin:
+      number: GPIO9
+      inverted: true
+      mode: INPUT_PULLUP
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on: 3s
+    on_press:
+      - lambda: 'id(granulo).open_rescue();'
+
   - platform: template
+    id: distance_ok
     name: "Capteur distance OK"
     device_class: connectivity
     entity_category: diagnostic
@@ -319,10 +351,12 @@ text_sensor:
     entity_category: diagnostic
   - platform: wifi_info
     ip_address:
+      id: local_ip
       name: Adresse IP
       device_id: dev_esp
       entity_category: diagnostic
     ssid:
+      id: current_ssid
       name: "Réseau WiFi actuel"
       device_id: dev_esp
       entity_category: diagnostic

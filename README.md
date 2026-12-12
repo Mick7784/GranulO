@@ -8,6 +8,9 @@
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
+> [!IMPORTANT]
+> **Passage de la v1 à la v2** — Sauvegardez vos fichiers privés et notez votre calibration. Extrayez tout le nouveau dossier, copiez-y votre `secrets.yaml` et relancez l’assistant avec le même profil. Il complète les anciens fichiers simples avec un compte de consultation. Pour un YAML manuel, ajoutez les deux clés `pellet_view_username` et `pellet_view_password` du [modèle](secrets.exemple.txt). Les anciennes routes web génériques ont disparu. [Bilan logiciel et essais matériels restant à réaliser](docs/securite.md).
+
 [**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 <p>
@@ -17,7 +20,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 *Captures de l’interface avec des mesures simulées. Les noms de réseau et adresses utilisés dans ce guide sont fictifs.*
 
-**Envie d’essayer avant d’acheter le matériel ?** Téléchargez le ZIP, extrayez-le puis ouvrez `apercu.html` dans un navigateur sur l’ordinateur. Faites glisser le curseur sous la jauge jusqu’à 15 %. Le message **Niveau bas** apparaît. La démonstration fonctionne hors ligne avec `pellet.js` dans le même dossier. Rechargez la page pour repartir de zéro.
+**Envie d’essayer avant d’acheter le matériel ?** Extrayez le ZIP complet puis ouvrez `apercu.html` dans un navigateur. Faites glisser le curseur jusqu’à 15 %. La jauge passe à l’orange et indique **Niveau bas**. Les boutons **24 h** et **7 j** affichent des exemples simulés. Gardez `pellet.js` et le dossier `components` à côté de la page pour profiter de la démonstration hors ligne. Rechargez la page pour repartir de zéro.
 
 ## Wi-Fi ou Zigbee ?
 
@@ -130,8 +133,9 @@ Vérifiez qu’aucune soudure ne relie deux pastilles voisines, surtout près de
 
 ## 3. Préparer l’ordinateur
 
-1. [Téléchargez le ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip). Sur la [page de la dernière version stable](https://github.com/Mick7784/GranulO/releases/latest), vous pouvez aussi ouvrir **Assets** puis choisir **GranulO.zip**. Aucun compte n’est nécessaire.
-2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml` et `pellet.js` sont côte à côte.
+1. [Téléchargez la version stable](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) puis ouvrez son `README.md`. Suivez le guide de la version téléchargée.
+
+2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml`, `pellet.js` et le dossier `components` sont côte à côte. Conservez tout le sous-dossier `components/granulo_web`.
 3. Installez Python en suivant les indications ci-dessous. L’assistant installera [ESPHome 2026.11.3](https://pypi.org/project/esphome/2026.11.3/) dans un dossier réservé au projet. Aucune ligne de code à modifier.
 
 ### Windows
@@ -154,8 +158,8 @@ Sur [python.org pour Windows](https://www.python.org/downloads/windows/), repér
 > L’écriture remplace le programme de la carte choisie. Utilisez une carte dédiée. Si elle sert déjà à un autre projet, sauvegardez d’abord sa configuration et ses accès. Pour conserver Home Assistant, suivez [le guide dédié](docs/home-assistant.md) dès maintenant.
 
 1. Sous **Windows**, double-cliquez sur **`Installer.cmd`**. Sur **Mac ou Linux**, lancez `python3 installer.py` dans le Terminal du dossier.
-2. Pendant la phase **1/3**, l’assistant installe ESPHome puis vous demande de **créer votre compte web GranulO**. Choisissez un identifiant sans espace, par exemple `camille`. Les lettres sans accent, les chiffres, le point, le tiret et le tiret bas `_` sont acceptés.
-3. Choisissez un mot de passe unique d’au moins **12 caractères sans accent**. Tapez-le, appuyez sur **Entrée**, puis saisissez-le une seconde fois. Rien ne s’affiche pendant la saisie, même pas des étoiles. C’est normal. Conservez ces deux informations pour ouvrir la page du capteur.
+2. Pendant la phase **1/3**, l’assistant installe ESPHome puis vous demande de **créer votre compte administrateur GranulO**. Choisissez un identifiant sans espace, par exemple `camille`. Les lettres sans accent, les chiffres, le point, le tiret et le tiret bas `_` sont acceptés.
+3. Choisissez un mot de passe unique de **12 à 128 caractères sans accent**, différent de la clé Wi-Fi. Tapez-le, appuyez sur **Entrée**, puis saisissez-le une seconde fois. Rien ne s’affiche pendant la saisie, même pas des étoiles. C’est normal. Conservez ces deux informations pour ouvrir la page du capteur.
 4. À **2/3**, l’assistant prépare le programme de la carte. Cette étape, appelée *compilation*, peut prendre plusieurs minutes.
 5. À **3/3**, carte toujours débranchée, appuyez sur **Entrée**. Branchez ensuite la carte en USB, attendez cinq secondes et appuyez à nouveau sur **Entrée**. L’assistant repère le nouveau port. Gardez les autres appareils USB en place.
 6. Si l’unique carte que vous venez de brancher est bien l’ESP32-C3, tapez **OUI** en majuscules et validez. Toute autre réponse annule l’écriture. Ne débranchez plus rien pendant le transfert.
@@ -171,32 +175,39 @@ Carte détectée sur COM5 (USB Serial Device).
 Remplacer le programme sur COM5 ? Tapez OUI puis Entrée : OUI
 ```
 
-Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un éditeur de texte. Seul le mot de passe du réseau de secours est généré automatiquement pour le profil autonome. Copiez sa valeur entre guillemets, sans les guillemets. Gardez ce fichier privé.
+### Quel compte utiliser ?
 
-| Quand ? | Quels accès utiliser ? |
+Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes. L’assistant a créé un compte de consultation et un mot de passe de secours en plus de votre compte administrateur. Copiez les valeurs sans les guillemets. Gardez ce fichier privé.
+
+| Pour… | Utilisez… |
 |---|---|
-| Le téléphone rejoint **granulo fallback** | Le mot de passe généré à la ligne `fallback_ap_password` |
-| La carte rejoint le Wi-Fi de la maison | Le nom et la clé Wi-Fi habituels de votre box |
-| Le navigateur demande un compte | **Votre identifiant et votre mot de passe web**, choisis à l’étape 4 (`pellet_web_username` et `pellet_web_password`) |
+| Consulter le niveau au quotidien | `pellet_view_username` et `pellet_view_password`. Ce compte peut seulement lire les mesures et les réglages. |
+| Connecter la carte, régler la jauge ou calibrer | Votre compte administrateur créé à l’étape 4, `pellet_web_username` et `pellet_web_password` |
+| Rejoindre **granulo fallback** depuis le téléphone | `fallback_ap_password`, le mot de passe du réseau temporaire |
+| Relier la carte à votre box | Le nom et la clé du Wi-Fi 2,4 GHz de la maison |
 
-**Pour changer de compte ou de mot de passe**, modifiez uniquement les valeurs de `pellet_web_username` et `pellet_web_password` dans `secrets.yaml`. Gardez les guillemets. Relancez l’installation USB avec le même profil. L’assistant réutilise le fichier existant sans vous redemander les accès. Les nouveaux identifiants prennent effet après l’installation sur la carte.
+Pour personnaliser les accès, modifiez les valeurs dans `secrets.yaml`, gardez les guillemets et relancez l’installation USB avec le même profil. Les identifiants doivent être distincts. Utilisez un mot de passe différent pour chaque usage.
 
 ## 5. Connecter la carte au Wi-Fi
 
-1. Dans les réglages Wi-Fi du téléphone, rejoignez **granulo fallback** avec le mot de passe `fallback_ap_password`. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
-2. La page de configuration peut s’ouvrir seule. Sinon, saisissez **`http://192.168.4.1/wifi`** dans la barre d’adresse. Gardez le `http://` et le `/wifi` à la fin.
-3. Touchez votre réseau 2,4 GHz dans la liste. Dans l’exemple, il s’appelle **Maison**. Saisissez la clé de la box dans **Password**, puis touchez **Save**. Ignorez la rubrique **OTA Update**.
-4. Dès que la carte rejoint la box, son réseau temporaire disparaît. Reconnectez le téléphone au Wi-Fi de la maison.
+Sans réseau enregistré, la carte autonome ouvre **granulo fallback** pendant **cinq minutes** au démarrage. Si votre carte a déjà rejoint la box, passez à l’étape 6.
 
-<img src="docs/images/wifi.png" alt="Portail ESPHome avec Maison sélectionné, champ Password et bouton Save" width="290">
+1. Dans les réglages Wi-Fi du téléphone, rejoignez **granulo fallback** avec `fallback_ap_password`. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
+2. Ouvrez le navigateur. Tapez **`http://192.168.4.1/wifi`** dans la barre d’adresse. À la demande du navigateur, utilisez le **compte administrateur**.
+3. Saisissez le nom exact du Wi-Fi 2,4 GHz de votre box, avec les espaces et les majuscules. Dans l’exemple, il s’appelle **Maison**. Entrez sa clé Wi-Fi (8 à 63 octets), puis touchez **Enregistrer et redémarrer**. La page utilise HTTP. Faites cette opération en privé, sur le réseau temporaire de votre propre carte.
+4. Reconnectez le téléphone au Wi-Fi de la maison. Attendez une minute, puis passez à l’étape 6.
 
-*Portail de configuration ESPHome avec réseaux d’exemple. Utilisez cette page uniquement pour choisir le Wi-Fi.*
+<img src="docs/images/wifi.png" alt="Portail GranulO avec le réseau Maison, le champ Clé Wi-Fi et le bouton Enregistrer et redémarrer" width="290">
+
+**Délai dépassé, erreur de saisie ou nouvelle box ?** Quand la carte est déconnectée de la box, laissez-la démarrer, maintenez **BOOT** pendant **3 secondes**, puis relâchez. Reprenez l’étape 5. Le réseau de secours se ferme au retour du Wi-Fi ou à la fin des cinq minutes. Une panne de la box seule ne le rouvre pas si un réseau est déjà enregistré.
+
+N’appuyez pas sur **RESET** pendant que vous tenez **BOOT**. Si vous avez démarré la carte en maintenant BOOT par erreur, relâchez-le puis appuyez une fois sur RESET.
 
 <a id="test-sur-table"></a>
 
 ## 6. Vérifier la première mesure sur table
 
-1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez l’identifiant et le mot de passe web que vous avez choisis à l’étape 4.
+1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Pour le réglage initial, ouvrez cette adresse dans une **fenêtre de navigation privée** et utilisez le compte administrateur choisi à l’étape 4.
 2. Dirigez la face optique du capteur vers une grande feuille de carton à environ 30 cm. Dans **Configuration**, attendez **Opérationnel** et une distance proche de 30 cm.
 3. Éloignez le carton de 20 cm. Attendez une minute. La distance doit augmenter et la jauge de **Suivi** doit baisser. Si elle reste figée, consultez le [dépannage](#depannage) avant la pose.
 4. Ajoutez la page aux favoris ou [créez une icône sur votre téléphone](#mobile).
@@ -205,17 +216,21 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 <a id="mobile"></a>
 
-### Retrouver GranulO sur l’écran d’accueil
+### Ajouter GranulO à votre téléphone
 
-Ouvrez la jauge sur [granulo.local](http://granulo.local/) depuis le Wi-Fi de la maison. Vérifiez que vous voyez bien **Suivi** avant de créer le raccourci.
+Fermez les fenêtres privées après les réglages. Sur le Wi-Fi de la maison, ouvrez [granulo.local](http://granulo.local/) avec le **compte de consultation**. Sous la jauge, touchez **Ajouter à mon téléphone**. Ce bouton est absent en administration, dans la démonstration et dans l’application ouverte en mode autonome.
+
+<img src="docs/images/mobile.png" width="270" alt="Jauge de consultation avec le bouton Ajouter à mon téléphone en bas de page">
+
+**Par défaut, GranulO fonctionne en HTTP.** Le bouton vous guide pour créer un raccourci. Avec [l’option HTTPS expérimentale](docs/mobile.md), ouvrez `https://granulo.local/` et acceptez l’installation de l’application web (PWA) si votre navigateur la propose. Vous pouvez aussi utiliser le menu du navigateur.
 
 - **[Android avec Chrome](https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid&hl=fr)** — Ouvrez le menu **⋮**, choisissez **Installer et créer un raccourci → Créer un raccourci**. Selon la version de Chrome, le menu peut s’appeler **Ajouter à l’écran d’accueil**. Nommez-le **GranulO** et confirmez.
 - **[iPhone avec Safari](https://support.apple.com/fr-fr/guide/iphone/iph42ab2f3a7/ios)** — Touchez **Partager** puis **Sur l’écran d’accueil**. Activez **Ouvrir comme app web** si l’option est disponible, puis touchez **Ajouter**.
 
-L’icône ouvre la page de la carte. Pour voir les relevés, la carte doit être alimentée et accessible depuis le téléphone. Si vous avez utilisé une adresse IP, le raccourci devra être recréé si cette adresse change.
+L’icône ouvre la jauge. Si le téléphone vous redemande vos identifiants, utilisez le compte de consultation. La carte doit rester alimentée et accessible sur votre Wi-Fi. Une adresse IP peut changer. En HTTPS, utilisez uniquement une adresse couverte par le certificat.
 
 > [!IMPORTANT]
-> **Gardez GranulO sur votre réseau privé.** N’ouvrez aucun port de la box vers la carte. Utilisez un mot de passe web unique, différent de la clé Wi-Fi et du mot de passe de secours. La page utilise HTTP sans chiffrement et le compte web permet de modifier les réglages. [Comprendre les accès et limiter les risques](docs/technique.md#confidentialité).
+> **Gardez GranulO sur votre réseau privé.** N’ouvrez aucun port de la box vers la carte. Utilisez des mots de passe distincts pour le Web, le secours et le Wi-Fi. HTTP ne chiffre pas les échanges. Réservez le compte administrateur aux réglages. [Comprendre les droits et protéger le réseau](docs/securite.md).
 
 ### Lire la page Suivi
 
@@ -260,7 +275,7 @@ Si aucun passage adapté n’est prévu, restez sur le test sur table et consult
 
 ### Régler la jauge
 
-Dans **Configuration → Réglages et calibration**, procédez comme suit.
+Ouvrez la jauge dans une fenêtre privée avec le **compte administrateur**. Sélectionnez **Configuration → Réglages et calibration**.
 
 1. **Capacité utile** — Indiquez la quantité que vous ajoutez habituellement entre la réserve et le plein. Si vous ajoutez un sac de 15 kg, saisissez `15`. Touchez **Valider**, puis confirmez.
 2. **Zéro** — À votre niveau habituel de réserve, fermez le couvercle et attendez une minute. Vérifiez que la distance est stable. Touchez **Mémoriser le zéro** puis confirmez. Inutile de vider complètement la trémie.
@@ -288,16 +303,18 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 | Erreur pendant la compilation | Vérifiez Internet et l’espace disque. En cas de chemin trop long, extrayez une copie neuve dans `C:\PL`, recopiez seulement votre `secrets.yaml` et relancez. Si Git manque, installez [Git pour Windows](https://git-scm.com/downloads/win). |
 | Aucun port détecté | Essayez un autre câble de données puis un port USB direct. Fermez les logiciels qui utilisent la carte. Voir le [guide USB d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/get-started/establish-serial-connection.html). |
 | Blocage sur `Connecting…` pendant le transfert | Relancez l’assistant. À la demande de branchement, maintenez **BOOT**, branchez, puis relâchez **BOOT**. Si nécessaire, maintenez **BOOT** en appuyant brièvement sur **RESET**, puis relâchez **BOOT** avant la détection. Après transfert, appuyez sur **RESET**. [Mode de programmation du C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html). |
-| Le réseau temporaire est absent | Vérifiez si la carte est déjà connectée à la box. Sinon, redémarrez-la et attendez une à deux minutes. Si le réseau mémorisé devient inaccessible, le point d’accès revient après les tentatives de connexion. |
+| Le réseau temporaire est absent | Vérifiez si la carte a rejoint la box. Si elle est déconnectée, maintenez **BOOT** 3 secondes sur la carte déjà démarrée. |
+| Je ne vois pas **Configuration** | Le compte de consultation affiche seulement la jauge. Ouvrez une fenêtre privée séparée et connectez-vous avec `pellet_web_username` et `pellet_web_password`. |
+| Trop de tentatives de connexion | Attendez au moins 30 secondes et vérifiez le compte dans `secrets.yaml` avant de réessayer. |
 | La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **granulo fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
 | `granulo.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
 | Mesures absentes ou redémarrages | Débranchez l’USB, vérifiez SDA, SCL, SHUT, la masse et la référence **VL53L1X**. Recommencez le test au carton. Sans mesure valide, l’interface masque les estimations après 2 min et la carte tente une réinitialisation après 5 min. |
 | Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 2 à 120 cm pour le plein. |
-| Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, rejoignez le réseau de secours et reprenez l’étape 5. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
+| Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, reprenez l’étape 5 avec le bouton BOOT. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
 
 ## Mettre à jour GranulO
 
-Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Reprenez l’étape 4 avec le même profil, puis vérifiez vos réglages sur [granulo.local](http://granulo.local/).
+Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Suivez le guide du nouveau dossier avec le même profil. Dans cette version, l’assistant ajoute automatiquement le compte de consultation aux anciens fichiers simples créés par GranulO. Vérifiez ensuite vos réglages sur [granulo.local](http://granulo.local/).
 
 **Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new?template=bug.yml) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
 
@@ -320,7 +337,7 @@ GranulO est conçu et maintenu par [DomotiK Studio (@Mick7784)](https://github.c
 ## Pour aller plus loin
 
 - [Installer avec Home Assistant](docs/home-assistant.md) · [Boîtier ESP32-C3](boitier/README.md) · [Boîtier TOF400C](boitier-capteur/README.md) · [Modifier et tester le code](docs/technique.md)
-- [Documentation ESPHome](https://esphome.io/install/) · [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) · [Portail Wi-Fi](https://esphome.io/components/captive_portal/)
+- [Documentation ESPHome](https://esphome.io/install/) · [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) · [Accès et sécurité](docs/securite.md)
 
 ## ☕ Paye-moi un café
 

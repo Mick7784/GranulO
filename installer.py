@@ -32,37 +32,83 @@ def prepare():
 
 
 def web_account():
-    print("Créez le compte de la page GranulO (http://granulo.local/).")
+    print("Créez le compte administrateur de GranulO.")
     while True:
         login = input("Identifiant web : ").strip()
-        if re.fullmatch(r"[a-zA-Z0-9._-]+", login):
+        if re.fullmatch(r"[a-zA-Z0-9._-]{1,48}", login):
             break
-        print("Utilisez des lettres sans accent, chiffres, points, tirets ou _ sans espace.")
-    print("Choisissez au moins 12 caractères, sans accent. La saisie reste invisible.")
+        print("1 à 48 caractères parmi lettres sans accent, chiffres, points, tirets et _.")
+    print("Choisissez 12 à 128 caractères sans accent, différents de la clé Wi-Fi. La saisie reste invisible.")
     while True:
         password = getpass("Mot de passe web : ")
-        if len(password.strip()) < 12 or not password.isascii() or not password.isprintable():
-            print("Utilisez au moins 12 caractères imprimables sans accent.")
+        if len(password.strip()) < 12 or len(password) > 128 or not password.isascii() or not password.isprintable():
+            print("Utilisez 12 à 128 caractères imprimables sans accent.")
         elif password != getpass("Confirmez le mot de passe web : "):
             print("Les mots de passe diffèrent. Recommencez.")
         else:
             return {"pellet_web_username": login, "pellet_web_password": password}
 
 
-def credentials(ha):
-    path = ROOT / "secrets.yaml"
-    if path.exists():
+def viewer(login):
+    return {
+        "pellet_view_username": "lecture" if login.lower() != "lecture" else "visiteur",
+        "pellet_view_password": secrets.token_hex(12),
+    }
+
+
+def write_entries(file, values):
+    for key, value in values.items():
+        file.write(f"{key}: {json.dumps(value, ensure_ascii=False)}\n")
+
+
+def complete_access(path):
+    # Seul le format simple créé par notre assistant est complété automatiquement.
+    if path.is_symlink() or not path.is_file():
+        raise SystemExit("Vérifiez votre fichier secrets.yaml avant de continuer.")
+    text = path.read_text(encoding="utf-8-sig")
+    keys = ("pellet_view_username", "pellet_view_password")
+    if all(re.search(rf"^{key}:", text, re.M) for key in keys):
         print("Fichier secrets.yaml existant conservé.")
         return
+    try:
+        old = {}
+        for line in text.splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            key, value = line.split(": ", 1)
+            if not re.fullmatch(r"[a-z_]+", key) or key in old or key in keys:
+                raise ValueError()
+            old[key] = json.loads(value)
+            if not isinstance(old[key], str):
+                raise ValueError()
+        if not {"pellet_web_username", "pellet_web_password", "fallback_ap_password"} <= old.keys():
+            raise ValueError()
+    except ValueError:
+        raise SystemExit("Ajoutez les deux clés pellet_view_username et pellet_view_password "
+                         "dans secrets.yaml en suivant secrets.exemple.txt. Fichier inchangé.") from None
+    with path.open("a", encoding="utf-8") as file:
+        if not text.endswith("\n"):
+            file.write("\n")
+        write_entries(file, viewer(old["pellet_web_username"]))
+    print("Compte de consultation ajouté à secrets.yaml. Accès existants conservés.")
+
+
+def credentials(ha):
+    path = ROOT / "secrets.yaml"
+    if path.exists() or path.is_symlink():
+        complete_access(path)
+        return
     values = {"fallback_ap_password": secrets.token_hex(8), **web_account()}
+    values.update(viewer(values["pellet_web_username"]))
     if ha:
         values["wifi_ssid"] = input("Nom exact du Wi-Fi 2,4 GHz : ")
         values["wifi_password"] = getpass("Clé Wi-Fi (saisie invisible) : ")
+        if values["wifi_password"] == values["pellet_web_password"]:
+            raise SystemExit("Choisissez un mot de passe web différent de la clé Wi-Fi. Relancez l’assistant.")
         values["api_encryption_key"] = base64.b64encode(secrets.token_bytes(32)).decode()
     with open(path, "x", encoding="utf-8",
               opener=lambda name, flags: os.open(name, flags, 0o600)) as file:
-        for key, value in values.items():
-            file.write(f"{key}: {json.dumps(value, ensure_ascii=False)}\n")
+        write_entries(file, values)
     print("Accès personnels créés dans secrets.yaml. Gardez ce fichier privé.")
 
 
@@ -92,6 +138,7 @@ def choose_port(env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ha", action="store_true", help="profil Home Assistant")
+    parser.add_argument("--https", action="store_true", help="HTTPS expérimental avec granulo.pem et granulo-key.pem")
     parser.add_argument("--compiler", action="store_true", help="compiler sans brancher de carte")
     args = parser.parse_args()
     if not (3, 12) <= sys.version_info[:2] < (3, 16):
@@ -104,6 +151,9 @@ def main():
     credentials(args.ha)
     print("2/3  Compilation. Le premier téléchargement peut prendre plusieurs minutes.")
     command = [PYTHON, "-m", "esphome"]
+    scheme = "https" if args.https else "http"
+    if args.https:
+        command.extend(["-s", "granulo_https", "true"])
     subprocess.run([*command, "compile", profile], check=True, env=env)
     if args.compiler:
         print("Compilation terminée. Aucune carte programmée.")
@@ -116,9 +166,11 @@ def main():
     print("Installation terminée. Si nécessaire, appuyez une fois sur RESET.")
     if not args.ha:
         print("Sur le téléphone, rejoignez granulo fallback avec fallback_ap_password.")
-        print("Configurez le Wi-Fi sur http://192.168.4.1/wifi")
-    print("Sur le réseau de la maison, ouvrez http://granulo.local/")
-    print("Utilisez l’identifiant et le mot de passe web choisis lors de l’installation.")
+        print(f"Ouvrez {scheme}://192.168.4.1/wifi sous 5 minutes avec le compte administrateur.")
+        print("Si nécessaire, carte déconnectée du Wi-Fi, maintenez BOOT 3 s après démarrage.")
+    print(f"Sur le réseau de la maison, ouvrez {scheme}://granulo.local/")
+    print("Réglages avec le compte administrateur. Consultation seule avec les deux")
+    print("valeurs pellet_view_username et pellet_view_password de secrets.yaml.")
 
 
 if __name__ == "__main__":

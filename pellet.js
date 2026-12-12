@@ -3,48 +3,19 @@ const demo = document.body.hasAttribute("data-demo");
 document.documentElement.lang = "fr";
 document.title = "GranulO · DomotiK Studio";
 
-// Le même anneau sert au logo, à l'icône et à la jauge, sans fichier à télécharger.
-const ring = `
-  <defs>
-    <linearGradient id="pine" x1=".2" y1=".1" x2=".7" y2=".8">
-      <stop stop-color="#98ffd0"/><stop offset=".18" stop-color="#25ea84"/>
-      <stop offset=".67" stop-color="#00a452"/><stop offset="1" stop-color="#006436"/>
-    </linearGradient>
-    <linearGradient id="ember" x1=".35" y1=".2" x2=".62" y2="1">
-      <stop stop-color="#a53300"/><stop offset=".5" stop-color="#ff6705"/>
-      <stop offset="1" stop-color="#ffab23"/>
-    </linearGradient>
-    <linearGradient id="grain" x2="0" y2="1">
-      <stop stop-color="#fff0bc"/><stop offset=".4" stop-color="#f8bf71"/>
-      <stop offset="1" stop-color="#bd6526"/>
-    </linearGradient>
-  </defs>
-  <g fill="none" stroke-width="20">
-    <path d="M21 75A38.28 38.28 0 0 1 79 25" stroke="url(#pine)"/>
-    <path d="M79 25A38.28 38.28 0 0 1 21 75" stroke="url(#ember)"/>
-  </g>`;
-const symbol =
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
-  ring +
-  `
-  <g fill="url(#grain)">
-    <rect x="39" y="65" width="22" height="10" rx="4"/>
-    <rect x="28" y="56" width="22" height="10" rx="4" transform="rotate(-30 39 61)"/>
-    <rect x="50" y="56" width="22" height="10" rx="4" transform="rotate(30 61 61)"/>
-  </g></svg>`;
+const logo = demo ? "components/granulo_web/mobile/icon-192.png" : "/icon-192.png";
+const symbol = `<img alt="" src="${logo}">`;
 document.head.insertAdjacentHTML(
   "beforeend",
   `
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#091710">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,` +
-    encodeURIComponent(symbol) +
-    `">`,
+  <meta name="theme-color" content="#091710">`,
 );
 
 const icon = (path) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="` + path + `"/></svg>`;
 document.body.innerHTML = /* HTML */ ` <style>
+    [hidden] {display: none !important;}
     * {
       box-sizing: border-box;
     }
@@ -54,19 +25,19 @@ document.body.innerHTML = /* HTML */ ` <style>
       --pine: #116343;
       --green: #42c77a;
       --orange: #ff7925;
-      --cream: #f5e3c5;
-      --muted: #aec2b2;
+      --cream: #fff1d9;
+      --muted: #afc6bb;
       --line: #2c4839;
     }
     body {
       margin: 0;
       min-height: 100vh;
       background:
-        radial-gradient(ellipse at 12% 0, #10442d77, transparent 55%),
-        radial-gradient(ellipse at 94% 95%, #a142001c, transparent 46%), var(--base);
+        radial-gradient(ellipse at 12% 0, #10442d55, transparent 55%),
+        radial-gradient(ellipse at 94% 95%, #a1420014, transparent 46%), var(--base);
       color: var(--cream);
       font:
-        500 16px/1.45 Montserrat,
+        400 16px/1.45 "Segoe UI",
         system-ui,
         sans-serif;
       font-variant-numeric: tabular-nums;
@@ -74,7 +45,7 @@ document.body.innerHTML = /* HTML */ ` <style>
     main {
       width: min(100%, 650px);
       margin: auto;
-      padding: 26px 16px;
+      padding: 22px 16px max(24px, env(safe-area-inset-bottom));
     }
     header,
     nav,
@@ -93,25 +64,31 @@ document.body.innerHTML = /* HTML */ ` <style>
     footer {
       justify-content: space-between;
     }
+    header {
+      margin-bottom: 20px;
+    }
     h1 {
       margin: 0;
       font:
-        900 clamp(34px, 10.6vw, 48px) / 1 Montserrat,
+        900 clamp(34px, 10.6vw, 48px) / 1 "Segoe UI",
         "Arial Black",
         system-ui,
         sans-serif;
       letter-spacing: -0.06em;
     }
-    h1 svg {
-      vertical-align: -0.052em;
-      width: 0.82em;
+    h1 img {
+      vertical-align: -.14em;
+      width: 1.02em;
+      margin-left: -.07em;
+      clip-path: circle(41%);
       filter: drop-shadow(0 0 6px #42c77a33);
     }
     h1 small {
       display: block;
+      color: var(--muted);
       margin: 4px 0 0 2px;
       font:
-        600 0.29em/1.1 Montserrat,
+        600 0.29em/1.1 "Segoe UI",
         system-ui,
         sans-serif;
       letter-spacing: 0.02em;
@@ -125,7 +102,7 @@ document.body.innerHTML = /* HTML */ ` <style>
     #link:before {
       content: "";
       width: 7px;
-      height: 7px;
+      height: 8px;
       border-radius: 50%;
       background: currentColor;
       box-shadow: 0 0 10px currentColor;
@@ -197,17 +174,19 @@ document.body.innerHTML = /* HTML */ ` <style>
       border-radius: 20px;
       padding: 6px 18px;
       margin-bottom: 14px;
-      background: #10251c;
+      background: #10241c;
     }
     .hero {
       --level: #59dfa0;
-      background: radial-gradient(ellipse at 4% 0, #13493699, transparent 55%), #191f1c;
-      border: 1px solid #ffffff0e;
+      background: radial-gradient(ellipse at 8% 0, #1a5038bb, transparent 68%), #112820;
+      border: 1px solid #315741;
       padding: 18px 20px 8px;
       box-shadow: 0 10px 24px #0002;
     }
     .hero.alert {
-      --level: #ffa363;
+      --level: #ffac6e;
+      background: radial-gradient(ellipse at 8% 0, #603518aa, transparent 70%), #24221b;
+      border-color: #825034;
     }
     .hero h2 {
       margin: 0;
@@ -254,25 +233,25 @@ document.body.innerHTML = /* HTML */ ` <style>
     }
     .summary {
       display: grid;
-      grid-template-columns: 26% minmax(0, 1fr);
+      grid-template-columns: 31% minmax(0, 1fr);
       align-items: center;
       gap: 14px;
-      margin: 12px 0 20px;
+      margin: 10px 0 18px;
     }
     #tank {
       width: 100%;
       overflow: visible;
     }
     #pct {
-      font-size: clamp(50px, 12vw, 66px);
+      font-size: clamp(52px, 15vw, 74px);
       line-height: 1.15;
       letter-spacing: -0.03em;
       color: var(--level);
-      font-weight: 750;
+      font-weight: 700;
     }
     em {
-      font: 700 23px system-ui;
-      color: var(--muted);
+      font: 600 26px system-ui;
+      color: var(--level);
     }
     .mass {
       font-size: 16px;
@@ -281,7 +260,7 @@ document.body.innerHTML = /* HTML */ ` <style>
     }
     #mass {
       color: var(--cream);
-      font-weight: 750;
+      font-weight: 700;
     }
     .sub,
     #rateText,
@@ -290,8 +269,8 @@ document.body.innerHTML = /* HTML */ ` <style>
       color: var(--muted);
     }
     .bar {
-      height: 7px;
-      background: #ffffff17;
+      height: 8px;
+      background: #051710;
       position: relative;
       overflow: hidden;
       border-radius: 10px;
@@ -306,7 +285,8 @@ document.body.innerHTML = /* HTML */ ` <style>
     }
     #mark {
       height: 100%;
-      width: 2px;
+      width: 3px;
+      box-shadow: 0 0 0 1px #351800;
       position: absolute;
       top: 0;
       background: var(--orange);
@@ -357,14 +337,21 @@ document.body.innerHTML = /* HTML */ ` <style>
     #chart {
       display: grid;
       place-items: center;
-      min-height: 106px;
+      min-height: 92px;
       font-size: 14px;
       color: var(--muted);
       text-align: center;
     }
     #chart svg {
       width: 100%;
-      height: 96px;
+      height: 84px;
+    }
+    .trend {
+      padding: 0 18px 6px;
+    }
+    #chart:not(:has(svg)) {
+      min-height: 72px;
+      border-top: 1px dashed var(--line);
     }
     .axis {
       display: flex;
@@ -383,7 +370,7 @@ document.body.innerHTML = /* HTML */ ` <style>
     .stats b {
       display: block;
       text-transform: none;
-      font-size: 18px;
+      font-size: 19px;
       color: var(--cream);
       margin-top: 5px;
     }
@@ -411,7 +398,7 @@ document.body.innerHTML = /* HTML */ ` <style>
     }
     h2 {
       font-size: 12px;
-      font-weight: 750;
+      font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
@@ -424,6 +411,22 @@ document.body.innerHTML = /* HTML */ ` <style>
       cursor: pointer;
       font-size: 16px;
       font-weight: 700;
+    }
+    #tech h2 .icon {
+      width: 17px;
+      height: 17px;
+    }
+    #tech h2 {
+      margin-bottom: 4px;
+    }
+    #tech .row {
+      color: #c6dbcf;
+    }
+    #tech .row b {
+      color: var(--cream);
+    }
+    #tech details[open] summary {
+      border-bottom: 1px solid var(--line);
     }
     summary::marker {
       color: var(--orange);
@@ -455,10 +458,106 @@ document.body.innerHTML = /* HTML */ ` <style>
       text-align: center;
       margin-top: 20px;
     }
+    #install {
+      margin: 14px auto 0;
+      color: #90ebb2;
+      border: 1px solid #347551;
+      background: #10241c;
+      padding-inline: 18px;
+    }
+    dialog {
+      width: min(390px, 94vw);
+      border: 1px solid #347551;
+      border-radius: 22px;
+      padding: 22px;
+      background: #10241c;
+      color: var(--cream);
+    }
+    dialog::backdrop {
+      background: #030b08cc;
+    }
+    dialog h2 {
+      margin: 0;
+      gap: 12px;
+      font-size: 19px;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--cream);
+    }
+    dialog img {
+      border-radius: 12px;
+    }
+    dialog h3 {
+      color: #90ebb2;
+      font-size: 15px;
+      margin: 16px 0 6px;
+    }
+    dialog ol {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 15px;
+    }
+    dialog li {
+      padding: 3px 0 3px 4px;
+    }
+    dialog li::marker {
+      color: #ffa56a;
+      font-weight: bold;
+    }
+    dialog button {
+      width: 100%;
+    }
+    @media (min-width: 940px) {
+      main {
+        width: min(100%, 1080px);
+        padding: 46px 32px;
+      }
+      nav {
+        max-width: 400px;
+        margin: 28px 0 22px;
+      }
+      #home, #tech {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      #home > *, #tech > * {
+        margin: 0;
+      }
+      #home p {
+        grid-column: span 2;
+      }
+      .hero, .trend {
+        padding: 24px;
+      }
+      .trend {
+        display: flex;
+        flex-direction: column;
+      }
+      .trend .row {
+        padding-top: 0;
+      }
+      #chart {
+        flex: 1;
+        grid-template-rows: 1fr auto;
+      }
+      #chart svg {
+        height: 208px;
+      }
+      #tech {
+        align-items: start;
+      }
+      #tech details[open] {
+        grid-column: span 2;
+      }
+      #install {
+        min-width: 244px;
+      }
+    }
     @media (max-width: 500px) {
       .summary {
-        gap: 9px;
-        grid-template-columns: 28% minmax(0, 1fr);
+        gap: 12px;
+        grid-template-columns: 32% minmax(0, 1fr);
       }
       .mass,
       .metric,
@@ -540,7 +639,7 @@ document.body.innerHTML = /* HTML */ ` <style>
       <h1 aria-label="GranulO by DomotiK Studio">Granul${symbol}<small>by DomotiK Studio</small></h1>
       <span id="link" role="status">Connexion…</span>
     </header>
-    <nav aria-label="Affichage">
+    <nav hidden aria-label="Affichage">
       <button aria-pressed="true" id="view">
         ${icon("M3 18a10 10 0 1 1 18 0H3ZM12 14l4-5M6 13h1m5-7v1m5 6h1")}Suivi
       </button>
@@ -567,14 +666,17 @@ document.body.innerHTML = /* HTML */ ` <style>
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(-13)"
               >
-                <rect width="25" height="16" fill="var(--level)" />
-                <g fill="#071510" opacity=".19">
+                <rect width="25" height="16" fill="#81441d" />
+                <g fill="url(#timber)">
                   <rect x="1" y="1" width="14" height="6" rx="3" />
                   <rect x="16" y="1" width="8" height="6" rx="3" />
                   <rect x="1" y="9" width="9" height="6" rx="3" />
                   <rect x="11" y="9" width="13" height="6" rx="3" />
                 </g>
               </pattern>
+              <linearGradient id="timber" x2="0" y2="1">
+                <stop stop-color="#ffe2a1"/><stop offset=".45" stop-color="#eca85c"/><stop offset="1" stop-color="#b86a32"/>
+              </linearGradient>
               <linearGradient id="glass">
                 <stop stop-color="#fff" stop-opacity=".33" />
                 <stop offset=".34" stop-color="#fff" stop-opacity=".02" />
@@ -585,6 +687,7 @@ document.body.innerHTML = /* HTML */ ` <style>
                 <stop offset="1" stop-color="#534e48" />
               </linearGradient>
             </defs>
+            <path d="M3 5H116" stroke="#bad9cc" stroke-width="6" stroke-linecap="round"/>
             <g clip-path="url(#bin)">
               <rect id="fill" x="5" y="118" width="109" height="112" fill="url(#wood)" />
               <rect x="5" y="118" width="109" height="41" fill="url(#ash)" />
@@ -596,14 +699,14 @@ document.body.innerHTML = /* HTML */ ` <style>
                 stroke-linecap="round"
               />
               <rect x="5" y="6" width="109" height="152" fill="url(#glass)" />
-              <path id="limit" stroke="#be5017" stroke-width="2" stroke-dasharray="4 4" />
+              <path id="limit" stroke="#ff7026" stroke-width="3" stroke-dasharray="6 3" style="filter:drop-shadow(0 1px 1px #321605)" />
             </g>
-            <path d="M5 6H114V100L80 158H39L5 100Z" fill="none" stroke="#ffffff42" stroke-width="2" />
+            <path d="M5 6H114V100L80 158H39L5 100Z" fill="none" stroke="#b2d8c8" stroke-opacity=".72" stroke-width="2" />
             <text x="60" y="139" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">
               réserve
             </text>
             <path d="M114 34h6m-6 28h6m-6 28h6" stroke="#ffffff80" />
-            <g fill="#c6d6c9" font-size="10">
+            <g fill="#c6d6c9" font-size="11">
               <text x="122" y="37">75</text>
               <text x="122" y="65">50</text>
               <text x="122" y="93">25</text>
@@ -612,7 +715,7 @@ document.body.innerHTML = /* HTML */ ` <style>
           <div>
             <div><b id="pct">—</b> <em>%</em></div>
             <div class="mass"><span id="mass">—</span> <span id="cap"></span></div>
-            <div class="sub">Réserve au fond non comptée</div>
+            <div class="sub">Hors réserve</div>
             <div class="bar">
               <div id="progress"></div>
               <div id="mark"></div>
@@ -623,34 +726,35 @@ document.body.innerHTML = /* HTML */ ` <style>
             <div id="rateText"></div>
           </div>
         </div>
-        <div class="row">
-          <span class="history" id="periodTitle">Niveau · Dernières 24 h</span>
-          <div class="period" role="group" aria-label="Période de suivi">
-            <button id="day" aria-pressed="true">24 h</button>
-            <button id="week" aria-pressed="false">7 j</button>
-          </div>
-        </div>
-        <div id="chart"></div>
         <div class="stats">
           <div>Seuil bas<b id="threshold">—</b></div>
           <div>À ajouter<b id="missing">—</b></div>
           <div>Capteur<b id="live">—</b></div>
         </div>
       </section>
+      <section class="trend">
+        <div class="row">
+          <span class="history" id="periodTitle">Niveau sur 24 h</span>
+          <div class="period" role="group" aria-label="Période de suivi">
+            <button id="day" aria-pressed="true">24 h</button>
+            <button id="week" aria-pressed="false">7 j</button>
+          </div>
+        </div>
+        <div id="chart"></div>
+      </section>
       <p>
-        Le poids et l’autonomie sont estimés à partir du niveau et de vos réglages. Le trait orange
-        indique le seuil bas.
+        Poids et autonomie estimés selon vos réglages. Le trait orange indique le seuil bas.
       </p>
     </div>
     <div id="tech" hidden>
       <section>
-        <h2>Initialisation</h2>
+        <h2>${icon("M2 12h5l3-8 4 16 3-8h5")}Capteur</h2>
         <div class="row">Distance mesurée <b id="distance">—</b></div>
         <div class="row">Mesures valides sur 1 min <b id="quality">—</b></div>
         <div class="row">État du capteur <b id="health">—</b></div>
       </section>
       <section>
-        <h2>Wi-Fi</h2>
+        <h2>${icon("M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1")}Wi-Fi</h2>
         <div class="row">Réseau <b id="ssid">—</b></div>
         <div class="row">Adresse IP <b id="ip">—</b></div>
         <div class="row">Signal <b id="signal">—</b></div>
@@ -659,12 +763,13 @@ document.body.innerHTML = /* HTML */ ` <style>
       <details>
         <summary>Configurer le Wi-Fi</summary>
         <p>
-          Au premier démarrage autonome ou si le réseau est indisponible, rejoignez « granulo fallback »
-          depuis le téléphone. Ouvrez http://192.168.4.1/wifi et choisissez votre réseau 2,4 GHz.
+          Au premier démarrage autonome, le réseau « granulo fallback » est disponible 5 minutes.
+          Si la carte est déconnectée, maintenez BOOT 3 secondes après le démarrage pour le rouvrir.
+          Rejoignez-le puis ouvrez ${demo ? "http:" : location.protocol}//192.168.4.1/wifi avec votre compte administrateur.
         </p>
         <p>
           Reconnectez ensuite le téléphone au réseau choisi et ouvrez
-          <a href="http://granulo.local/">http://granulo.local/</a> ou l’adresse IP du module.
+          <a href="${demo ? "http://granulo.local/" : "/"}">la jauge GranulO</a> à l’adresse habituelle.
         </p>
       </details>
       <details open>
@@ -703,9 +808,83 @@ document.body.innerHTML = /* HTML */ ` <style>
       </details>
     </div>
     <aside id="hint"></aside>
+    <button id="install" hidden>
+      ${icon("M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2M8 18h2M12 11h10M17 6v10")}Ajouter à mon téléphone
+    </button>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">
+        <img alt="" width="50" height="50" ${demo ? "" : 'src="/icon-192.png"'}>
+        GranulO sur l’écran d’accueil
+      </h2>
+      <div id="android">
+        <h3>Android · Chrome</h3>
+        <ol>
+          <li>Ouvrez le menu <b>⋮</b> de Chrome.</li>
+          <li>Choisissez <b>Ajouter à l’écran d’accueil</b> ou <b>Installer et créer un raccourci</b>.</li>
+          <li id="chromeStep"></li>
+        </ol>
+      </div>
+      <div id="ios">
+        <h3>iPhone ou iPad · Safari</h3>
+        <ol>
+          <li>Ouvrez la jauge dans Safari et touchez <b>Partager</b>.</li>
+          <li>Choisissez <b>Sur l’écran d’accueil</b>.</li>
+          <li>Activez <b>Ouvrir comme app web</b> si proposé, puis touchez <b>Ajouter</b>.</li>
+        </ol>
+      </div>
+      <p>Pour voir le niveau, restez sur le Wi-Fi de la maison et utilisez le compte de consultation.</p>
+      <form method="dialog"><button>Fermer</button></form>
+    </dialog>
   </main>`;
 const $ = (id) => document.getElementById(id);
+let installPrompt, installed = false;
+const standalone = matchMedia("(display-mode: standalone)");
+function updateInstall() {
+  $("install").hidden = demo || !online || s.admin !== false || installed ||
+    standalone.matches || navigator.standalone === true;
+  if ($("install").hidden && $("guide").open) $("guide").close();
+}
+function mobileSetup() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("android").hidden = ios;
+  $("ios").hidden = !ios && /Android/i.test(navigator.userAgent);
+  $("chromeStep").textContent = isSecureContext
+    ? "Choisissez Installer si proposé, ou créez un raccourci nommé GranulO."
+    : "Choisissez Créer un raccourci et confirmez le nom GranulO. L’installation complète nécessite HTTPS.";
+  standalone.addEventListener("change", updateInstall);
+  if (isSecureContext) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+    });
+    window.addEventListener("appinstalled", () => {
+      installed = true;
+      installPrompt = null;
+      updateInstall();
+    });
+    if ("serviceWorker" in navigator)
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Le guide manuel reste disponible si le navigateur refuse le service worker.
+      });
+  }
+  $("install").onclick = async () => {
+    if ($("install").hidden) return;
+    if (installPrompt) {
+      const prompt = installPrompt;
+      installPrompt = null;
+      try {
+        await prompt.prompt();
+        return;
+      } catch {
+        // Une invitation expirée laisse place aux instructions du navigateur.
+      }
+    }
+    if (!$("install").hidden) $("guide").showModal();
+  };
+}
 function switchPage(tech) {
+  tech = tech && (demo || (online && s.admin === true));
   $("home").hidden = tech;
   $("tech").hidden = !tech;
   $("view").setAttribute("aria-pressed", String(!tech));
@@ -713,24 +892,13 @@ function switchPage(tech) {
 }
 $("view").onclick = () => switchPage(false);
 $("setup").onclick = () => switchPage(true);
-// Ces libellés doivent suivre les noms des entités ESPHome.
+// Libellés des cinq réglages autorisés par la carte.
 const names = {
-  day: "Historique 24 h",
-  week: "Historique 7 j",
   r: "Consommation de référence",
-  ssid: "Réseau WiFi actuel",
-  ip: "Adresse IP",
-  signal: "Signal WiFi",
-  drops: "Coupures WiFi",
-  p: "Niveau pellets",
-  kg: "Pellets restants",
-  d: "Distance pellets",
-  q: "Mesures valides",
   c: "Capacité trémie",
   t: "Seuil niveau bas",
   e: "Distance trémie vide",
   f: "Distance trémie pleine",
-  ok: "Capteur distance OK",
 };
 const s = {};
 let online = false,
@@ -744,7 +912,7 @@ function plot() {
   const daily = period === "day";
   $("day").setAttribute("aria-pressed", String(daily));
   $("week").setAttribute("aria-pressed", String(!daily));
-  $("periodTitle").textContent = daily ? "Niveau · Dernières 24 h" : "Niveau · 7 derniers jours";
+  $("periodTitle").textContent = daily ? "Niveau sur 24 h" : "Niveau sur 7 jours";
   const chart = $("chart");
   const raw = online && s[period];
   if (!raw || !/^\d{1,3}:(?:[\dA-F]{2}){2,96}$/.test(raw)) {
@@ -762,11 +930,15 @@ function plot() {
   const x = (i) => 100 - (100 * (+age + step * (values.length - 1 - i))) / span;
   const points = [];
   let previous = false;
-  let path = "";
+  let path = "", area = "", start, end;
   values.forEach((value, i) => {
     if (value <= 100) {
+      if (!previous) start = x(i);
+      end = x(i);
       path += (previous ? "L" : "M") + x(i) + " " + (100 - value);
       points.push(value);
+      area += (previous ? "L" : "M" + start + " 100L") + end + " " + (100 - value);
+      if (!(values[i + 1] <= 100)) area += "L" + end + " 100Z";
     }
     previous = value <= 100;
   });
@@ -775,7 +947,11 @@ function plot() {
     return;
   }
   chart.innerHTML = `<svg role="img" aria-label="Niveau relevé entre ${Math.min(...points)} et ${Math.max(...points)} %" viewBox="0 -5 100 110" preserveAspectRatio="none">
-    <path d="M0 0H100M0 50H100M0 100H100" stroke="#ffffff19" vector-effect="non-scaling-stroke"/>
+    <defs><linearGradient id="waterfall" x2="0" y2="1">
+      <stop stop-color="#56e199" stop-opacity=".33"/><stop offset="1" stop-color="#56e199" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${area}" fill="url(#waterfall)"/>
+    <path stroke-dasharray="3 4" d="M0 0H100M0 50H100M0 100H100" stroke="#ffffff19" vector-effect="non-scaling-stroke"/>
     <path d="${path}" fill="none" stroke="#59dfa0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
     </svg><div class="axis"><span>−${daily ? "24 h" : "7 j"}</span><span>${Math.min(...points)} à ${Math.max(...points)} %</span><span>Maintenant</span></div>`;
 }
@@ -785,8 +961,12 @@ for (const key of ["day", "week"])
     plot();
   };
 function render() {
+  const admin = demo || (online && s.admin === true);
+  updateInstall();
+  document.querySelector("nav").hidden = !admin;
+  if (!admin) switchPage(false);
   const fresh = online && s.ok === true && Number.isFinite(s.d);
-  const ready = fresh && Number.isFinite(s.p) && Number.isFinite(s.kg) && s.e - s.f >= 1 && s.c > 0;
+  const ready = fresh && Number.isFinite(s.p) && Number.isFinite(s.kg) && [s.e, s.f, s.c].every(Number.isFinite) && s.e - s.f >= 1 && s.c > 0;
   const low = ready && s.p <= s.t;
   $("link").textContent = demo ? "Démonstration" : online ? "En ligne" : "Déconnecté";
   $("link").classList.toggle("warn", demo || !online);
@@ -833,7 +1013,11 @@ function render() {
   $("max").textContent = fmt(s.f, "cm");
   $("hint").textContent = demo
     ? "Données simulées · Aucun appareil connecté"
-    : "GranulO · Actualisation automatique";
+    : !online
+      ? "En attente de la carte"
+      : admin
+        ? "Administration · Fermez le navigateur après usage"
+        : "Consultation · Lecture seule";
   for (const [id, k] of [
     ["rate", "r"],
     ["capacity", "c"],
@@ -845,10 +1029,11 @@ function render() {
     input.oninput = () => (input.dataset.edited = "1");
   }
   for (const b of document.querySelectorAll("details button"))
-    b.disabled = busy || !online || !Number.isFinite(s.c + s.t + s.e + s.f);
+    b.disabled = !admin || busy || !online || ![s.c, s.t, s.e, s.f].every(Number.isFinite);
   if (!fresh) $("empty").disabled = $("full").disabled = true;
 }
 async function setNumber(k, value, input) {
+  if (busy || (!demo && (!online || s.admin !== true))) return;
   if (input && !input.reportValidity()) return;
   if (
     (k === "e" && (value < s.f + 1 || value < 5 || value > 130)) ||
@@ -876,16 +1061,24 @@ async function setNumber(k, value, input) {
       s[k] = value;
       s.p = Math.min(100, Math.max(0, (100 * (s.e - s.d)) / (s.e - s.f)));
       s.kg = (s.c * s.p) / 100;
+      window.historyDemo?.();
       if ($("simulation")) $("simulation").value = s.p;
     } else {
-      const response = await fetch("/number/" + encodeURIComponent(names[k]) + "/set?value=" + value, {
+      clearTimeout(timer);
+      const response = await fetch("/settings", {
         method: "POST",
+        headers: { "Content-Type": "application/json", "X-Granulo": "1" },
+        body: JSON.stringify({ [k]: value }),
         signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) throw Error();
-      for (let i = 0; i < 30 && s[k] !== value; i++)
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      if (!online || s[k] !== value) throw Error();
+      for (let i = 0; i < 4; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await refresh();
+        if (online && s.admin && Number.isFinite(s[k]) && Math.abs(s[k] - value) < 0.0001) break;
+      }
+      if (!online || !s.admin || !Number.isFinite(s[k]) || Math.abs(s[k] - value) >= 0.0001)
+        throw Error();
     }
     if (input) delete input.dataset.edited;
     $("note").textContent = demo ? "Simulation uniquement." : "Réglage confirmé par le module.";
@@ -894,6 +1087,7 @@ async function setNumber(k, value, input) {
   } finally {
     busy = false;
     render();
+    if (!demo) schedule();
   }
 }
 $("saveRate").onclick = () => setNumber("r", $("rate").valueAsNumber, $("rate"));
@@ -901,46 +1095,43 @@ $("saveCap").onclick = () => setNumber("c", $("capacity").valueAsNumber, $("capa
 $("saveAlert").onclick = () => setNumber("t", $("alert").valueAsNumber, $("alert"));
 $("empty").onclick = () => setNumber("e", Math.round(s.d * 2) / 2);
 $("full").onclick = () => setNumber("f", Math.round(s.d * 2) / 2);
-let stream, timer;
-function connect() {
+let timer, pending;
+function schedule() {
   clearTimeout(timer);
-  stream?.close();
-  for (const key of Object.keys(s)) delete s[key];
-  online = false;
-  render();
-  stream = new EventSource("/events");
-  function heartbeat() {
-    clearTimeout(timer);
-    timer = setTimeout(connect, 26000);
-  }
-  heartbeat();
-  stream.addEventListener("ping", heartbeat);
-  stream.addEventListener("state", (event) => {
-    heartbeat();
-    const data = JSON.parse(event.data);
-    const key = Object.keys(names).find((k) => names[k] === data.id?.split("/").pop());
-    if (!key) return;
-    online = true;
-    s[key] = ["ssid", "ip", "day", "week"].includes(key)
-      ? data.value
-      : key === "ok"
-        ? data.value === true || data.state === "ON"
-        : data.value == null || data.value === ""
-          ? NaN
-          : Number(data.value);
-    render();
-  });
-  stream.onerror = () => {
-    stream.close();
-    online = false;
-    render();
-    clearTimeout(timer);
-    timer = setTimeout(connect, 5000);
-  };
+  if (!document.hidden && !busy) timer = setTimeout(refresh, 5000);
+}
+function refresh() {
+  if (pending) return pending;
+  pending = (async () => {
+    try {
+      const response = await fetch("/state", {cache: "no-store", signal: AbortSignal.timeout(6000)});
+      if (!response.ok) throw Error();
+      const state = await response.json();
+      if (typeof state.admin !== "boolean") throw Error();
+      for (const key of Object.keys(s)) delete s[key];
+      Object.assign(s, state);
+      online = true;
+    } catch {
+      online = false;
+      for (const key of Object.keys(s)) delete s[key];
+    } finally {
+      pending = null;
+      render();
+      schedule();
+    }
+  })();
+  return pending;
 }
 if (!demo) {
-  connect();
+  mobileSetup();
+  render();
+  refresh();
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) connect();
+    clearTimeout(timer);
+    if (!document.hidden && !busy) {
+      online = false;
+      render();
+      refresh();
+    }
   });
 }

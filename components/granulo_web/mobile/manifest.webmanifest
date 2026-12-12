@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "GranulO",
+  "short_name": "GranulO",
+  "description": "Niveau de la trémie à pellets et autonomie estimée sur le Wi-Fi de la maison.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#091710",
+  "theme_color": "#091710",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
