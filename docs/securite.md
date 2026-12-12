@@ -12,7 +12,7 @@
 1. **Gardez la carte sur un réseau privé.** Ne redirigez aucun port Internet vers elle. Si votre box le permet, isolez les objets connectés. Autorisez votre téléphone à joindre la jauge et, si nécessaire, Home Assistant à joindre la carte. Bloquez les connexions initiées par la carte vers les autres appareils quand elles sont inutiles. Un réseau invité qui isole tous ses clients peut aussi empêcher votre téléphone de joindre GranulO. [Conseils réseau ESPHome](https://esphome.io/guides/security_best_practices/).
 2. **Utilisez le compte de consultation** pour votre raccourci mobile. Pour les réglages, ouvrez une fenêtre privée, utilisez le compte administrateur puis fermez toutes les fenêtres privées. Le navigateur peut garder en mémoire les identifiants HTTP.
 3. **Séparez les mots de passe** de la box, du secours, de l’administration et de la consultation. Gardez `secrets.yaml`, les dossiers de compilation, les sauvegardes et les fichiers `.bin` privés. Les programmes sont personnalisés et contiennent des secrets.
-4. **Réservez la configuration du Wi-Fi à un environnement de confiance.** La page fonctionne encore en HTTP. Vérifiez le réseau temporaire et faites la configuration près de votre carte. Si votre réseau n’est pas fiable, privilégiez le profil Home Assistant configuré en USB et la consultation dans Home Assistant.
+4. **Réservez la configuration du Wi-Fi à un environnement de confiance.** La page fonctionne en HTTP par défaut. Vérifiez le réseau temporaire et faites la configuration près de votre carte. Si votre réseau n’est pas fiable, privilégiez le profil Home Assistant configuré en USB et la consultation dans Home Assistant.
 
 ## Ce que la revue a changé
 
@@ -24,7 +24,7 @@ Périmètre étudié sur les deux profils ESP32-C3 avec ESPHome 2026.11.3 et ESP
 | Haute | Un même accès web ouvrait la consultation et les commandes des entités exposées. | Deux comptes. Chaque demande est contrôlée par le serveur de la carte. Seules cinq écritures sont prévues sur le réseau de la maison. |
 | Haute | Une indisponibilité du Wi-Fi pouvait faire réapparaître le réseau de secours. | Après configuration, le retour en secours requiert une action physique hors connexion. Le portail vérifie aussi le compte administrateur. |
 | Haute | Le canal de mise à jour ESPHome du profil Home Assistant était déjà chiffré. La voie par navigateur élargissait les possibilités d’installation. | USB uniquement en autonome. Sur Home Assistant, maintien du canal natif chiffré avec refus explicite du transfert en clair. Vérification des options après compilation. |
-| Haute, résiduelle | Les échanges avec le navigateur passent par HTTP. | Le risque persiste. Accès local de confiance, mots de passe uniques, cloisonnement réseau. Étude HTTPS ci-dessous. |
+| Haute, résiduelle | Les échanges avec le navigateur passent par HTTP. | HTTP reste le mode par défaut. Accès local de confiance, mots de passe uniques, cloisonnement réseau. Option HTTPS expérimentale ci-dessous. |
 | Moyenne | La saisie de la nouvelle clé Wi-Fi dans Home Assistant utilisait une entité à état optimiste. | Aucun renvoi de cette clé comme état par GranulO. La valeur temporaire est retirée après traitement ou après deux minutes. Le réseau retenu reste enregistré sur la carte. |
 | Moyenne, résiduelle | L’ordinateur, Home Assistant et les sauvegardes peuvent détenir des secrets. | Comptes générés par installation, exclusions Git, secrets fictifs en intégration continue. La protection des copies privées et des accès physiques reste nécessaire. |
 
@@ -39,11 +39,11 @@ Périmètre étudié sur les deux profils ESP32-C3 avec ESPHome 2026.11.3 et ESP
 | Enregistrer un nouveau Wi-Fi puis redémarrer | Non | Non | Oui |
 | Lire la clé Wi-Fi, commander un redémarrage indépendant ou charger un programme | Non | Non | Non |
 
-- **Réseau domestique** — `GET /` et `GET /state` servent la jauge et ses mesures après authentification. `POST /settings` est réservé à l’administration. Une seule valeur est traitée à la fois. La carte contrôle les limites et le pas. Pour les deux repères, elle exige une mesure valide de moins de deux minutes, arrondie au demi-centimètre, et un écart d’au moins 1 cm entre zéro et plein. Le navigateur relit la valeur après la demande.
-- **Secours** — Le premier démarrage sans réseau enregistré ouvre `granulo fallback` cinq minutes. Ensuite, pour rouvrir le secours, maintenez **BOOT** trois secondes une fois la carte démarrée et déconnectée. L’appui ne prolonge pas une fenêtre en cours. Un retour du Wi-Fi met fin à la fenêtre. La carte vérifie l’adresse locale du point d’accès, le délai et l’administrateur. Seul le formulaire Wi-Fi est disponible sur `/` ou `/wifi`. [Rôle de BOOT au démarrage de l’ESP32-C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html).
+- **Réseau domestique** — `GET /` et `GET /state` servent la jauge et ses mesures après authentification. `POST /settings` est réservé à l’administration. Une seule valeur est traitée à la fois. La carte contrôle les limites et le pas. Pour les deux repères, elle exige une mesure valide de moins de deux minutes, arrondie au demi-centimètre, et un écart d’au moins 1 cm entre zéro et plein. Le navigateur relit la valeur après la demande. Pour permettre au système du téléphone de récupérer les ressources d’installation, quatre fichiers statiques sont lisibles sur le réseau domestique sans compte. Il s’agit du manifeste, des deux icônes et du service worker. Ils ne contiennent ni mesure, ni identifiant, ni réglage. Ces fichiers ne sont pas servis en secours.
+- **Secours** — Le premier démarrage sans réseau enregistré ouvre `granulo fallback` cinq minutes. Ensuite, pour rouvrir le secours, maintenez **BOOT** trois secondes une fois la carte démarrée et déconnectée. L’appui ne prolonge pas une fenêtre en cours. Un retour du Wi-Fi met fin à la fenêtre. La carte vérifie l’adresse locale du point d’accès, le délai et l’administrateur. Une clé de box identique à un mot de passe web ou de secours est refusée, y compris via le changement de réseau Home Assistant. Seul le formulaire Wi-Fi est disponible sur `/` ou `/wifi`. [Rôle de BOOT au démarrage de l’ESP32-C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html).
 - **Navigateur** — Le serveur contrôle l’adresse d’hôte. Pour les écritures, il exige une origine identique, un en-tête propre à GranulO et un petit message JSON de 384 octets maximum. Il refuse les commandes génériques. Les pages sont locales, sans dépendance distante. Elles limitent les scripts autorisés, interdisent l’intégration dans un cadre et demandent au navigateur de ne rien mettre en cache.
 - **Authentification** — Le système Digest d’ESPHome vérifie le mot de passe web par défi. La carte vérifie aussi la ressource, la durée de validité du défi (10 minutes), le contexte et la progression du compteur. Six échecs dans une fenêtre d’une minute entraînent une pause globale de 30 secondes. Cette pause peut temporairement bloquer les utilisateurs légitimes. Un défi expiré peut être renouvelé par le navigateur sans redemander les identifiants.
-- **Limite de HTTP** — [Digest](https://www.rfc-editor.org/rfc/rfc7616.html) ne chiffre ni les mesures ni les commandes. Avec le mode utilisé ici, il ne protège pas non plus le contenu des messages contre une modification en transit. La clé de la box saisie dans le formulaire de secours passe elle aussi dans le corps HTTP, sur le Wi-Fi de secours protégé par son propre mot de passe. Un tiers capable d’intercepter ou d’altérer la communication reste un risque.
+- **Limite de HTTP** — [Digest](https://www.rfc-editor.org/rfc/rfc7616.html) ne chiffre ni les mesures ni les commandes. Avec le mode utilisé ici, il ne protège pas non plus le contenu des messages contre une modification en transit. En mode HTTP, la clé de la box saisie dans le formulaire de secours passe elle aussi dans le corps HTTP, sur le Wi-Fi de secours protégé par son propre mot de passe. Un tiers capable d’intercepter ou d’altérer la communication reste un risque.
 - **Home Assistant** — Ses commandes natives utilisent des droits séparés des comptes web. Protégez les utilisateurs, les sauvegardes et les journaux côté Home Assistant. La carte ne peut pas garantir la confidentialité des données saisies sur un autre système.
 
 ## Comment mettre à jour le programme
@@ -63,18 +63,16 @@ Le dépôt fixe la version d’ESPHome et les révisions des actions GitHub util
 
 ## HTTPS sur ESP32-C3
 
-**Les deux prototypes HTTPS compilent et tiennent dans la partition programme.** Pour évaluer le coût, un essai local a remplacé le serveur HTTP par [le serveur HTTPS d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/protocols/esp_https_server.html), avec deux connexions au maximum et un certificat de test éphémère pour `granulo.local`. Ni la clé de test ni le prototype ne sont distribués.
+**HTTPS est expérimental et désactivé par défaut.** Les deux profils intègrent désormais [l’option HTTPS et le guide d’installation mobile](mobile.md). Le [serveur HTTPS d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/api-reference/protocols/esp_https_server.html) limite la carte à deux connexions simultanées. La compilation contrôle la correspondance entre le certificat et la clé, la période de validité, les noms et l’usage serveur. La vérification de la chaîne de confiance revient au téléphone.
 
-Les chiffres proviennent du rapport de compilation pour une partition programme de 1 835 008 octets. La RAM indiquée est l’occupation statique. Elle exclut notamment les allocations lors de la négociation TLS.
+Les quatre compilations suivantes utilisent des accès fictifs, les icônes et l’interface mobile. Les deux essais HTTPS emploient un certificat de test éphémère. Aucun certificat ni programme personnalisé n’est distribué. La partition programme mesure 1 835 008 octets. La RAM statique exclut la mémoire allouée lors de la négociation TLS.
 
-| Profil | HTTP actuel, flash | Prototype HTTPS, flash | Surcoût en flash | RAM statique HTTP → HTTPS |
+| Profil | HTTP, flash | HTTPS, flash | Surcoût en flash | RAM statique HTTP → HTTPS |
 |---|---:|---:|---:|---:|
-| Autonome | 870 560 o (47,4 %) | 934 014 o (50,9 %) | 63 454 o | 105 220 → 105 332 o |
-| Home Assistant | 970 890 o (52,9 %) | 1 034 228 o (56,4 %) | 63 338 o | 107 702 → 107 814 o |
+| Autonome | 908 130 o (49,5 %) | 971 662 o (53,0 %) | 63 532 o | 105 276 → 105 404 o |
+| Home Assistant | 1 008 556 o (55,0 %) | 1 071 964 o (58,4 %) | 63 408 o | 107 750 → 107 878 o |
 
-**Décision à ce stade** — HTTPS reste désactivé dans les deux profils distribués ici. La place en flash est suffisante. Il reste à mesurer la mémoire libre minimale, le plus grand bloc disponible et la stabilité avec un puis deux téléphones, y compris pendant une reconnexion Wi-Fi et avec Home Assistant actif.
-
-Une version HTTPS destinée au public devra fournir une identité unique par carte, gérer la confiance et le renouvellement des certificats, puis couvrir le nom local, l’adresse de secours et les IP utilisées. Il faudra vérifier Android et iOS, sans demander d’ignorer les alertes de certificat. Un certificat et une clé privés partagés entre toutes les cartes sont à exclure.
+Les tests Chrome sur une origine locale de développement contrôlent le manifeste, les dimensions des icônes, les critères d’installation, les guides et la reconnexion. Le service worker traite uniquement les ouvertures de la jauge. En cas d’échec réseau, il fournit une page de reconnexion sans mesure. Il ne met en cache ni la jauge ni les réponses du capteur et n’intercepte aucune écriture. L’installation par le système du téléphone et les échanges TLS sur la carte restent à tester.
 
 ## Vérifications avant diffusion stable
 
@@ -84,6 +82,7 @@ La revue de code, la compilation des deux profils, l’inspection des options du
 - [ ] **Téléphones** — Tester Safari et Chrome. Vérifier les deux comptes dans des sessions séparées, le renouvellement du défi après dix minutes, la jauge et le raccourci mobile.
 - [ ] **Réglages** — Vérifier les cinq réglages, la confirmation après relecture, la conservation après redémarrage et le refus d’une calibration sans mesure récente. Vérifier la disparition des estimations quand la connexion est perdue.
 - [ ] **Profil Home Assistant** — Vérifier les mêmes protections, l’API chiffrée, les changements de Wi-Fi, la reconnexion, une mise à jour réseau chiffrée avec une clé de test et la récupération USB.
+- [ ] **HTTPS et installation** — Vérifier le certificat sur les deux adresses, la récupération par USB, l’ajout à l’écran d’accueil et la réouverture hors ligne puis en ligne. Mesurer la mémoire libre minimale et le plus grand bloc disponible avec un puis deux téléphones, y compris pendant une reconnexion et avec Home Assistant actif.
 - [ ] **Endurance** — Suivre la mémoire libre et les redémarrages sur la durée avec plusieurs consultations et des pertes de Wi-Fi. Contrôler que la mesure du niveau reste régulière.
 
 ## Si un accès a été divulgué

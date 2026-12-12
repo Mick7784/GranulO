@@ -4,6 +4,10 @@
 
 ## En préparation
 
+- Bouton « Ajouter à mon téléphone » en consultation, guides Android et iPhone, icônes GranulO et [application web installable en HTTPS](docs/mobile.md). En cas de coupure, la page de reconnexion ne conserve aucune mesure.
+- Option expérimentale `--https` pour les deux profils, avec certificat individuel fourni par l’utilisateur et vérification de l’adresse de secours.
+- Vérification de la séparation des clés Wi-Fi, web et de secours lors de la configuration et des changements de réseau.
+
 - Deux comptes web distincts, avec lecture seule au quotidien et cinq réglages réservés à l’administration.
 - Portail de secours de cinq minutes, réouverture par BOOT hors connexion et suppression du chargement de firmware dans le navigateur.
 - Mise à jour USB en autonome. Chiffrement obligatoire des mises à jour réseau sur le profil Home Assistant. La clé Wi-Fi saisie via ce profil reste temporairement en mémoire sans publication de son état.

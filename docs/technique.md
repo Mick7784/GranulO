@@ -7,6 +7,7 @@
 | [pellet-level.yaml](../pellet-level.yaml) | API et mise à jour ESPHome chiffrées, diagnostics, boutons et changement de réseau. |
 | [pellet.js](../pellet.js) | Interface servie par la carte. Le navigateur actualise les mesures toutes les cinq secondes au premier plan. Si vous changez le nom réseau, adaptez aussi les liens de la page et du portail. |
 | [components/granulo_web](../components/granulo_web/granulo_web.cpp) | Serveur ESP-IDF, règles d’accès et portail autonome. La déclaration `granulo_web` dans `commun.yaml` relie les entités aux valeurs JSON dans un ordre défini. |
+| [Fichiers mobiles](../components/granulo_web/mobile) | Manifeste, icônes PNG issues du symbole officiel et page de reconnexion. [Procédure HTTPS](mobile.md). |
 | [apercu.html](../apercu.html) | Lance la même interface avec un curseur. Les valeurs sont simulées et restent dans l’onglet. |
 | [installer.py](../installer.py) | Crée un environnement Python local, installe la version définie par `VERSION` et vous demande les accès web si `secrets.yaml` est absent. Le compte de consultation, le mot de passe du réseau de secours et la clé API du profil Home Assistant sont générés automatiquement. |
 
@@ -47,3 +48,5 @@ Consultez [l’audit et la matrice des droits](securite.md) pour les différence
 L’avertissement ESPHome signalant un point d’accès sans `captive_portal` ni `web_server` est attendu. GranulO utilise son propre formulaire. Conservez le dossier `components/granulo_web`. N’ajoutez pas les composants génériques pour supprimer cet avertissement.
 
 Les pages sont compressées à la compilation. Le navigateur vérifie l’empreinte du script dans la politique de sécurité de contenu fournie par le serveur. Cette règle limite les scripts autorisés par la page, sans garantir l’intégrité du transport HTTP. La boucle ESPHome valide les changements avant leur application et la page relit les valeurs pour confirmer les réglages.
+
+Le test `python tests/mobile.py` utilise Playwright et Chrome avec un profil temporaire. Il sert les fichiers du firmware sur l’adresse locale de développement et vérifie l’installation proposée par le navigateur, les guides et la reconnexion. Le test `python tests/check_tls.py` utilise la bibliothèque cryptography fournie avec ESPHome pour vérifier les erreurs de certificat. Les fichiers générés par `tests/tls_fixture.py` sont réservés aux compilations de test.

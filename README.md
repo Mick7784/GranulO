@@ -9,7 +9,7 @@
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
 > [!IMPORTANT]
-> Les deux comptes et le portail de cinq minutes décrits ici sont en cours de validation sur ESP32-C3. Le ZIP stable v1.0.0 utilise encore l’ancienne interface. Pour installer une version, suivez le guide inclus dans son dossier. [Voir le bilan de sécurité et les essais à effectuer](docs/securite.md).
+> Les deux comptes, le portail de cinq minutes et l’installation mobile sont en cours de validation sur ESP32-C3. Le ZIP stable v1.0.0 utilise encore l’ancienne interface. Pour installer une version, suivez le guide inclus dans son dossier. [Voir le bilan de sécurité et les essais à effectuer](docs/securite.md).
 
 [**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
@@ -216,17 +216,21 @@ N’appuyez pas sur **RESET** pendant que vous tenez **BOOT**. Si vous avez dém
 
 <a id="mobile"></a>
 
-### Retrouver GranulO sur l’écran d’accueil
+### Ajouter GranulO à votre téléphone
 
-Fermez toutes les fenêtres privées une fois les réglages terminés. Dans le navigateur habituel, ouvrez [granulo.local](http://granulo.local/) depuis le Wi-Fi de la maison avec le **compte de consultation**. Vérifiez la mention **Consultation · Lecture seule** en bas de la page avant de créer le raccourci.
+Fermez les fenêtres privées après les réglages. Sur le Wi-Fi de la maison, ouvrez [granulo.local](http://granulo.local/) avec le **compte de consultation**. Sous la jauge, touchez **Ajouter à mon téléphone**. Ce bouton est absent en administration, dans la démonstration et dans l’application ouverte en mode autonome.
+
+<img src="docs/images/mobile.png" width="270" alt="Jauge de consultation avec le bouton Ajouter à mon téléphone en bas de page">
+
+**Par défaut, GranulO fonctionne en HTTP.** Le bouton vous guide pour créer un raccourci. Avec [l’option HTTPS expérimentale](docs/mobile.md), ouvrez `https://granulo.local/` et acceptez l’installation de l’application web (PWA) si votre navigateur la propose. Vous pouvez aussi utiliser le menu du navigateur.
 
 - **[Android avec Chrome](https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid&hl=fr)** — Ouvrez le menu **⋮**, choisissez **Installer et créer un raccourci → Créer un raccourci**. Selon la version de Chrome, le menu peut s’appeler **Ajouter à l’écran d’accueil**. Nommez-le **GranulO** et confirmez.
 - **[iPhone avec Safari](https://support.apple.com/fr-fr/guide/iphone/iph42ab2f3a7/ios)** — Touchez **Partager** puis **Sur l’écran d’accueil**. Activez **Ouvrir comme app web** si l’option est disponible, puis touchez **Ajouter**.
 
-L’icône ouvre la page de la carte. Pour voir les relevés, la carte doit être alimentée et accessible depuis le téléphone. Si vous avez utilisé une adresse IP, le raccourci devra être recréé si cette adresse change.
+L’icône ouvre la jauge. Si le téléphone vous redemande vos identifiants, utilisez le compte de consultation. La carte doit rester alimentée et accessible sur votre Wi-Fi. Une adresse IP peut changer. En HTTPS, utilisez uniquement une adresse couverte par le certificat.
 
 > [!IMPORTANT]
-> **Gardez GranulO sur votre réseau privé.** N’ouvrez aucun port de la box vers la carte. Utilisez un mot de passe web unique, différent de la clé Wi-Fi et du mot de passe de secours. La page utilise HTTP sans chiffrement. Réservez le compte administrateur aux réglages. [Comprendre les droits et protéger le réseau](docs/securite.md).
+> **Gardez GranulO sur votre réseau privé.** N’ouvrez aucun port de la box vers la carte. Utilisez des mots de passe distincts pour le Web, le secours et le Wi-Fi. HTTP ne chiffre pas les échanges. Réservez le compte administrateur aux réglages. [Comprendre les droits et protéger le réseau](docs/securite.md).
 
 ### Lire la page Suivi
 
