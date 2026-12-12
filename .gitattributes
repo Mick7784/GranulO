@@ -2,4 +2,4 @@
 *.cmd text eol=crlf
 *.png binary
 *.stl binary
-*.step binary
+*.3mf binary

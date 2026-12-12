@@ -1,0 +1,26 @@
+# Boîtier du capteur · TOF400C avec VL53L1X
+
+[**Télécharger le socle STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/socle.stl) · [**Télécharger le capot STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/capot.stl) · [Boîtier pour l’ESP32-C3](../boitier/README.md)
+
+<img src="capteur.png" alt="Rendu des deux STL du capteur, capot à fenêtre ovale à gauche et socle à deux logements d’aimants à droite" width="650">
+
+Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été conçu pour le module **TOF400C** de 20 × 12,2 mm avec deux trous de fixation espacés de 16,4 mm. Vérifiez vos dimensions avant l’impression. Les cartes équipées d’un VL53L1X n’ont pas toutes la même forme.
+
+## Imprimer les deux pièces
+
+1. Dans le dossier `boitier-capteur` du ZIP, ouvrez [socle.stl](socle.stl) et [capot.stl](capot.stl) dans votre logiciel de préparation, par exemple [PrusaSlicer](https://www.prusa3d.com/fr/p/prusaslicer/). Gardez les deux pièces distinctes, en millimètres et à 100 %.
+2. Le **socle** se pose dos à plat, les deux logements ronds vers le haut. Le **capot** s’imprime face extérieure contre le plateau, les deux petits tétons vers le haut. Les STL sont déjà orientés.
+3. Sélectionnez le profil PETG adapté à votre matériel. Essayez des couches de 0,2 mm et trois périmètres, sans supports. Vérifiez que la fenêtre ovale et le passage du câble restent dégagés dans l’aperçu.
+
+## Installer le capteur
+
+1. Débranchez l’USB. Vérifiez le [schéma des cinq fils](../docs/images/cablage.svg). Sur le TOF400C, **les fils entrent côté laser et les soudures se font côté marquages**. Laissez INT libre.
+2. Faites un essai à blanc. Posez la carte dans le socle **laser vers le haut**, soudures côté fond et rangée de fils vers la sortie du câble. Vérifiez que la carte repose sans contrainte et qu’aucune soudure ne bute contre le fond.
+3. Si vous utilisez les deux aimants de **Ø 6 × 2,6 mm**, retirez la carte puis fixez les aimants dans les logements ronds aux extrémités. Laissez durcir la colle avant de replacer la carte. Gardez les aimants hors de portée des enfants.
+4. Faites passer les cinq fils le long du bord, à l’écart de la lentille. Logez la gaine d’environ 4 mm de diamètre dans la gorge nervurée. Retirez le film de transport s’il y en a un.
+5. Alignez les deux tétons du capot avec les trous de la carte. La lentille doit apparaître au centre de la fenêtre. Clipsez sans forcer. N’ajoutez pas de vitre devant l’optique.
+6. Recommencez le test au carton décrit dans le [guide principal](../README.md). Si la mesure change après fermeture, vérifiez l’alignement de la fenêtre et le passage des fils.
+
+**Avant toute pose sur le poêle**, vérifiez que le fabricant autorise le montage et que la fixation empêche toute chute dans le réservoir. La fenêtre doit viser les granulés. Aucun fil ne doit être pincé ni empêcher la fermeture du couvercle. En cas de doute, restez sur le test sur table.
+
+[Retour au guide](../README.md) · [Licence non commerciale](../LICENSE)

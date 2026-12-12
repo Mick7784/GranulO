@@ -4,7 +4,7 @@
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
-[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtier à imprimer](boitier/README.md)
+[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
@@ -15,37 +15,65 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 **Envie d’essayer avant d’acheter le matériel ?** Téléchargez le ZIP, extrayez-le puis ouvrez `apercu.html` dans un navigateur sur l’ordinateur. Faites glisser le curseur sous la jauge jusqu’à 15 %. Le message **Niveau bas** apparaît. La démonstration fonctionne hors ligne avec `pellet.js` dans le même dossier. Rechargez la page pour repartir de zéro.
 
+## Wi-Fi ou Zigbee ?
+
+| Version | Pour qui ? | Disponibilité |
+|---|---|---|
+| **Wi-Fi autonome** | Vous voulez consulter le niveau sur votre téléphone, sans serveur domotique. | Disponible. Suivez les étapes ci-dessous. |
+| **Wi-Fi avec Home Assistant** | Vous utilisez déjà Home Assistant et souhaitez aussi garder la page web locale. | Disponible avec le [profil ESPHome](docs/home-assistant.md). |
+| **Zigbee** | Vous avez un réseau Zigbee dans Home Assistant et préférez y intégrer directement le capteur. | Prévue. Le matériel, le programme et le guide d’appairage seront précisés à sa sortie. |
+
+**Ce guide concerne les deux profils Wi-Fi.** Pour le Zigbee, attendez la publication de la liste de matériel avant de commander une carte. L’[ESP32-C3](https://www.espressif.com/en/products/socs/esp32-c3) utilisé ici ne possède pas de radio Zigbee intégrée.
+
 ## 1. Réunir le matériel
 
-| Quantité | À prévoir | Point à vérifier |
+| Quantité | Matériel pour la version Wi-Fi | Point à vérifier |
 |---|---|---|
-| 1 | Carte **ESP32-C3 Super Mini** avec prise USB-C | Choisissez le modèle C3 avec les broches 5, 6 et 7 accessibles. |
-| 1 | Module de distance **VL53L1X** sur carte, par exemple un [module compatible 3,3 V](https://www.pololu.com/product/3415) | Il faut les broches VIN, GND, SDA, SCL et XSHUT ou SHUT, avec résistance de rappel intégrée sur XSHUT. Le VL53L0X est un autre capteur. |
-| 5 | Fils de liaison courts | Pour éviter de souder lors du test, choisissez des cartes avec broches déjà montées et des fils adaptés aux connecteurs. |
-| 1 | Câble USB-C **de données** et alimentation USB adaptée à la carte | Un câble de charge seul peut allumer la carte sans permettre sa programmation. |
-| 1 | Ordinateur connecté à Internet pour l’installation | Windows, macOS ou Linux. Gardez plusieurs Go libres pour les outils de compilation. |
-| 1 | Téléphone et box Wi-Fi | Le réseau de la carte doit accepter le **2,4 GHz** et permettre aux appareils de communiquer entre eux. |
+| 1 | **ESP32-C3 Super Mini** | Prise USB-C et broches 5, 6 et 7 accessibles. Pour le boîtier Compact, prenez la carte sans barrettes de broches soudées. |
+| 1 | **Capteur TOF400C** | Module VL53L1X compatible 3,3 V avec les six repères VIN, GND, SDA, SCL, INT et SHUT. Le VL53L0X est un autre capteur. |
+| 5 brins | **Fil souple** | Rouge, noir, jaune, vert et bleu. Prévoyez la longueur nécessaire entre la carte et le capteur en gardant la liaison courte. |
+| 1 bobine | **Étain à souder** | Choisissez du fil de soudure pour électronique. Prévoyez aussi un fer à souder et une pince à dénuder. |
+| 1 | **Câble USB-C** | Le câble doit transférer des données pour la programmation. Un câble de charge seul peut allumer la carte sans la faire apparaître sur l’ordinateur. |
+| 1 | **Alimentation USB** | Alimentation 5 V reliée à la prise USB-C de la carte après programmation. Le capteur reçoit le 3,3 V de la carte. |
+| 1 | **Gaine** | Elle regroupe les cinq fils. Si vous imprimez les boîtiers, visez un diamètre extérieur de 5 mm côté ESP32-C3 et 4 mm côté capteur au niveau des serre-câbles. |
 
-La *trémie* est le réservoir de granulés. Commencez avec un carton sur une table, loin du poêle. Le [boîtier imprimable](boitier/README.md) est une option pour la carte. Il ne maintient pas le capteur.
+Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un téléphone et une box Wi-Fi acceptant le **2,4 GHz**. La carte et le téléphone doivent pouvoir communiquer sur le même réseau.
+
+<a id="boitiers"></a>
+### Les deux boîtiers à imprimer
+
+La *trémie* est le réservoir de granulés. La carte reste à l’extérieur du poêle et le capteur vise les granulés. Commencez par un essai sur table avec un carton. Vous pouvez faire cet essai sans imprimer les boîtiers.
+
+| Carte ESP32-C3 · Compact | Capteur TOF400C |
+|:---:|:---:|
+| <img src="boitier/compact.png" width="370" alt="Couvercle bicolore DK et socle du Compact"> | <img src="boitier-capteur/capteur.png" width="370" alt="Capot à fenêtre ovale et socle du TOF400C"> |
+| [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/capot.stl) |
+| [Impression et montage du Compact](boitier/README.md) | [Impression et montage du capteur](boitier-capteur/README.md) |
+
+Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`. Pour la fixation magnétique des deux boîtiers, prévoyez six aimants de **Ø 6 × 2,6 mm**, quatre pour la carte et deux pour le capteur.
 
 > [!CAUTION]
 > Pellet Level est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
 
 ## 2. Relier les cinq fils
 
-**Débranchez l’USB.** Lisez les inscriptions de vos deux cartes. Le schéma indique quelles bornes relier, indépendamment de leur position et de la couleur des fils.
+**Débranchez l’USB.** Posez les deux cartes **côté marquages vers vous**, comme sur le schéma. Sur l’ESP32-C3, placez le connecteur USB-C en haut. Sur le TOF400C, le laser est au dos et la broche VIN en haut à gauche.
 
-![Schéma des cinq connexions entre la carte ESP32-C3 et le capteur VL53L1X](docs/images/cablage.svg)
+![Câblage vu côté marquages. Sur les deux cartes, les soudures sont du côté visible.](docs/images/cablage.svg)
 
-| ESP32-C3 | VL53L1X | Rôle |
-|---|---|---|
-| **3V3** | **VIN** | Alimentation 3,3 V du module compatible |
-| **GND** | **GND** | Masse commune |
-| **6** ou GPIO6 | **SDA** | Données |
-| **7** ou GPIO7 | **SCL** | Horloge |
-| **5** ou GPIO5 | **XSHUT** ou **SHUT** | Redémarrage du capteur |
+| Fil | ESP32-C3 Super Mini | TOF400C | Rôle |
+|---|---|---|---|
+| Rouge | **3.3** ou **3V3** | **VIN** | Alimentation 3,3 V |
+| Noir | **G** ou **GND** | **GND** | Masse commune |
+| Jaune | **6** (GPIO6) | **SDA** | Données |
+| Vert | **7** (GPIO7) | **SCL** | Horloge |
+| Bleu | **5** (GPIO5) | **SHUT** ou **XSHUT** | Réinitialisation du capteur |
 
-Laissez **INT** ou **GPIO1** libre. Ne raccordez pas la broche 5 V. Si le module porte d’autres repères ou si son alimentation est incertaine, vérifiez sa fiche technique avant de le brancher. [Détails sur VIN et XSHUT](https://www.pololu.com/product/3415).
+**Sur les deux cartes, les soudures se font côté marquages.**
+
+1. **ESP32-C3** — Insérez les fils par la face qui porte les composants et soudez-les sur la face où les numéros sont imprimés. Laissez **5V** libre. La broche **5** du fil bleu se trouve de l’autre côté du connecteur USB-C.
+2. **TOF400C** — Insérez les fils **côté laser**, puis retournez le module pour les souder **côté marquages**. Laissez **INT** libre entre SCL et SHUT. Faites passer les fils le long du bord pour dégager l’optique.
+3. Vérifiez les repères aux deux extrémités, fil par fil. Les couleurs servent de guide. Si votre carte diffère du dessin, fiez-vous aux inscriptions et vérifiez sa fiche technique avant de la brancher.
 
 <details>
 <summary>À quoi ressemble le capteur ?</summary>
@@ -55,7 +83,7 @@ Laissez **INT** ou **GPIO1** libre. Ne raccordez pas la broche 5 V. Si le module
 Exemple de module TOF400C-VL53L1X en 3D. Sur ce modèle, SHUT est juste après INT. Laissez la face optique dégagée et retirez le capuchon de transport s’il y en a un. Ne démontez pas l’optique.
 </details>
 
-Vérifiez chaque fil une seconde fois, en particulier **3V3** et **GND**. Aucune extrémité métallique libre ne doit toucher la carte. Laissez l’USB débranché jusqu’à la demande de l’assistant.
+Vérifiez qu’aucune soudure ne relie deux pastilles voisines, surtout près de **3.3** et **G**. Laissez l’USB débranché jusqu’à la demande de l’assistant.
 
 ## 3. Préparer l’ordinateur
 
@@ -161,8 +189,12 @@ Pour une mise à jour, notez les réglages, extrayez une nouvelle copie du proje
 
 ## Pour aller plus loin
 
-- [Installer avec Home Assistant](docs/home-assistant.md) · [Imprimer le boîtier](boitier/README.md) · [Modifier et tester le code](docs/technique.md)
+- [Installer avec Home Assistant](docs/home-assistant.md) · [Boîtier ESP32-C3](boitier/README.md) · [Boîtier TOF400C](boitier-capteur/README.md) · [Modifier et tester le code](docs/technique.md)
 - [Documentation ESPHome](https://esphome.io/install/) · [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) · [Portail Wi-Fi](https://esphome.io/components/captive_portal/)
+
+## ☕ Paye-moi un café
+
+Si Pellet Level vous aide à savoir quand remettre des granulés, vous pouvez [**me payer un café**](https://links.domotik-studio.fr/AQpitI8QI). Votre soutien m’aide à acheter les composants pour les essais, à imprimer les prototypes et à préparer la version Zigbee. C’est entièrement facultatif. Le guide et les fichiers restent accessibles gratuitement.
 
 ## Réutilisation
 

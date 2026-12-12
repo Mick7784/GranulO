@@ -1,4 +1,6 @@
-# Ajouter Pellet Level à Home Assistant
+# Ajouter Pellet Level en Wi-Fi à Home Assistant
+
+Ce guide utilise la connexion Wi-Fi de l’ESP32-C3 et l’intégration ESPHome. Une version Zigbee est prévue pour les installations Home Assistant déjà équipées d’un réseau Zigbee. Son guide d’appairage sera publié séparément.
 
 Cette variante garde la même jauge accessible dans le navigateur. Elle ajoute la connexion chiffrée à Home Assistant, des diagnostics et les mises à jour réseau ESPHome. La carte continue de mesurer si Home Assistant est arrêté.
 
