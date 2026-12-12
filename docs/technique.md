@@ -5,9 +5,10 @@
 | [commun.yaml](../commun.yaml) | Les trois broches et le nom de la carte sont en tête. Les champs `initial_value` servent au premier démarrage. Les réglages déjà mémorisés restent prioritaires. |
 | [autonome.yaml](../autonome.yaml) | Profil Wi-Fi autonome, sans dépendance à l’API Home Assistant. |
 | [pellet-level.yaml](../pellet-level.yaml) | API et mise à jour ESPHome chiffrées, diagnostics, boutons et changement de réseau. |
-| [pellet.js](../pellet.js) | Interface servie par la carte. Si vous renommez une entité utilisée dans la page, actualisez la table `names`. Si vous changez le nom réseau, adaptez aussi l’aide Wi-Fi affichée dans la page. |
+| [pellet.js](../pellet.js) | Interface servie par la carte. Le navigateur actualise les mesures toutes les cinq secondes au premier plan. Si vous changez le nom réseau, adaptez aussi les liens de la page et du portail. |
+| [components/granulo_web](../components/granulo_web/granulo_web.cpp) | Serveur ESP-IDF, règles d’accès et portail autonome. La déclaration `granulo_web` dans `commun.yaml` relie les entités aux valeurs JSON dans un ordre défini. |
 | [apercu.html](../apercu.html) | Lance la même interface avec un curseur. Les valeurs sont simulées et restent dans l’onglet. |
-| [installer.py](../installer.py) | Crée un environnement Python local, installe la version définie par `VERSION` et vous demande les accès web si `secrets.yaml` est absent. Le mot de passe du réseau de secours et la clé API du profil Home Assistant sont générés automatiquement. |
+| [installer.py](../installer.py) | Crée un environnement Python local, installe la version définie par `VERSION` et vous demande les accès web si `secrets.yaml` est absent. Le compte de consultation, le mot de passe du réseau de secours et la clé API du profil Home Assistant sont générés automatiquement. |
 
 ## Principe de mesure
 
@@ -15,7 +16,7 @@ Le VL53L1X renvoie une distance en mètres toutes les deux secondes. On écarte 
 
 Le niveau vaut `100 × (zéro − distance) / (zéro − plein)`, limité entre 0 et 100 %. Le poids utile est proportionnel au niveau. L’autonomie correspond au poids divisé par la consommation de référence. Elle ne tient pas compte des arrêts. Le mode courte distance et la zone de mesure 8 × 8 sont configurés dans [le bloc VL53L1X](../commun.yaml). Voir la [documentation du composant](https://esphome.io/components/sensor/vl53l1x/).
 
-Le signal XSHUT est piloté en drain ouvert. Il est tiré à l’état bas pour réinitialiser le capteur et relâché en fonctionnement normal. Utilisez un module muni de sa propre résistance de rappel. La page masque les estimations si la liaison est perdue ou si la dernière mesure filtrée a plus de deux minutes. Toutes les minutes, la carte vérifie si plus de cinq minutes se sont écoulées sans mesure. Si oui, elle réinitialise le capteur puis redémarre.
+Le signal XSHUT est piloté en drain ouvert. Il est tiré à l’état bas pour réinitialiser le capteur et relâché en fonctionnement normal. Utilisez un module muni de sa propre résistance de rappel. La page masque les estimations si la liaison est perdue ou si la dernière mesure filtrée a plus de deux minutes. Toutes les minutes, la carte vérifie si plus de cinq minutes se sont écoulées sans mesure. Si un réseau est enregistré et que le secours est fermé, elle réinitialise alors le capteur puis redémarre.
 
 ## Historique local
 
@@ -41,14 +42,8 @@ Pour une simple validation après installation sous Windows, utilisez `.venv\Scr
 
 ## Confidentialité
 
-GranulO fonctionne sur un réseau local de confiance. Voici les différences entre les accès.
+Consultez [l’audit et la matrice des droits](securite.md) pour les différences entre les deux profils, les limites de HTTP et les essais sur carte. Ne publiez ni fichier de secrets, ni programme compilé.
 
-- **Compte web** — Le [serveur web ESPHome](https://esphome.io/components/web_server/) utilise l’authentification Digest. Les échanges HTTP restent lisibles sur le trajet. Le compte donne accès aux mesures et aux commandes exposées par [l’API web](https://esphome.io/web-api/index.html), y compris celles qui n’ont pas de bouton dans la page. Les réglages de calibration sont modifiables. Avec le profil Home Assistant, des commandes de redémarrage et de changement de réseau sont aussi présentes. Le compte web ne donne pas automatiquement le mot de passe de la box.
-- **Réseau de secours** — Conservez un mot de passe distinct et privé pour `granulo fallback`. Quand il est actif, le portail permet de configurer le Wi-Fi et de charger un programme. La [mise à jour par navigateur](https://esphome.io/components/web_server/) est désactivée sur la page habituelle de GranulO, mais reste disponible sur le portail de secours.
-- **Home Assistant** — L’API native et les mises à jour réseau ESPHome sont chiffrées avec une clé distincte du compte web. Gardez cette clé privée.
+L’avertissement ESPHome signalant un point d’accès sans `captive_portal` ni `web_server` est attendu. GranulO utilise son propre formulaire. Conservez le dossier `components/granulo_web`. N’ajoutez pas les composants génériques pour supprimer cet avertissement.
 
-Si quelqu’un prend le contrôle du programme de la carte, il peut communiquer avec les appareils que le réseau laisse joindre depuis l’ESP. Pour limiter ce risque, n’exposez jamais la carte à Internet. Si votre routeur le permet, isolez les objets connectés sur un réseau filtré. Autorisez les communications nécessaires depuis votre téléphone et, le cas échéant, Home Assistant. Selon les réglages, `granulo.local` peut ne plus fonctionner entre les réseaux. Utilisez alors l’adresse IP réservée à la carte. [Recommandations de sécurité ESPHome](https://esphome.io/guides/security_best_practices/).
-
-Pour partager le projet, envoyez le lien GitHub. Les dossiers de compilation et les fichiers binaires contiennent des données personnelles. Le fichier `.gitignore` empêche leur ajout accidentel avec Git, mais ne les enlève pas d’une archive créée à la main.
-
-[Retour au guide](../README.md)
+Les pages sont compressées à la compilation. Le navigateur vérifie l’empreinte du script dans la politique de sécurité de contenu fournie par le serveur. Cette règle limite les scripts autorisés par la page, sans garantir l’intégrité du transport HTTP. La boucle ESPHome valide les changements avant leur application et la page relit les valeurs pour confirmer les réglages.

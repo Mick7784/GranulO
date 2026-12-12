@@ -4,6 +4,11 @@
 
 ## En préparation
 
+- Deux comptes web distincts, avec lecture seule au quotidien et cinq réglages réservés à l’administration.
+- Portail de secours de cinq minutes, réouverture par BOOT hors connexion et suppression du chargement de firmware dans le navigateur.
+- Mise à jour USB en autonome. Chiffrement obligatoire des mises à jour réseau sur le profil Home Assistant. La clé Wi-Fi saisie via ce profil reste temporairement en mémoire sans publication de son état.
+- [Bilan de sécurité, étude HTTPS et essais sur carte](docs/securite.md).
+
 - Montage des deux manchons thermorétractables, raccourcis sur téléphone et précautions d’accès au réseau local.
 - Deux formulaires pour signaler un problème ou proposer une amélioration.
 - [Guide de contribution](CONTRIBUTING.md), modèle de proposition et remerciements aux contributeurs.

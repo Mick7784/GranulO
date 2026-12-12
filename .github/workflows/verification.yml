@@ -26,11 +26,16 @@ jobs:
           python-version: "3.12"
       - name: Tester la création du compte et les commandes USB simulées
         run: python -m unittest discover -s tests -v
+      - name: Vérifier les droits, les délais et les limites des réglages
+        run: |
+          g++ -std=c++20 -Wall -Wextra -Werror tests/policy.cpp -o "$RUNNER_TEMP/granulo-policy"
+          "$RUNNER_TEMP/granulo-policy"
       - name: Vérifier l’interface dans Chrome
         run: |
           node --check pellet.js
           python -m pip install playwright==1.66.0
           python tests/interface.py
+          python tests/web_roles.py
 
   firmware:
     name: Compilation ${{ matrix.profil }}
@@ -68,11 +73,14 @@ jobs:
           import installer
           if os.path.lexists("secrets.yaml"):
               raise SystemExit("Un fichier secrets.yaml a été inclus dans le dépôt.")
+          admin = secrets.token_hex(16)
           with patch("builtins.input", side_effect=["test-granulo", "wifi-test"]), \
-               patch.object(installer, "getpass", return_value=secrets.token_hex(16)):
+               patch.object(installer, "getpass", side_effect=[admin, admin, secrets.token_hex(16)]):
               installer.credentials(os.environ["PROFIL"] == "pellet-level.yaml")
           PY
       - name: Compiler pour l’ESP32-C3
         env:
           PROFIL: ${{ matrix.fichier }}
-        run: python -m esphome compile "$PROFIL"
+        run: |
+          python -m esphome compile "$PROFIL"
+          python tests/firmware.py "$PROFIL" .esphome/build/granulo/src/esphome/core/defines.h

@@ -45,6 +45,7 @@ document.head.insertAdjacentHTML(
 const icon = (path) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="` + path + `"/></svg>`;
 document.body.innerHTML = /* HTML */ ` <style>
+    [hidden] {display: none !important;}
     * {
       box-sizing: border-box;
     }
@@ -540,7 +541,7 @@ document.body.innerHTML = /* HTML */ ` <style>
       <h1 aria-label="GranulO by DomotiK Studio">Granul${symbol}<small>by DomotiK Studio</small></h1>
       <span id="link" role="status">Connexion…</span>
     </header>
-    <nav aria-label="Affichage">
+    <nav hidden aria-label="Affichage">
       <button aria-pressed="true" id="view">
         ${icon("M3 18a10 10 0 1 1 18 0H3ZM12 14l4-5M6 13h1m5-7v1m5 6h1")}Suivi
       </button>
@@ -659,8 +660,9 @@ document.body.innerHTML = /* HTML */ ` <style>
       <details>
         <summary>Configurer le Wi-Fi</summary>
         <p>
-          Au premier démarrage autonome ou si le réseau est indisponible, rejoignez « granulo fallback »
-          depuis le téléphone. Ouvrez http://192.168.4.1/wifi et choisissez votre réseau 2,4 GHz.
+          Au premier démarrage autonome, le réseau « granulo fallback » est disponible 5 minutes.
+          Si la carte est déconnectée, maintenez BOOT 3 secondes après le démarrage pour le rouvrir.
+          Rejoignez-le puis ouvrez http://192.168.4.1/wifi avec votre compte administrateur.
         </p>
         <p>
           Reconnectez ensuite le téléphone au réseau choisi et ouvrez
@@ -706,6 +708,7 @@ document.body.innerHTML = /* HTML */ ` <style>
   </main>`;
 const $ = (id) => document.getElementById(id);
 function switchPage(tech) {
+  tech = tech && (demo || (online && s.admin === true));
   $("home").hidden = tech;
   $("tech").hidden = !tech;
   $("view").setAttribute("aria-pressed", String(!tech));
@@ -713,24 +716,13 @@ function switchPage(tech) {
 }
 $("view").onclick = () => switchPage(false);
 $("setup").onclick = () => switchPage(true);
-// Ces libellés doivent suivre les noms des entités ESPHome.
+// Libellés des cinq réglages autorisés par la carte.
 const names = {
-  day: "Historique 24 h",
-  week: "Historique 7 j",
   r: "Consommation de référence",
-  ssid: "Réseau WiFi actuel",
-  ip: "Adresse IP",
-  signal: "Signal WiFi",
-  drops: "Coupures WiFi",
-  p: "Niveau pellets",
-  kg: "Pellets restants",
-  d: "Distance pellets",
-  q: "Mesures valides",
   c: "Capacité trémie",
   t: "Seuil niveau bas",
   e: "Distance trémie vide",
   f: "Distance trémie pleine",
-  ok: "Capteur distance OK",
 };
 const s = {};
 let online = false,
@@ -785,8 +777,11 @@ for (const key of ["day", "week"])
     plot();
   };
 function render() {
+  const admin = demo || (online && s.admin === true);
+  document.querySelector("nav").hidden = !admin;
+  if (!admin) switchPage(false);
   const fresh = online && s.ok === true && Number.isFinite(s.d);
-  const ready = fresh && Number.isFinite(s.p) && Number.isFinite(s.kg) && s.e - s.f >= 1 && s.c > 0;
+  const ready = fresh && Number.isFinite(s.p) && Number.isFinite(s.kg) && [s.e, s.f, s.c].every(Number.isFinite) && s.e - s.f >= 1 && s.c > 0;
   const low = ready && s.p <= s.t;
   $("link").textContent = demo ? "Démonstration" : online ? "En ligne" : "Déconnecté";
   $("link").classList.toggle("warn", demo || !online);
@@ -833,7 +828,11 @@ function render() {
   $("max").textContent = fmt(s.f, "cm");
   $("hint").textContent = demo
     ? "Données simulées · Aucun appareil connecté"
-    : "GranulO · Actualisation automatique";
+    : !online
+      ? "En attente de la carte"
+      : admin
+        ? "Administration · Fermez le navigateur après usage"
+        : "Consultation · Lecture seule";
   for (const [id, k] of [
     ["rate", "r"],
     ["capacity", "c"],
@@ -845,10 +844,11 @@ function render() {
     input.oninput = () => (input.dataset.edited = "1");
   }
   for (const b of document.querySelectorAll("details button"))
-    b.disabled = busy || !online || !Number.isFinite(s.c + s.t + s.e + s.f);
+    b.disabled = !admin || busy || !online || ![s.c, s.t, s.e, s.f].every(Number.isFinite);
   if (!fresh) $("empty").disabled = $("full").disabled = true;
 }
 async function setNumber(k, value, input) {
+  if (busy || (!demo && (!online || s.admin !== true))) return;
   if (input && !input.reportValidity()) return;
   if (
     (k === "e" && (value < s.f + 1 || value < 5 || value > 130)) ||
@@ -878,14 +878,21 @@ async function setNumber(k, value, input) {
       s.kg = (s.c * s.p) / 100;
       if ($("simulation")) $("simulation").value = s.p;
     } else {
-      const response = await fetch("/number/" + encodeURIComponent(names[k]) + "/set?value=" + value, {
+      clearTimeout(timer);
+      const response = await fetch("/settings", {
         method: "POST",
+        headers: { "Content-Type": "application/json", "X-Granulo": "1" },
+        body: JSON.stringify({ [k]: value }),
         signal: AbortSignal.timeout(6000),
       });
       if (!response.ok) throw Error();
-      for (let i = 0; i < 30 && s[k] !== value; i++)
-        await new Promise((resolve) => setTimeout(resolve, 150));
-      if (!online || s[k] !== value) throw Error();
+      for (let i = 0; i < 4; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        await refresh();
+        if (online && s.admin && Number.isFinite(s[k]) && Math.abs(s[k] - value) < 0.0001) break;
+      }
+      if (!online || !s.admin || !Number.isFinite(s[k]) || Math.abs(s[k] - value) >= 0.0001)
+        throw Error();
     }
     if (input) delete input.dataset.edited;
     $("note").textContent = demo ? "Simulation uniquement." : "Réglage confirmé par le module.";
@@ -894,6 +901,7 @@ async function setNumber(k, value, input) {
   } finally {
     busy = false;
     render();
+    if (!demo) schedule();
   }
 }
 $("saveRate").onclick = () => setNumber("r", $("rate").valueAsNumber, $("rate"));
@@ -901,46 +909,38 @@ $("saveCap").onclick = () => setNumber("c", $("capacity").valueAsNumber, $("capa
 $("saveAlert").onclick = () => setNumber("t", $("alert").valueAsNumber, $("alert"));
 $("empty").onclick = () => setNumber("e", Math.round(s.d * 2) / 2);
 $("full").onclick = () => setNumber("f", Math.round(s.d * 2) / 2);
-let stream, timer;
-function connect() {
+let timer, pending;
+function schedule() {
   clearTimeout(timer);
-  stream?.close();
-  for (const key of Object.keys(s)) delete s[key];
-  online = false;
-  render();
-  stream = new EventSource("/events");
-  function heartbeat() {
-    clearTimeout(timer);
-    timer = setTimeout(connect, 26000);
-  }
-  heartbeat();
-  stream.addEventListener("ping", heartbeat);
-  stream.addEventListener("state", (event) => {
-    heartbeat();
-    const data = JSON.parse(event.data);
-    const key = Object.keys(names).find((k) => names[k] === data.id?.split("/").pop());
-    if (!key) return;
-    online = true;
-    s[key] = ["ssid", "ip", "day", "week"].includes(key)
-      ? data.value
-      : key === "ok"
-        ? data.value === true || data.state === "ON"
-        : data.value == null || data.value === ""
-          ? NaN
-          : Number(data.value);
-    render();
-  });
-  stream.onerror = () => {
-    stream.close();
-    online = false;
-    render();
-    clearTimeout(timer);
-    timer = setTimeout(connect, 5000);
-  };
+  if (!document.hidden && !busy) timer = setTimeout(refresh, 5000);
+}
+function refresh() {
+  if (pending) return pending;
+  pending = (async () => {
+    try {
+      const response = await fetch("/state", {cache: "no-store", signal: AbortSignal.timeout(6000)});
+      if (!response.ok) throw Error();
+      const state = await response.json();
+      if (typeof state.admin !== "boolean") throw Error();
+      for (const key of Object.keys(s)) delete s[key];
+      Object.assign(s, state);
+      online = true;
+    } catch {
+      online = false;
+      for (const key of Object.keys(s)) delete s[key];
+    } finally {
+      pending = null;
+      render();
+      schedule();
+    }
+  })();
+  return pending;
 }
 if (!demo) {
-  connect();
+  render();
+  refresh();
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) connect();
+    clearTimeout(timer);
+    if (!document.hidden && !busy) refresh();
   });
 }

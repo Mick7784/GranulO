@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GranulO · Wi-Fi</title>
+<style>
+  body{margin:8vh auto;padding:0 20px;max-width:380px;color:#f5e3c5;background:#091710;font:16px/1.5 system-ui}
+  h1{font-size:38px;letter-spacing:-.05em;margin:0}span{color:#ff7925}h2{font-size:22px}
+  form{background:#10251c;border:1px solid #285e41;border-radius:20px;padding:20px}
+  input,button{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;font:inherit}
+  input{margin:5px 0 16px;background:#091710;color:#fff;border:1px solid #66947c}
+  button{background:#42c77a;color:#091710;border:0;font-weight:700}
+  p{color:#c3d6c6}#notice{color:#ffbd82}
+</style>
+<body>
+<h1>Granul<span>O</span></h1>
+<h2>Connexion au Wi-Fi de la maison</h2>
+<p>Réservé à l’administration. Le réseau de secours se ferme au bout de 5 minutes.</p>
+<form id="network" autocomplete="off">
+  <label>Nom du Wi-Fi 2,4 GHz<input id="ssid" required maxlength="32" autocapitalize="off" spellcheck="false"></label>
+  <label>Clé Wi-Fi<input id="key" type="password" required minlength="8" maxlength="63" autocomplete="new-password"></label>
+  <button>Enregistrer et redémarrer</button>
+</form>
+<p id="notice" role="status"></p>
+<script>
+const form = document.getElementById("network");
+const notice = document.getElementById("notice");
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    const response = await fetch("/wifi", {
+      method: "POST", headers: {"Content-Type": "application/json", "X-Granulo": "1"},
+      body: JSON.stringify({ssid: form.querySelector("#ssid").value, key: form.querySelector("#key").value}),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw Error();
+    form.reset();
+    form.hidden = true;
+    notice.textContent = "Demande acceptée. Rejoignez votre réseau domestique puis ouvrez http://granulo.local/ dans une minute.";
+  } catch {
+    button.disabled = false;
+    notice.textContent = "Enregistrement non confirmé. Vérifiez le réseau, la clé et le délai de 5 minutes.";
+  }
+};
+</script>
+</body></html>

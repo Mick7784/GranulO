@@ -1,0 +1,69 @@
+"""Rendu des pages intégrées, avec réponses simulées et sans appareil connecté."""
+
+import base64
+import hashlib
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+js = (root / "pellet.js").read_text(encoding="utf-8")
+page_html = '<!doctype html><meta charset="utf-8"><body><script>' + js + '</script></body>'
+wifi_html = (root / "components/granulo_web/wifi.html").read_text(encoding="utf-8")
+
+
+def serve(route, source):
+    script = source.split("<script>")[1].split("</script>")[0]
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    policy = (f"default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; "
+              "img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    route.fulfill(body=source, content_type="text/html; charset=utf-8",
+                  headers={"Content-Security-Policy": policy})
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel="chrome", headless=True)
+    page = browser.new_page(viewport={"width": 390, "height": 720})
+    errors, writes = [], []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("dialog", lambda d: d.accept())
+    data = dict(admin=False, r=0.62, c=15, t=20, e=60, f=10, d=28, kg=9.6, p=64, q=100, ok=True)
+    page.route("**/*", lambda route: route.abort())
+    page.route("http://granulo.test/", lambda route: serve(route, page_html))
+    page.route("http://granulo.test/state", lambda route: route.fulfill(json=data))
+
+    def apply(route):
+        assert route.request.method == "POST"
+        assert route.request.headers["x-granulo"] == "1"
+        assert route.request.headers["origin"] == "http://granulo.test"
+        change = route.request.post_data_json
+        writes.append(change)
+        data.update(change)
+        route.fulfill(status=202, body="")
+
+    page.route("http://granulo.test/settings", apply)
+    page.goto("http://granulo.test/")
+    expect(page.locator("#pct")).to_have_text("64")
+    expect(page.locator("#hint")).to_contain_text("Lecture seule")
+    expect(page.locator("#setup")).to_be_hidden()
+    expect(page.locator("#tech")).to_be_hidden()
+    expect(page.locator("#saveRate")).to_be_disabled()
+    assert not writes
+
+    data.update(admin=True, ssid="Maison", ip="192.168.1.42", signal=-62, drops=0)
+    page.reload()
+    expect(page.locator("#setup")).to_be_visible()
+    page.click("#setup")
+    page.fill("#rate", "0.8")
+    page.click("#saveRate")
+    expect(page.locator("#note")).to_contain_text("confirmé")
+    assert writes == [{"r": 0.8}]
+    page.click("#view")
+    expect(page.locator("#hours")).to_have_text("12 h 00")
+
+    page.route("http://secours.test/wifi", lambda route: serve(route, wifi_html))
+    page.goto("http://secours.test/wifi")
+    expect(page.locator("#key")).to_have_attribute("type", "password")
+    assert page.locator("input[type=file]").count() == 0
+    assert page.locator("input[name]").count() == 0
+    assert not errors, errors
+    browser.close()

@@ -30,10 +30,37 @@ class Installation(unittest.TestCase):
             valeurs[cle] = json.loads(valeur)
         self.assertEqual(valeurs["pellet_web_username"], "alice.1")
         self.assertEqual(valeurs["pellet_web_password"], mot)
+        self.assertEqual(valeurs["pellet_view_username"], "lecture")
+        self.assertEqual(len({valeurs[k] for k in ("pellet_web_password", "pellet_view_password", "fallback_ap_password")}), 3)
         self.assertEqual(valeurs["wifi_ssid"], "Maison")
         self.assertEqual(len(base64.b64decode(valeurs["api_encryption_key"])), 32)
         installer.credentials(False)
         self.assertEqual(self.fichier.read_text(encoding="utf-8"), contenu)
+
+    def test_ajout_consultation_sans_ecraser(self):
+        ancien = 'pellet_web_username: "lecture"\npellet_web_password: "ancien-exemple"\nfallback_ap_password: "exemple-secours"'
+        self.fichier.write_text(ancien, encoding="utf-8")
+        installer.credentials(False)
+        contenu = self.fichier.read_text(encoding="utf-8")
+        self.assertTrue(contenu.startswith(ancien))
+        self.assertIn('pellet_view_username: "visiteur"', contenu)
+        installer.credentials(False)
+        self.assertEqual(self.fichier.read_text(encoding="utf-8"), contenu)
+
+    def test_secret_incomplet(self):
+        self.fichier.write_text('pellet_view_username: "lecture"', encoding="utf-8")
+        avant = self.fichier.read_bytes()
+        with self.assertRaises(SystemExit):
+            installer.credentials(False)
+        self.assertEqual(self.fichier.read_bytes(), avant)
+
+    def test_refus_cle_wifi_identique(self):
+        with patch("builtins.input", side_effect=["alice", "Maison"]), patch.object(
+            installer, "getpass", return_value="essai-commun-123"
+        ):
+            with self.assertRaises(SystemExit):
+                installer.credentials(True)
+        self.assertFalse(self.fichier.exists())
 
     def test_annulation_du_compte(self):
         with patch("builtins.input", return_value="alice"), \
