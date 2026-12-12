@@ -1,0 +1,169 @@
+# Pellet Level · DomotiK
+
+**Combien de granulés reste-t-il dans le poêle ?** Un petit capteur mesure la distance jusqu’aux granulés. Sur votre téléphone, une page affiche le niveau, le poids utilisable avant la réserve et une estimation des heures de chauffe restantes.
+
+La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
+
+[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtier à imprimer](boitier/README.md)
+
+<p>
+  <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
+  <img src="docs/images/reglages.png" width="265" alt="Réglages de consommation, de capacité et de seuil, puis boutons pour le zéro et le plein">
+</p>
+
+*Captures de l’interface avec des mesures simulées. Les noms de réseau et adresses utilisés dans ce guide sont fictifs.*
+
+**Envie d’essayer avant d’acheter le matériel ?** Téléchargez le ZIP, extrayez-le puis ouvrez `apercu.html` dans un navigateur sur l’ordinateur. Faites glisser le curseur sous la jauge jusqu’à 15 %. Le message **Niveau bas** apparaît. La démonstration fonctionne hors ligne avec `pellet.js` dans le même dossier. Rechargez la page pour repartir de zéro.
+
+## 1. Réunir le matériel
+
+| Quantité | À prévoir | Point à vérifier |
+|---|---|---|
+| 1 | Carte **ESP32-C3 Super Mini** avec prise USB-C | Choisissez le modèle C3 avec les broches 5, 6 et 7 accessibles. |
+| 1 | Module de distance **VL53L1X** sur carte, par exemple un [module compatible 3,3 V](https://www.pololu.com/product/3415) | Il faut les broches VIN, GND, SDA, SCL et XSHUT ou SHUT, avec résistance de rappel intégrée sur XSHUT. Le VL53L0X est un autre capteur. |
+| 5 | Fils de liaison courts | Pour éviter de souder lors du test, choisissez des cartes avec broches déjà montées et des fils adaptés aux connecteurs. |
+| 1 | Câble USB-C **de données** et alimentation USB adaptée à la carte | Un câble de charge seul peut allumer la carte sans permettre sa programmation. |
+| 1 | Ordinateur connecté à Internet pour l’installation | Windows, macOS ou Linux. Gardez plusieurs Go libres pour les outils de compilation. |
+| 1 | Téléphone et box Wi-Fi | Le réseau de la carte doit accepter le **2,4 GHz** et permettre aux appareils de communiquer entre eux. |
+
+La *trémie* est le réservoir de granulés. Commencez avec un carton sur une table, loin du poêle. Le [boîtier imprimable](boitier/README.md) est une option pour la carte. Il ne maintient pas le capteur.
+
+> [!CAUTION]
+> Pellet Level est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
+
+## 2. Relier les cinq fils
+
+**Débranchez l’USB.** Lisez les inscriptions de vos deux cartes. Le schéma indique quelles bornes relier, indépendamment de leur position et de la couleur des fils.
+
+![Schéma des cinq connexions entre la carte ESP32-C3 et le capteur VL53L1X](docs/images/cablage.svg)
+
+| ESP32-C3 | VL53L1X | Rôle |
+|---|---|---|
+| **3V3** | **VIN** | Alimentation 3,3 V du module compatible |
+| **GND** | **GND** | Masse commune |
+| **6** ou GPIO6 | **SDA** | Données |
+| **7** ou GPIO7 | **SCL** | Horloge |
+| **5** ou GPIO5 | **XSHUT** ou **SHUT** | Redémarrage du capteur |
+
+Laissez **INT** ou **GPIO1** libre. Ne raccordez pas la broche 5 V. Si le module porte d’autres repères ou si son alimentation est incertaine, vérifiez sa fiche technique avant de le brancher. [Détails sur VIN et XSHUT](https://www.pololu.com/product/3415).
+
+<details>
+<summary>À quoi ressemble le capteur ?</summary>
+
+![Rendu 3D d’un TOF400C, face optique et dos avec les six inscriptions](docs/images/capteur.jpg)
+
+Exemple de module TOF400C-VL53L1X en 3D. Sur ce modèle, SHUT est juste après INT. Laissez la face optique dégagée et retirez le capuchon de transport s’il y en a un. Ne démontez pas l’optique.
+</details>
+
+Vérifiez chaque fil une seconde fois, en particulier **3V3** et **GND**. Aucune extrémité métallique libre ne doit toucher la carte. Laissez l’USB débranché jusqu’à la demande de l’assistant.
+
+## 3. Préparer l’ordinateur
+
+1. [Téléchargez le ZIP](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Sur GitHub, le bouton vert **Code → Download ZIP** donne le même résultat. Aucun compte n’est nécessaire.
+2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml` et `pellet.js` sont côte à côte.
+3. Installez Python en suivant les indications ci-dessous. L’assistant installera [ESPHome 2026.11.3](https://pypi.org/project/esphome/2026.11.3/) dans un dossier réservé au projet. Aucune ligne de code à modifier.
+
+### Windows
+
+Sur [python.org pour Windows](https://www.python.org/downloads/windows/), repérez la dernière version **3.14** et cliquez sur **Windows installer (64-bit)** pour un PC Windows x64. Ouvrez le fichier téléchargé, cochez **Add python.exe to PATH** si l’option apparaît, puis choisissez **Install Now**. Une installation existante de Python 3.12 à 3.15 convient aussi.
+
+### macOS ou Linux
+
+<details>
+<summary>Afficher les étapes sur Mac et Linux</summary>
+
+- Sur Mac, installez Python 3.14 depuis [python.org pour macOS](https://www.python.org/downloads/macos/) avec le paquet **macOS 64-bit universal2 installer**. Si un fichier **Install Certificates.command** figure dans le dossier Python d’Applications, ouvrez-le.
+- Sur Ubuntu 24.04, ouvrez le Terminal et lancez `sudo apt update` puis `sudo apt install python3 python3-venv git libusb-1.0-0`. Sur les autres distributions, utilisez les paquets équivalents.
+- Ouvrez le Terminal dans le dossier extrait. Sur Mac, tapez `cd ` avec une espace, glissez le dossier depuis le Finder dans le Terminal puis validez. Tapez `python3 --version`. La version doit être comprise entre 3.12 et 3.15.
+</details>
+
+## 4. Installer le programme sur la carte
+
+> [!IMPORTANT]
+> L’écriture remplace le programme de la carte choisie. Utilisez une carte dédiée. Si elle sert déjà à un autre projet, sauvegardez d’abord sa configuration et ses accès. Pour conserver Home Assistant, suivez [le guide dédié](docs/home-assistant.md) dès maintenant.
+
+1. Sous **Windows**, double-cliquez sur **`Installer.cmd`**. Sur **Mac ou Linux**, lancez `python3 installer.py` dans le Terminal du dossier.
+2. Laissez la fenêtre ouverte pendant les phases **1/3** et **2/3**. Le premier lancement télécharge les outils puis fabrique le programme pour votre carte. C’est la *compilation*. Cette étape peut prendre plusieurs minutes.
+3. À **3/3**, carte toujours débranchée, appuyez sur **Entrée**. Branchez ensuite la carte en USB, attendez cinq secondes et appuyez à nouveau sur **Entrée**. L’assistant repère le nouveau port. Gardez les autres appareils USB en place.
+4. Si l’unique carte que vous venez de brancher est bien l’ESP32-C3, tapez **OUI** en majuscules et validez. Toute autre réponse annule l’écriture. Ne débranchez plus rien pendant le transfert.
+5. Attendez **Installation terminée**. Laissez la carte alimentée. Au besoin, appuyez une fois sur **RESET** ou **RST**.
+
+Exemple de la dernière étape sous Windows. Le numéro du port sera peut-être différent.
+
+```text
+3/3  Identification de la carte USB.
+Débranchez la carte, puis appuyez sur Entrée.
+Branchez la carte, attendez 5 secondes, puis appuyez sur Entrée.
+Carte détectée sur COM5 (USB Serial Device).
+Remplacer le programme sur COM5 ? Tapez OUI puis Entrée : OUI
+```
+
+Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un éditeur de texte. Les deux mots de passe ont été créés sur votre ordinateur. Copiez seulement le texte **entre les guillemets**. Conservez une copie privée du fichier.
+
+| Quand ? | Mot de passe à utiliser |
+|---|---|
+| Le téléphone rejoint **pellet-level fallback** | `fallback_ap_password` dans `secrets.yaml` |
+| La carte rejoint le Wi-Fi de la maison | La clé Wi-Fi habituelle de votre box |
+| Le navigateur demande un compte | Utilisateur **domotik** et `pellet_web_password` dans `secrets.yaml` |
+
+## 5. Connecter la carte au Wi-Fi
+
+1. Dans les réglages Wi-Fi du téléphone, rejoignez **pellet-level fallback** avec le premier mot de passe. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
+2. La page de configuration peut s’ouvrir seule. Sinon, saisissez **`http://192.168.4.1/wifi`** dans la barre d’adresse. Gardez le `http://` et le `/wifi` à la fin.
+3. Touchez votre réseau 2,4 GHz dans la liste. Dans l’exemple, il s’appelle **Maison**. Saisissez la clé de la box dans **Password**, puis touchez **Save**. Ignorez la rubrique **OTA Update**.
+4. Dès que la carte rejoint la box, son réseau temporaire disparaît. Reconnectez le téléphone au Wi-Fi de la maison.
+
+<img src="docs/images/wifi.png" alt="Portail ESPHome avec Maison sélectionné, champ Password et bouton Save" width="290">
+
+*Portail de configuration ESPHome avec réseaux d’exemple. Cette page ne sert qu’à choisir le Wi-Fi.*
+
+## 6. Vérifier la première mesure sur table
+
+1. Ouvrez **[http://pellet-level.local/](http://pellet-level.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez **domotik** et votre mot de passe web.
+2. Dirigez la face optique du capteur vers une grande feuille de carton à environ 30 cm. Dans **Configuration**, attendez **Opérationnel** et une distance proche de 30 cm.
+3. Éloignez le carton de 20 cm. Attendez une minute. La distance doit augmenter et la jauge de **Suivi** doit baisser. Si elle reste figée, consultez le [dépannage](#depannage) avant la pose.
+4. Ajoutez la page aux favoris pour retrouver la jauge facilement. Gardez le module sur un réseau de confiance. La page utilise HTTP sans chiffrement. N’ouvrez aucun port vers Internet.
+
+<img src="docs/images/configuration.png" alt="Configuration affichant 28 cm, 100 % de mesures valides, le réseau et les réglages" width="300">
+
+## 7. Positionner le capteur et régler la jauge
+
+Si votre appareil autorise ce montage, gardez la carte et son alimentation à l’extérieur, dans une zone froide, sèche et protégée. Fixez le capteur de façon stable, face aux granulés, avec une vue dégagée vers le centre de la trémie. Évitez les parois, les obstacles et le cône de remplissage. Aucun élément ne doit pouvoir tomber dans le réservoir. Vérifiez le passage du câble et la fermeture complète du couvercle. N’alimentez jamais le montage depuis le câblage du poêle.
+
+Dans **Configuration → Réglages et calibration**, procédez comme suit.
+
+1. **Capacité utile** — Indiquez la quantité que vous ajoutez habituellement entre la réserve et le plein. Si vous ajoutez un sac de 15 kg, saisissez `15`. Touchez **Valider**, puis confirmez.
+2. **Zéro** — À votre niveau habituel de réserve, fermez le couvercle et attendez une minute. Vérifiez que la distance est stable. Touchez **Mémoriser le zéro** puis confirmez. Inutile de vider complètement la trémie.
+3. **Plein** — Remplissez normalement selon la notice du poêle. Refermez, patientez une minute et touchez **Mémoriser le plein**. Confirmez. La distance du plein doit être plus courte que celle du zéro d’au moins 1 cm.
+4. **Consommation** — Divisez la masse consommée par les heures de chauffe. Un sac de 15 kg utilisé en 20 heures donne **0,75 kg/h**. Remplacez la valeur d’exemple de 0,62 puis validez.
+5. **Seuil bas** — Choisissez par exemple **20 %** puis validez. Le message apparaît dans la page ouverte. Le téléphone ne reçoit pas de notification automatique.
+6. Attendez **au moins une minute** avant de couper l’alimentation. Revenez dans **Suivi** et vérifiez que la jauge indique environ 100 % après le plein. Après un redémarrage, contrôlez que vos deux distances sont toujours mémorisées.
+
+**Exemple pour vérifier le calcul.** Avec le zéro à 60 cm, le plein à 10 cm et une mesure à 35 cm, le niveau est à mi-chemin. Il reste environ 7,5 kg sur 15 kg, soit 10 heures de chauffe à 0,75 kg/h. Les pentes des granulés, la forme de la trémie et la puissance du poêle font varier l’estimation.
+
+<a id="depannage"></a>
+## Dépannage
+
+| Ce que vous observez | Ce que vous pouvez faire |
+|---|---|
+| La fenêtre se ferme ou Python est introuvable | Vérifiez l’extraction du ZIP. Sous Windows, ouvrez le dossier, tapez `cmd` dans la barre d’adresse puis Entrée. Lancez `py -3 --version` puis `py -3 installer.py`. Si `py` manque, essayez `python` à la place. |
+| Erreur pendant la compilation | Vérifiez Internet et l’espace disque. En cas de chemin trop long, extrayez une copie neuve dans `C:\PL`, recopiez seulement votre `secrets.yaml` et relancez. Si Git manque, installez [Git pour Windows](https://git-scm.com/downloads/win). |
+| Aucun port détecté | Essayez un autre câble de données puis un port USB direct. Fermez les logiciels qui utilisent la carte. Voir le [guide USB d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/get-started/establish-serial-connection.html). |
+| Blocage sur `Connecting…` pendant le transfert | Relancez l’assistant. À la demande de branchement, maintenez **BOOT**, branchez, puis relâchez **BOOT**. Si nécessaire, maintenez **BOOT** en appuyant brièvement sur **RESET**, puis relâchez **BOOT** avant la détection. Après transfert, appuyez sur **RESET**. [Mode de programmation du C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html). |
+| Le réseau temporaire est absent | Vérifiez si la carte est déjà connectée à la box. Sinon, redémarrez-la et attendez une à deux minutes. Si le réseau mémorisé devient inaccessible, le point d’accès revient après les tentatives de connexion. |
+| La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **pellet-level fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
+| `pellet-level.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
+| Mesures absentes ou redémarrages | Débranchez l’USB, vérifiez SDA, SCL, SHUT, la masse et la référence **VL53L1X**. Recommencez le test au carton. Sans mesure valide, l’interface masque les estimations après 2 min et la carte tente une réinitialisation après 5 min. |
+| Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 2 à 120 cm pour le plein. |
+| Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, rejoignez le réseau de secours et reprenez l’étape 5. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
+
+Pour une mise à jour, notez les réglages, extrayez une nouvelle copie du projet, copiez votre `secrets.yaml` dedans et relancez l’assistant avec le même profil. **Ne partagez jamais ce fichier, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/Pellet-Level/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
+
+## Pour aller plus loin
+
+- [Installer avec Home Assistant](docs/home-assistant.md) · [Imprimer le boîtier](boitier/README.md) · [Modifier et tester le code](docs/technique.md)
+- [Documentation ESPHome](https://esphome.io/install/) · [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) · [Portail Wi-Fi](https://esphome.io/components/captive_portal/)
+
+## Réutilisation
+
+**Usage non commercial uniquement.** Vous pouvez construire votre exemplaire, modifier le projet et partager gratuitement vos adaptations en conservant la mention DomotiK et la [licence](LICENSE). La vente et la revente, notamment de kits, de boîtiers et de modules assemblés, ne sont pas autorisées.

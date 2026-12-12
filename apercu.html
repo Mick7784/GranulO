@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" />
+  <title>Essayer Pellet Level</title>
+  <body data-demo>
+    <script src="pellet.js"></script>
+    <script>
+      $("hint").insertAdjacentHTML(
+        "afterend",
+        '<div style="text-align:center;margin-top:12px"><label for="simulation">Simuler le niveau</label><input id="simulation" style="width:100%;accent-color:#216351" type="range" min="0" max="100" value="64"></div>',
+      );
+      $("simulation").oninput = (event) => {
+        s.p = Number(event.target.value);
+        s.kg = (s.c * s.p) / 100;
+        s.d = s.e - ((s.e - s.f) * s.p) / 100;
+        render();
+      };
+    </script>
+  </body>
+</html>

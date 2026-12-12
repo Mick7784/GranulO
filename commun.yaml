@@ -1,0 +1,285 @@
+substitutions:
+  name: pellet-level
+  friendly_name: Niveau pellets
+  # Adapter ces trois broches au câblage.
+  sda_pin: GPIO6
+  scl_pin: GPIO7
+  xshut_pin: GPIO5
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  devices:
+    - id: dev_esp
+      name: "Module ESP pellets"
+      relation: via
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+
+web_server:
+  port: 80
+  version: 3
+  js_url: ""
+  css_url: ""
+  js_include: pellet.js
+  log: false
+  ota: false
+  auth:
+    type: digest
+    username: domotik
+    password: !secret pellet_web_password
+
+wifi:
+  post_connect_roaming: false
+  power_save_mode: none
+  on_disconnect:
+    - lambda: 'id(wifi_drops) += 1;'
+  output_power: 8.5dB
+  ap:
+    ssid: "${name} fallback"
+    password: !secret fallback_ap_password
+
+captive_portal:
+
+i2c:
+  sda: ${sda_pin}
+  scl: ${scl_pin}
+  scan: true
+
+switch:
+  - platform: gpio
+    id: vl53_xshut
+    # XSHUT avec résistance de rappel sur le module VL53L1X.
+    pin:
+      number: ${xshut_pin}
+      mode:
+        output: true
+        open_drain: true
+    restore_mode: ALWAYS_ON
+    internal: true
+
+globals:
+  - id: last_ok_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: wifi_drops
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: reads_total
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: reads_ok
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+# Après 5 min sans mesure, réinitialiser le capteur puis la carte.
+interval:
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: 'return millis() - id(last_ok_ms) > 5UL * 60UL * 1000UL;'
+          then:
+            - logger.log:
+                level: WARN
+                format: "VL53L1X : aucune mesure depuis 5 min, coupure du capteur puis redémarrage"
+            - switch.turn_off: vl53_xshut
+            - delay: 500ms
+            - switch.turn_on: vl53_xshut
+            - delay: 500ms
+            - lambda: 'App.safe_reboot();'
+
+# Réglages initiaux, modifiables depuis la page Configuration.
+number:
+  - platform: template
+    name: "Consommation de référence"
+    unit_of_measurement: "kg/h"
+    min_value: 0.01
+    max_value: 10
+    step: 0.01
+    initial_value: 0.62
+    restore_value: true
+    optimistic: true
+    mode: box
+    entity_category: config
+
+  - platform: template
+    id: dist_empty
+    name: "Distance trémie vide"
+    icon: mdi:arrow-collapse-down
+    entity_category: config
+    unit_of_measurement: cm
+    min_value: 5
+    max_value: 130
+    step: 0.5
+    initial_value: 60
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: level_pct
+
+  - platform: template
+    id: dist_full
+    name: "Distance trémie pleine"
+    icon: mdi:arrow-collapse-up
+    entity_category: config
+    unit_of_measurement: cm
+    min_value: 2
+    max_value: 120
+    step: 0.5
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: level_pct
+
+  - platform: template
+    id: capacity_kg
+    name: "Capacité trémie"
+    icon: mdi:weight-kilogram
+    entity_category: config
+    unit_of_measurement: kg
+    min_value: 0.5
+    max_value: 100
+    step: 0.5
+    initial_value: 15
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: pellet_kg
+
+  - platform: template
+    id: low_threshold
+    name: "Seuil niveau bas"
+    icon: mdi:alert
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 20
+    restore_value: true
+    optimistic: true
+    mode: slider
+
+sensor:
+  - platform: vl53l1x
+    id: pellet_distance
+    name: "Distance pellets"
+    icon: mdi:ruler
+    unit_of_measurement: cm
+    accuracy_decimals: 1
+    distance_mode: short
+    timing_budget: 100ms
+    # Réduire la zone de mesure si les parois gênent la visée.
+    roi_width: 8
+    roi_height: 8
+    update_interval: 2s
+    filters:
+      - lambda: |-
+          id(reads_total) += 1;
+          if (!isnan(x)) id(reads_ok) += 1;
+          return x;
+      - filter_out: nan
+      - multiply: 100  # mètres vers centimètres
+      - median:
+          window_size: 15
+          send_every: 15
+          send_first_at: 3
+    on_value:
+      - lambda: 'id(last_ok_ms) = millis();'
+      - component.update: level_pct
+
+  - platform: template
+    id: level_pct
+    name: "Niveau pellets"
+    icon: mdi:gauge
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: never
+    lambda: |-
+      const float d = id(pellet_distance).state;
+      const float e = id(dist_empty).state;
+      const float f = id(dist_full).state;
+      if (isnan(d) || isnan(e) || isnan(f) || (e - f) < 1.0f) return NAN;
+      // Le zéro correspond à la réserve et le plein à la distance la plus courte.
+      const float pct = (e - d) / (e - f) * 100.0f;
+      return std::max(0.0f, std::min(100.0f, pct));
+    on_value:
+      - component.update: pellet_kg
+
+  - platform: template
+    id: pellet_kg
+    name: "Pellets restants"
+    icon: mdi:sack
+    unit_of_measurement: kg
+    device_class: weight
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+    lambda: |-
+      const float pct = id(level_pct).state;
+      if (isnan(pct)) return NAN;
+      return pct / 100.0f * id(capacity_kg).state;
+
+  - platform: wifi_signal
+    name: "Signal WiFi"
+    device_id: dev_esp
+    entity_category: diagnostic
+    update_interval: 60s
+
+  - platform: template
+    name: "Coupures WiFi"
+    device_id: dev_esp
+    icon: mdi:wifi-alert
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: 60s
+    lambda: 'return id(wifi_drops);'
+
+  - platform: template
+    name: "Mesures valides"
+    icon: mdi:target
+    entity_category: diagnostic
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: 60s
+    lambda: |-
+      if (id(reads_total) == 0) return {};
+      const float pct = 100.0f * id(reads_ok) / id(reads_total);
+      id(reads_total) = 0;
+      id(reads_ok) = 0;
+      return pct;
+
+binary_sensor:
+  - platform: template
+    name: "Capteur distance OK"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: 'return id(last_ok_ms) != 0 && millis() - id(last_ok_ms) < 2UL * 60UL * 1000UL;'
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: Adresse IP
+      device_id: dev_esp
+      entity_category: diagnostic
+    ssid:
+      name: "Réseau WiFi actuel"
+      device_id: dev_esp
+      entity_category: diagnostic

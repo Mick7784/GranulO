@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="508" viewBox="0 0 900 508" role="img" aria-labelledby="titre info">
+  <title id="titre">Les cinq fils de Pellet Level</title>
+  <desc id="info">Relier 3V3 à VIN, GND à GND, GPIO6 à SDA, GPIO7 à SCL et GPIO5 à XSHUT ou SHUT. Laisser INT libre. Le dessin ne représente pas la position des broches.</desc>
+  <style>
+    text {font-family:Arial,sans-serif;font-size:21px;fill:#173c34}
+    .titre {font-size:27px;font-weight:bold}
+    .carte {font-size:22px;font-weight:bold;fill:#fff}
+    .pin {font-size:23px;font-weight:bold;fill:#fff}
+    .role {font-size:18px;font-weight:bold}
+    .fil {stroke-width:6;fill:none;stroke-linecap:round}
+  </style>
+  <rect width="900" height="508" rx="22" fill="#f5f4ed"/>
+  <text x="34" y="46" class="titre">Câblage · USB débranché</text>
+  <text x="34" y="77" style="font-size:18px">Repérez les inscriptions sur chaque carte. La position des broches varie selon le modèle.</text>
+  <rect x="34" y="108" width="256" height="360" fill="#123e35" rx="18"/>
+  <rect x="610" y="108" width="256" height="360" fill="#123e35" rx="18"/>
+  <g text-anchor="middle">
+    <text class="carte" x="162" y="149">ESP32-C3 Super Mini</text>
+    <text class="carte" x="738" y="149">Module VL53L1X</text>
+  </g>
+  <path d="M56 169H268 M632 169H844" stroke="#719586"/>
+  <g text-anchor="end">
+    <text class="pin" x="252" y="211">3V3</text>
+    <text class="pin" x="252" y="262">GND</text>
+    <text class="pin" x="252" y="313">GPIO6</text>
+    <text class="pin" x="252" y="364">GPIO7</text>
+    <text class="pin" x="252" y="415">GPIO5</text>
+  </g>
+  <text class="pin" x="648" y="211">VIN</text>
+  <text class="pin" x="648" y="262">GND</text>
+  <text class="pin" x="648" y="313">SDA</text>
+  <text class="pin" x="648" y="364">SCL</text>
+  <text class="pin" x="648" y="415">XSHUT / SHUT</text>
+  <text x="648" y="449" style="font-size:17px;fill:#bfe2ca">INT reste libre</text>
+  <g class="fil">
+    <path d="M280 203H367 M533 203H620" stroke="#e76a26"/>
+    <path d="M280 254H367 M533 254H620" stroke="#212733"/>
+    <path d="M280 305H367 M533 305H620" stroke="#139565"/>
+    <path d="M280 356H367 M533 356H620" stroke="#dda514"/>
+    <path d="M280 407H367 M533 407H620" stroke="#4779d4"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="role" x="450" y="209">Alimentation</text>
+    <text class="role" x="450" y="260">Masse</text>
+    <text class="role" x="450" y="311">Données</text>
+    <text class="role" x="450" y="362">Horloge</text>
+    <text class="role" x="450" y="413">Réinitialisation</text>
+  </g>
+</svg>
