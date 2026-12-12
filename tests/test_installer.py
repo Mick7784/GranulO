@@ -69,6 +69,15 @@ class Installation(unittest.TestCase):
                 installer.credentials(False)
         self.assertFalse(self.fichier.exists())
 
+    def test_compilation_https_sans_usb(self):
+        with patch("sys.argv", ["installer.py", "--ha", "--https", "--compiler"]), \
+                patch.object(installer, "prepare", return_value={}), \
+                patch.object(installer, "credentials"), patch("subprocess.run") as commande:
+            installer.main()
+            commande.assert_called_once()
+            self.assertEqual(commande.call_args.args[0][-5:],
+                             ["-s", "granulo_https", "true", "compile", "pellet-level.yaml"])
+
     def test_confirmation_avant_ecriture(self):
         for reponse in ["non", "OUI"]:
             with self.subTest(reponse=reponse), patch("sys.argv", ["installer.py"]), \

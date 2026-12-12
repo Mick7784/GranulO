@@ -29,12 +29,15 @@ def identity(directory, host):
             ip_address("192.168.4.1") not in names.get_values_for_type(x509.IPAddress)
         ):
             raise ValueError(f"Le certificat doit couvrir {host} et l’IP de secours 192.168.4.1.")
-        if cert.extensions.get_extension_for_class(x509.BasicConstraints).value.ca:
-            raise ValueError("N’embarquez jamais la clé d’une autorité de certification.")
         if ExtendedKeyUsageOID.SERVER_AUTH not in cert.extensions.get_extension_for_class(x509.ExtendedKeyUsage).value:
             raise ValueError("Le certificat doit autoriser l’usage serveur TLS.")
     except x509.ExtensionNotFound:
-        raise ValueError("Certificat serveur incomplet (SAN, contraintes ou usages absents).") from None
+        raise ValueError("Certificat serveur incomplet (SAN ou usages absents).") from None
+    for extension in cert.extensions:
+        value = extension.value
+        if ((isinstance(value, x509.BasicConstraints) and value.ca) or
+                (isinstance(value, x509.KeyUsage) and value.key_cert_sign)):
+            raise ValueError("N’embarquez jamais la clé d’une autorité de certification.")
     pem = serialization.Encoding.PEM
     return (b"".join(c.public_bytes(pem) for c in chain) + b"\0",
             key.private_bytes(pem, serialization.PrivateFormat.TraditionalOpenSSL,
