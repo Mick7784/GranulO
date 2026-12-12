@@ -23,6 +23,6 @@ Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été 
 5. Alignez les deux tétons du capot avec les trous de la carte. La lentille doit apparaître au centre de la fenêtre. Clipsez sans forcer. N’ajoutez pas de vitre devant l’optique.
 6. Recommencez le test au carton décrit dans le [guide principal](../README.md). Si la mesure change après fermeture, vérifiez l’alignement de la fenêtre et le passage des fils.
 
-**Avant toute pose sur le poêle**, vérifiez que le fabricant autorise le montage et que la fixation empêche toute chute dans le réservoir. La fenêtre doit viser les granulés. Aucun fil ne doit être pincé ni empêcher la fermeture du couvercle. En cas de doute, restez sur le test sur table.
+**Avant toute pose sur le poêle**, vérifiez que le fabricant autorise le montage et que la fixation empêche toute chute dans le réservoir. La fenêtre doit viser les granulés. Consultez le [schéma et les précautions de passage du câble selon le type de poêle](../README.md#passage-cable) avant de fixer le capteur. En cas de doute, restez sur le test sur table.
 
 [Retour au guide](../README.md) · [Licence non commerciale](../LICENSE)

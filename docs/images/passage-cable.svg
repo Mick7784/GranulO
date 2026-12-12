@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" role="img" aria-labelledby="titre info">
+  <title id="titre">Passage du câble sur le montage DomotiK, couvercle ouvert</title>
+  <desc id="info">Sur cet exemplaire, le câble du TOF400C sort à gauche, près de la charnière. Il croise la zone d’appui du joint. Ce dessin décrit un montage personnel et ne valide pas son étanchéité.</desc>
+  <defs>
+    <pattern id="granules" width="63" height="42" patternUnits="userSpaceOnUse">
+      <rect width="63" height="42" fill="#94613e"/>
+      <g fill="#e2aa6b" stroke="#67432a" stroke-width="1.5">
+        <rect x="1" y="6" width="32" height="12" rx="5" transform="rotate(-16 17 12)"/>
+        <rect x="37" y="4" width="23" height="12" rx="5" transform="rotate(19 48 10)" fill="#f3c383"/>
+        <rect x="7" y="25" width="22" height="12" rx="5" transform="rotate(21 18 31)" fill="#c28953"/>
+        <rect x="33" y="24" width="28" height="12" rx="5" transform="rotate(-14 47 30)"/>
+      </g>
+    </pattern>
+    <style>
+      text {font-family:Arial,sans-serif;fill:#173c34;font-size:20px}
+      .strong {font-weight:bold}
+      .lead {stroke:#35665b;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="960" height="408" rx="22" fill="#f5f4ed"/>
+  <text x="34" y="44" class="strong" style="font-size:25px">Piazzetta P220 M · vue de dessus, couvercle ouvert</text>
+  <rect x="221" y="96" width="480" height="231" rx="27" fill="#c5ccca"/>
+  <rect x="249" y="82" width="424" height="24" rx="7" fill="#6c7d7a"/>
+  <g fill="#344c49" stroke="#6b827e" stroke-width="2">
+    <rect x="266" y="85" width="65" height="38" rx="6"/>
+    <rect x="591" y="85" width="65" height="38" rx="6"/>
+  </g>
+  <rect x="273" y="149" width="375" height="140" rx="40" fill="url(#granules)" stroke="#374946" stroke-width="22"/>
+  <rect x="273" y="149" width="375" height="140" rx="40" fill="none" stroke="#667975" stroke-width="6"/>
+  <path d="M37 190H178Q203 190 225 160Q259 117 301 154L385 222" stroke="#19282b" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M37 190H178Q203 190 225 160Q259 117 301 154L385 222" stroke="#79918e" stroke-width="3" stroke-dasharray="3 5" fill="none"/>
+  <circle cx="298" cy="152" r="22" stroke="#f8b23e" stroke-width="5" fill="none"/>
+  <rect x="375" y="207" width="187" height="38" rx="10" fill="#19282b"/>
+  <text x="468" y="233" text-anchor="middle" style="fill:#fff">Vers le capteur</text>
+  <text x="34" y="90" class="strong">Charnière gauche</text>
+  <path class="lead" d="M35 102H195L224 110H265"/>
+  <text x="35" y="221" class="strong">Vers l’ESP32-C3</text>
+  <text x="35" y="246">à l’extérieur</text>
+  <text x="727" y="148" class="strong">Joint du réservoir</text>
+  <path class="lead" d="M727 160H700L660 183"/>
+  <text x="727" y="262" class="strong">Granulés</text>
+  <path class="lead" d="M716 256H615"/>
+  <rect x="34" y="348" width="892" height="42" rx="12" fill="#ffe5bc"/>
+  <circle cx="58" cy="369" r="9" stroke="#a55b0a" fill="none" stroke-width="3"/>
+  <text x="80" y="376" style="font-size:19px;fill:#703d0b">Le câble croise le joint à cet endroit. L’étanchéité de ce montage reste à vérifier.</text>
+</svg>

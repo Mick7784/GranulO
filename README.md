@@ -4,7 +4,7 @@
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
-[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
@@ -169,7 +169,30 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 ## 7. Positionner le capteur et régler la jauge
 
-Si votre appareil autorise ce montage, gardez la carte et son alimentation à l’extérieur, dans une zone froide, sèche et protégée. Fixez le capteur de façon stable, face aux granulés, avec une vue dégagée vers le centre de la trémie. Évitez les parois, les obstacles et le cône de remplissage. Aucun élément ne doit pouvoir tomber dans le réservoir. Vérifiez le passage du câble et la fermeture complète du couvercle. N’alimentez jamais le montage depuis le câblage du poêle.
+Si votre appareil autorise ce montage, fixez le capteur de façon stable, face aux granulés, avec une vue dégagée vers le centre de la trémie. Évitez les parois, les obstacles et le cône de remplissage. Aucun élément ne doit pouvoir tomber dans le réservoir.
+
+<a id="passage-cable"></a>
+
+### Où faire passer le câble du capteur ?
+
+Seul le faisceau des cinq fils du TOF400C relie la trémie à l’ESP32-C3. La carte, le câble USB et l’alimentation restent à l’extérieur, dans une zone froide, sèche et protégée. Utilisez une alimentation USB indépendante du poêle.
+
+**Mon retour d’expérience.** Sur mon [Piazzetta P220 M étanche](https://www.piazzetta.com/sites/default/files/2025-11/P220%20M%20%28SCARICO%20POSTERIORE%29-fr.pdf), le câble sort par l’angle arrière gauche de la trémie, près de la charnière. La gaine tressée passe entre le joint et le couvercle. Je n’ai constaté aucune perturbation du fonctionnement de mon poêle. Cette observation ne permet toutefois pas de confirmer que le joint reste étanche.
+
+![Vue de dessus de mon montage. Le câble croise le joint près de la charnière gauche.](docs/images/passage-cable.svg)
+
+**Avant de choisir le trajet sur votre poêle**, consultez sa notice. Si vous ignorez si le modèle est étanche, demandez à votre installateur de le vérifier.
+
+| Votre poêle | Passage à privilégier |
+|---|---|
+| **Étanche** | Utilisez uniquement un passage autorisé par le fabricant qui préserve l’étanchéité. Gardez toute la surface d’appui du joint libre. Si le câble doit traverser cette zone comme sur mon montage, faites vérifier la solution et l’étanchéité par l’installateur avant utilisation. |
+| **Non étanche** | Le couvercle peut aussi comporter un joint ou un contacteur de fermeture. Choisissez un passage autorisé à l’écart de ces éléments, des charnières mobiles, des arêtes vives et des surfaces chaudes. |
+
+**Contrôle à froid, poêle arrêté et débranché.** Ouvrez et refermez doucement le couvercle sur toute sa course. Le câble doit garder assez de jeu pour ne pas tirer sur le capteur, sans former de boucle dans les granulés. Le couvercle doit fermer complètement, sans forcer ni pincer la gaine. Ce contrôle mécanique ne mesure pas l’étanchéité.
+
+Si aucun passage adapté n’est prévu, restez sur le test sur table et consultez l’installateur. Ne percez pas la trémie, n’entaillez pas le joint et ne neutralisez jamais le contacteur.
+
+### Régler la jauge
 
 Dans **Configuration → Réglages et calibration**, procédez comme suit.
 
