@@ -33,7 +33,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 |---|---|---|
 | 1 carte | **ESP32-C3 Super Mini** avec prise USB-C. Pour le boîtier Compact, prenez une carte sans barrettes de broches soudées. | [ESP32-C3 Super Mini, lot de 3](https://link.amazon/B00S9gG8F) |
 | 1 capteur | **TOF400C avec VL53L1X**. Vérifiez les repères VIN, GND, SDA, SCL, INT et SHUT. Le VL53L0X est un autre capteur. | [dixfedy TOF400C](https://link.amazon/B0inUT6E6) |
-| 5 brins | **Fil souple**. Coupez un brin de chaque couleur à la longueur nécessaire. Gardez la liaison entre la carte et le capteur aussi courte que possible. | [BOJACK 26 AWG, 5 couleurs](https://link.amazon/B098T1kk7) |
+| 5 brins | **Fil souple**. Prévoyez un brin de chaque couleur. [Mesurez le trajet sur votre poêle](#longueur-fils) avant de couper les fils et la gaine. | [BOJACK 26 AWG, 5 couleurs](https://link.amazon/B098T1kk7) |
 | 1 bobine | **Étain à souder** pour électronique. Prévoyez aussi un fer à souder et une pince à dénuder. | [Owootecc sans plomb, 0,6 mm, 50 g](https://link.amazon/B0dS29bK9) |
 | 1 câble | **Câble USB de données** pour la programmation. Le modèle proposé a une fiche USB-C à chaque extrémité. Si le PC a seulement des prises USB-A, choisissez un câble de données USB-A vers USB-C. | [UGREEN USB-C vers USB-C, 3 m](https://link.amazon/B0bXxPAh4) |
 | 1 alimentation | **Alimentation USB 5 V** pour la carte après programmation. Un chargeur compatible que vous possédez déjà peut suffire. Le module n’a pas besoin de 45 W. | [UGREEN Zapix USB-C, 45 W](https://link.amazon/B0aMF96YV) |
@@ -69,6 +69,20 @@ Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](htt
 > Pellet Level est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
 
 ## 2. Relier les cinq fils
+
+<a id="longueur-fils"></a>
+
+### Quelle longueur de fil prévoir ?
+
+**La longueur dépend du poêle et de l’emplacement des deux boîtiers.** Avant de couper, repérez [où placer le capteur](#position-capteur) et vérifiez [par où le câble peut sortir](#passage-cable).
+
+1. Poêle arrêté, froid et débranché, utilisez une ficelle pour suivre le trajet réel entre les deux cartes, en passant par les sorties des boîtiers. Mesurez aussi la partie du trajet à l’extérieur du poêle.
+2. Ouvrez et refermez doucement le couvercle. Retenez la longueur nécessaire dans la position où la ficelle est la plus tendue. Ajoutez juste assez de jeu pour les soudures et pour décrocher le capteur lors du nettoyage, sans laisser de boucle pendre dans les granulés.
+3. Retirez la ficelle et servez-vous-en comme gabarit pour couper les cinq fils. Coupez la gaine plus courte pour pouvoir répartir les fils vers les pastilles de chaque carte.
+
+Par exemple, si le trajet fait 40 cm et que vous prévoyez 5 cm de marge au total, coupez **cinq brins de 45 cm**, soit 2,25 m de fil en tout. Adaptez ces valeurs à votre montage et faites le [test sur table](#test-sur-table) avec la longueur définitive.
+
+### Souder les fils
 
 **Débranchez l’USB.** Posez les deux cartes **côté marquages vers vous**, comme sur le schéma. Sur l’ESP32-C3, placez le connecteur USB-C en haut. Sur le TOF400C, le laser est au dos et la broche VIN en haut à gauche.
 
@@ -158,6 +172,8 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 *Portail de configuration ESPHome avec réseaux d’exemple. Cette page ne sert qu’à choisir le Wi-Fi.*
 
+<a id="test-sur-table"></a>
+
 ## 6. Vérifier la première mesure sur table
 
 1. Ouvrez **[http://pellet-level.local/](http://pellet-level.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez **domotik** et votre mot de passe web.
@@ -169,7 +185,17 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 ## 7. Positionner le capteur et régler la jauge
 
-Si votre appareil autorise ce montage, fixez le capteur de façon stable, face aux granulés, avec une vue dégagée vers le centre de la trémie. Évitez les parois, les obstacles et le cône de remplissage. Aucun élément ne doit pouvoir tomber dans le réservoir.
+<a id="position-capteur"></a>
+
+### Où placer le capteur dans la trémie ?
+
+**Centrez la fenêtre du capteur au-dessus de l’endroit où la vis sans fin prélève les granulés.** Cette zone peut être décalée par rapport au centre du réservoir. C’est souvent là que le niveau se creuse en premier, alors qu’il reste des granulés le long des parois.
+
+![Vue en coupe d’une trémie dont la prise de granulés est décalée. Le capteur vise verticalement la surface au-dessus de cette prise.](docs/images/position-capteur.svg)
+
+1. **Repérez la prise de granulés.** Quand le niveau est bas, observez où se forme le creux. Aidez-vous de la notice du poêle si la prise est masquée. Laissez la grille de protection en place.
+2. **Ajustez la position.** Si le fabricant autorise le montage, les deux aimants du boîtier permettent de le déplacer facilement sous le couvercle en acier. Une fois le couvercle fermé, la fenêtre doit viser les granulés à la verticale, sans paroi, renfort ou barreau dans le champ de mesure.
+3. **Vérifiez la tenue et la mesure.** À froid, vérifiez que le boîtier ne glisse pas quand vous manœuvrez le couvercle. Aucun élément ne doit pouvoir tomber dans la trémie. Refermez, attendez une minute et contrôlez la distance dans **Configuration**. Ajustez si nécessaire avant de mémoriser le zéro et le plein.
 
 <a id="passage-cable"></a>
 
@@ -204,6 +230,14 @@ Dans **Configuration → Réglages et calibration**, procédez comme suit.
 6. Attendez **au moins une minute** avant de couper l’alimentation. Revenez dans **Suivi** et vérifiez que la jauge indique environ 100 % après le plein. Après un redémarrage, contrôlez que vos deux distances sont toujours mémorisées.
 
 **Exemple pour vérifier le calcul.** Avec le zéro à 60 cm, le plein à 10 cm et une mesure à 35 cm, le niveau est à mi-chemin. Il reste environ 7,5 kg sur 15 kg, soit 10 heures de chauffe à 0,75 kg/h. Les pentes des granulés, la forme de la trémie et la puissance du poêle font varier l’estimation.
+
+### Retirer le capteur pour le nettoyage
+
+Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le capot. Avant le premier nettoyage, prenez une photo de sa position par rapport au bord du couvercle pour retrouver la même visée.
+
+1. Arrêtez le poêle selon sa notice. Attendez son refroidissement complet, puis débranchez le poêle et l’alimentation USB du module.
+2. Saisissez le boîtier et décollez-le doucement de la tôle, sans tirer sur le câble. Posez-le à l’écart de la trémie pendant le nettoyage. Dépoussiérez délicatement la fenêtre du capteur.
+3. Replacez le boîtier au même endroit et dans le même sens. Vérifiez la fixation, le passage du câble et la fermeture du couvercle. Après remise sous tension du module, contrôlez la distance. Si vous avez changé de position ou d’angle, refaites la calibration.
 
 <a id="depannage"></a>
 ## Dépannage

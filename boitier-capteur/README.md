@@ -16,6 +16,8 @@ Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été 
 
 ## Installer le capteur
 
+Avant de souder, [mesurez la longueur des cinq fils sur votre poêle](../README.md#longueur-fils). Prévoyez assez de jeu pour ouvrir le couvercle et décrocher le boîtier sans tirer sur les soudures.
+
 1. Débranchez l’USB. Vérifiez le [schéma des cinq fils](../docs/images/cablage.svg). Sur le TOF400C, **les fils entrent côté laser et les soudures se font côté marquages**. Laissez INT libre.
 2. Faites un essai à blanc. Posez la carte dans le socle **laser vers le haut**, soudures côté fond et rangée de fils vers la sortie du câble. Vérifiez que la carte repose sans contrainte et qu’aucune soudure ne bute contre le fond.
 3. Si vous utilisez les deux aimants de **Ø 6 × 2,6 mm**, retirez la carte puis fixez les aimants dans les logements ronds aux extrémités. Laissez durcir la colle avant de replacer la carte. Gardez les aimants hors de portée des enfants.
@@ -23,6 +25,10 @@ Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été 
 5. Alignez les deux tétons du capot avec les trous de la carte. La lentille doit apparaître au centre de la fenêtre. Clipsez sans forcer. N’ajoutez pas de vitre devant l’optique.
 6. Recommencez le test au carton décrit dans le [guide principal](../README.md). Si la mesure change après fermeture, vérifiez l’alignement de la fenêtre et le passage des fils.
 
-**Avant toute pose sur le poêle**, vérifiez que le fabricant autorise le montage et que la fixation empêche toute chute dans le réservoir. La fenêtre doit viser les granulés. Consultez le [schéma et les précautions de passage du câble selon le type de poêle](../README.md#passage-cable) avant de fixer le capteur. En cas de doute, restez sur le test sur table.
+## Positionner et retirer le boîtier
+
+Si le fabricant autorise le montage, utilisez les deux aimants pour déplacer le boîtier sous le couvercle en acier. **Couvercle fermé, la fenêtre doit viser à la verticale la zone où la vis sans fin prélève les granulés.** Vérifiez que le boîtier ne risque pas de glisser ou de tomber. Consultez le [schéma de positionnement](../README.md#position-capteur) et les [précautions de passage du câble](../README.md#passage-cable).
+
+Pour le nettoyage, poêle froid et alimentations débranchées, décrochez le boîtier en le tenant par les côtés. Les aimants restent dans le socle. Replacez le capteur au même endroit pour conserver la visée utilisée lors de la calibration.
 
 [Retour au guide](../README.md) · [Licence non commerciale](../LICENSE)

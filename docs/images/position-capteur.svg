@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468" role="img" aria-labelledby="titre info">
+  <title id="titre">Position du capteur au-dessus de la prise de granulés</title>
+  <desc id="info">Coupe de principe, couvercle fermé. Le capteur est sous le couvercle, à gauche du centre dans cet exemple. Sa fenêtre est alignée avec le creux qui se forme au-dessus de l’entrée de la vis sans fin.</desc>
+  <defs>
+    <pattern id="bois" width="64" height="42" patternUnits="userSpaceOnUse">
+      <rect width="64" height="42" fill="#94613e"/>
+      <g fill="#e2aa6b" stroke="#67432a" stroke-width="1.5">
+        <rect x="1" y="6" width="32" height="12" rx="5" transform="rotate(-16 17 12)"/>
+        <rect x="37" y="4" width="23" height="12" rx="5" transform="rotate(19 48 10)" fill="#f3c383"/>
+        <rect x="7" y="25" width="22" height="12" rx="5" transform="rotate(21 18 31)" fill="#c28953"/>
+        <rect x="33" y="24" width="28" height="12" rx="5" transform="rotate(-14 47 30)"/>
+      </g>
+    </pattern>
+    <style>
+      text {font-family:Arial,sans-serif;fill:#173c34;font-size:20px}
+      .label {font-weight:bold;font-size:21px}
+      .trait {stroke:#35665b;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+  </defs>
+  <rect width="960" height="468" rx="22" fill="#f5f4ed"/>
+  <text x="34" y="43" style="font-size:25px;font-weight:bold">Où viser ? · Trémie en coupe, couvercle fermé</text>
+  <path d="M56 96H556V238L266 348H174L56 238Z" fill="#e3eae3"/>
+  <path d="M56 170Q125 185 190 229Q219 248 251 227Q374 160 556 173V238L266 348H174L56 238Z" fill="url(#bois)"/>
+  <path d="M56 96V238L174 348M556 96V238L266 348" fill="none" stroke="#465b56" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="39" y="78" width="534" height="18" rx="5" fill="#465b56"/>
+  <rect x="170" y="96" width="100" height="27" rx="6" fill="#182c2c"/>
+  <path d="M183 100h16M241 100h16" stroke="#d7ddda" stroke-width="6" stroke-linecap="round"/>
+  <rect x="206" y="120" width="28" height="10" rx="3" fill="#108160"/>
+  <path d="M220 130L190 228Q220 247 250 227Z" fill="#88d4b8" opacity=".6"/>
+  <path d="M220 131V221" stroke="#087550" stroke-width="5"/>
+  <path d="M208 216L220 233 232 216Z" fill="#087550"/>
+  <path d="M220 242V349" fill="none" stroke="#fff" stroke-dasharray="6 6" stroke-width="3"/>
+  <rect x="144" y="348" width="357" height="43" rx="9" fill="#d2dcd9" stroke="#465b56" stroke-width="5"/>
+  <path d="M155 370H490" stroke="#465b56" stroke-width="9"/>
+  <path d="M166 353l24 33m15-33 24 33m15-33 24 33m15-33 24 33m15-33 24 33m15-33 24 33m15-33 24 33m15-33 24 33" stroke="#728b83" stroke-width="9" stroke-linecap="round"/>
+  <path class="trait" d="M270 110H611"/>
+  <text class="label" x="628" y="108">Boîtier aimanté</text>
+  <text x="628" y="135">sous le couvercle</text>
+  <path class="trait" d="M236 161H589L611 182"/>
+  <text class="label" x="628" y="187">Visée verticale</text>
+  <text x="628" y="214">vers le creux des granulés</text>
+  <path d="M231 331H611" stroke="#f5f4ed" stroke-width="7"/>
+  <path class="trait" d="M231 331H575L611 297"/>
+  <circle cx="220" cy="331" r="8" fill="#173c34" stroke="white" stroke-width="3"/>
+  <text class="label" x="628" y="294">Prise de granulés</text>
+  <text x="628" y="321">décalée dans cet exemple</text>
+  <path class="trait" d="M505 370H611"/>
+  <text class="label" x="628" y="377">Vis sans fin</text>
+  <text x="34" y="438" style="font-size:19px">Repérez la prise sur votre modèle avant de choisir la position du capteur.</text>
+</svg>
