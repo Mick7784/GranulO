@@ -1,0 +1,23 @@
+# Historique de GranulO
+
+[Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
+
+## En préparation
+
+- Deux formulaires pour signaler un problème ou proposer une amélioration.
+- [Guide de contribution](CONTRIBUTING.md), modèle de proposition et remerciements aux contributeurs.
+- Tests automatiques de l’assistant et de l’interface, avec compilation des profils Wi-Fi autonome et Home Assistant.
+
+## [v1.0.0](https://github.com/Mick7784/GranulO/releases/tag/v1.0.0) · 12 décembre 2026
+
+Première version stable de GranulO pour ESP32-C3 et TOF400C.
+
+- Suivi du niveau depuis `http://granulo.local/`, en Wi-Fi autonome ou avec Home Assistant.
+- Jauge avec réserve et seuil bas, estimation du poids utile, de la quantité à ajouter et de l’autonomie.
+- Historique sur 24 heures et 7 jours conservé en mémoire vive jusqu’au redémarrage ou au changement des distances de calibration.
+- Création du compte web pendant l’installation et démonstration hors ligne.
+- Guide illustré de montage et de calibration, avec modèles 3MF et STL des boîtiers.
+
+## Numérotation des versions
+
+À partir de v1.0.0, une correction compatible donnerait v1.0.1, une nouvelle fonctionnalité compatible v1.1.0 et un changement incompatible v2.0.0.

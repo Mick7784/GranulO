@@ -8,7 +8,7 @@
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
-[**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+[**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
@@ -273,7 +273,23 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 
 Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Reprenez l’étape 4 avec le même profil, puis vérifiez vos réglages sur [granulo.local](http://granulo.local/).
 
-**Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
+**Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new?template=bug.yml) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
+
+<a id="participer"></a>
+
+## Participer à GranulO
+
+Vous pouvez aider même si vous ne programmez pas.
+
+- **[Signaler un problème](https://github.com/Mick7784/GranulO/issues/new?template=bug.yml)** si une étape bloque ou qu’une mesure vous semble incorrecte.
+- **[Proposer une amélioration](https://github.com/Mick7784/GranulO/issues/new?template=suggestion.yml)** pour la page web, le guide, le capteur ou les boîtiers.
+- **[Contribuer au projet](CONTRIBUTING.md)** pour corriger le guide ou proposer une modification du code.
+
+[Demandes en cours](https://github.com/Mick7784/GranulO/issues) · [Modifications proposées](https://github.com/Mick7784/GranulO/pulls) · [Historique des versions](CHANGELOG.md)
+
+### Contributeurs
+
+GranulO est conçu et maintenu par [DomotiK Studio (@Mick7784)](https://github.com/Mick7784). Merci à celles et ceux qui testent le montage, signalent les difficultés et améliorent le guide. Retrouvez les [personnes ayant contribué au dépôt](https://github.com/Mick7784/GranulO/graphs/contributors).
 
 ## Pour aller plus loin
 
