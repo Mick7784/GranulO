@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="titre info">
-  <title id="titre">Pellet Level Wi-Fi · câblage côté marquages</title>
+  <title id="titre">GranulO Wi-Fi · câblage côté marquages</title>
   <desc id="info">USB-C en haut. Rouge de 3.3 à VIN, noir de G à GND, jaune de 6 à SDA, vert de 7 à SCL et bleu de 5 à SHUT. 5V et INT restent libres. Insérer les fils côté composants sur la carte et côté laser sur le capteur. Souder côté marquages sur les deux cartes.</desc>
   <style>
     text {font-family:Arial,sans-serif;fill:#173c34;text-anchor:middle;font-size:19px}

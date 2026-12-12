@@ -1,4 +1,4 @@
-"""Assistant USB pour Pellet Level. Aucun accès à la carte avant confirmation."""
+"""Assistant USB pour GranulO. Aucun accès à la carte avant confirmation."""
 
 import argparse
 import base64
@@ -83,7 +83,7 @@ def main():
         raise SystemExit("Installez Python 3.12 à 3.15 puis relancez cet assistant.")
     os.chdir(ROOT)
     profile = "pellet-level.yaml" if args.ha else "autonome.yaml"
-    print(f"DomotiK | Pellet Level | {profile}")
+    print(f"DomotiK Studio | GranulO | {profile}")
     print("1/3  Installation locale d’ESPHome. Gardez Internet connecté.")
     env = prepare()
     credentials(args.ha)
@@ -100,9 +100,9 @@ def main():
     subprocess.run([*command, "upload", profile, "--device", port], check=True, env=env)
     print("Installation terminée. Si nécessaire, appuyez une fois sur RESET.")
     if not args.ha:
-        print("Sur le téléphone, rejoignez pellet-level fallback avec fallback_ap_password.")
+        print("Sur le téléphone, rejoignez granulo fallback avec fallback_ap_password.")
         print("Configurez le Wi-Fi sur http://192.168.4.1/wifi")
-    print("Sur le réseau de la maison, ouvrez http://pellet-level.local/")
+    print("Sur le réseau de la maison, ouvrez http://granulo.local/")
     print("Compte domotik et mot de passe pellet_web_password dans secrets.yaml.")
 
 

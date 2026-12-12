@@ -46,7 +46,7 @@ def main():
     modele = (
         '<?xml version="1.0" encoding="UTF-8"?>'
         '<model unit="millimeter" xml:lang="fr-FR" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-        '<metadata name="Title">DomotiK Pellet Level - boitier Compact</metadata>'
+        '<metadata name="Title">DomotiK GranulO - boitier Compact</metadata>'
         '<resources>'
         '<basematerials id="1"><base name="Noir" displaycolor="#1A1A1AFF"/><base name="Blanc" displaycolor="#F4F4F4FF"/></basematerials>'
         + maillage_xml(2, "Socle", *socle, 0)

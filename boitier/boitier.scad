@@ -1,5 +1,5 @@
 // =====================================================================
-//  DomotiK • Pellet Level — boîtier « Compact » pour ESP32-C3 Super Mini
+//  DomotiK • GranulO — boîtier « Compact » pour ESP32-C3 Super Mini
 //  Modèle paramétrique OpenSCAD (version Nightly conseillée, moteur Manifold)
 //
 //  Unités : mm.  Repère (vu côté couvercle, USB-C en bas) :

@@ -1,6 +1,6 @@
 substitutions:
-  name: pellet-level
-  friendly_name: Niveau pellets
+  name: granulo
+  friendly_name: GranulO
   # Adapter ces trois broches au câblage.
   sda_pin: GPIO6
   scl_pin: GPIO7

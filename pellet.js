@@ -1,7 +1,7 @@
-// DomotiK • Pellet Level — interface locale ESPHome 2026.11
+// DomotiK • GranulO — interface locale ESPHome 2026.11
 const demo = location.protocol === "file:" || document.body.hasAttribute("data-demo");
 document.documentElement.lang = "fr";
-document.title = "Pellet Level · DomotiK";
+document.title = "GranulO · DomotiK";
 document.head.insertAdjacentHTML(
   "beforeend",
   '<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f4ed">',
@@ -252,7 +252,7 @@ document.body.innerHTML = /* HTML */ ` <style>
         DomotiK</span
       ><span id="link" role="status">Connexion…</span>
     </header>
-    <h1>Pellet Level</h1>
+    <h1>GranulO</h1>
     <nav aria-label="Affichage">
       <button aria-pressed="true" id="view">Suivi</button
       ><button aria-pressed="false" id="setup">Configuration</button>
@@ -345,12 +345,12 @@ document.body.innerHTML = /* HTML */ ` <style>
       <details>
         <summary>Configurer le Wi-Fi</summary>
         <p>
-          Au premier démarrage autonome ou si le réseau est indisponible, rejoignez « pellet-level
+          Au premier démarrage autonome ou si le réseau est indisponible, rejoignez « granulo
           fallback » depuis le téléphone. Ouvrez http://192.168.4.1/wifi et choisissez votre réseau 2,4
           GHz.
         </p>
         <p>
-          Reconnectez ensuite le téléphone au réseau choisi et ouvrez http://pellet-level.local/ ou
+          Reconnectez ensuite le téléphone au réseau choisi et ouvrez http://granulo.local/ ou
           l’adresse IP du module.
         </p>
       </details>

@@ -1,6 +1,6 @@
 # Boîtier du capteur · TOF400C avec VL53L1X
 
-[**Télécharger le socle STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/socle.stl) · [**Télécharger le capot STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/capot.stl) · [Boîtier pour l’ESP32-C3](../boitier/README.md)
+[**Télécharger le socle STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/socle.stl) · [**Télécharger le capot STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/capot.stl) · [Boîtier pour l’ESP32-C3](../boitier/README.md)
 
 <img src="capteur.png" alt="Rendu des deux STL du capteur, capot à fenêtre ovale à gauche et socle à deux logements d’aimants à droite" width="650">
 

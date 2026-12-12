@@ -1,10 +1,16 @@
-# Pellet Level · DomotiK
+<p align="center">
+  <img src="docs/identite/GranulO-logo.png" width="840" alt="GranulO by DomotiK Studio">
+</p>
+
+# GranulO · Suivre le niveau de granulés en Wi-Fi
 
 **Combien de granulés reste-t-il dans le poêle ?** Un petit capteur mesure la distance jusqu’aux granulés. Sur votre téléphone, une page affiche le niveau, le poids utilisable avant la réserve et une estimation des heures de chauffe restantes.
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
-[**Télécharger le projet en ZIP**](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+[**Télécharger le projet en ZIP**](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+
+**Vous avez déjà installé Pellet Level ?** [Passez à GranulO](#migration) pour utiliser la nouvelle adresse `granulo.local`.
 
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
@@ -46,7 +52,7 @@ Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un
 <details>
 <summary>Carte Zigbee pour Home Assistant · version à venir</summary>
 
-La [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) est une référence Zigbee à l’étude. Elle ne s’utilise pas avec le programme, le brochage ou le boîtier Compact de ce guide Wi-Fi. Attendez la validation du montage Zigbee avant de la commander pour Pellet Level.
+La [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) est une référence Zigbee à l’étude. Elle ne s’utilise pas avec le programme, le brochage ou le boîtier Compact de ce guide Wi-Fi. Attendez la validation du montage Zigbee avant de la commander pour GranulO.
 
 </details>
 
@@ -58,15 +64,15 @@ La *trémie* est le réservoir de granulés. La carte reste à l’extérieur du
 | Carte ESP32-C3 · Compact | Capteur TOF400C |
 |:---:|:---:|
 | <img src="boitier/compact.png" width="370" alt="Couvercle bicolore DK et socle du Compact"> | <img src="boitier-capteur/capteur.png" width="370" alt="Capot à fenêtre ovale et socle du TOF400C"> |
-| [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/capot.stl) |
+| [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/capot.stl) |
 | [Impression et montage du Compact](boitier/README.md) | [Impression et montage du capteur](boitier-capteur/README.md) |
 
-Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
+Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
 
 **Fixation magnétique.** J’ai utilisé six [aimants de 6 mm de diamètre](https://link.amazon/B0iTjkedX), quatre pour le boîtier de la carte et deux pour celui du capteur. La fiche annonce 3 mm d’épaisseur, mais j’ai mesuré **2,6 mm** sur les aimants du projet. Les logements sont prévus pour cette épaisseur. Faites un essai sans colle avant de les fixer.
 
 > [!CAUTION]
-> Pellet Level est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
+> GranulO est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
 
 ## 2. Relier les cinq fils
 
@@ -114,7 +120,7 @@ Vérifiez qu’aucune soudure ne relie deux pastilles voisines, surtout près de
 
 ## 3. Préparer l’ordinateur
 
-1. [Téléchargez le ZIP](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Sur GitHub, le bouton vert **Code → Download ZIP** donne le même résultat. Aucun compte n’est nécessaire.
+1. [Téléchargez le ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip). Sur GitHub, le bouton vert **Code → Download ZIP** donne le même résultat. Aucun compte n’est nécessaire.
 2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml` et `pellet.js` sont côte à côte.
 3. Installez Python en suivant les indications ci-dessous. L’assistant installera [ESPHome 2026.11.3](https://pypi.org/project/esphome/2026.11.3/) dans un dossier réservé au projet. Aucune ligne de code à modifier.
 
@@ -157,13 +163,13 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 | Quand ? | Mot de passe à utiliser |
 |---|---|
-| Le téléphone rejoint **pellet-level fallback** | `fallback_ap_password` dans `secrets.yaml` |
+| Le téléphone rejoint **granulo fallback** | `fallback_ap_password` dans `secrets.yaml` |
 | La carte rejoint le Wi-Fi de la maison | La clé Wi-Fi habituelle de votre box |
 | Le navigateur demande un compte | Utilisateur **domotik** et `pellet_web_password` dans `secrets.yaml` |
 
 ## 5. Connecter la carte au Wi-Fi
 
-1. Dans les réglages Wi-Fi du téléphone, rejoignez **pellet-level fallback** avec le premier mot de passe. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
+1. Dans les réglages Wi-Fi du téléphone, rejoignez **granulo fallback** avec le premier mot de passe. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
 2. La page de configuration peut s’ouvrir seule. Sinon, saisissez **`http://192.168.4.1/wifi`** dans la barre d’adresse. Gardez le `http://` et le `/wifi` à la fin.
 3. Touchez votre réseau 2,4 GHz dans la liste. Dans l’exemple, il s’appelle **Maison**. Saisissez la clé de la box dans **Password**, puis touchez **Save**. Ignorez la rubrique **OTA Update**.
 4. Dès que la carte rejoint la box, son réseau temporaire disparaît. Reconnectez le téléphone au Wi-Fi de la maison.
@@ -176,7 +182,7 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 ## 6. Vérifier la première mesure sur table
 
-1. Ouvrez **[http://pellet-level.local/](http://pellet-level.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez **domotik** et votre mot de passe web.
+1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez **domotik** et votre mot de passe web.
 2. Dirigez la face optique du capteur vers une grande feuille de carton à environ 30 cm. Dans **Configuration**, attendez **Opérationnel** et une distance proche de 30 cm.
 3. Éloignez le carton de 20 cm. Attendez une minute. La distance doit augmenter et la jauge de **Suivi** doit baisser. Si elle reste figée, consultez le [dépannage](#depannage) avant la pose.
 4. Ajoutez la page aux favoris pour retrouver la jauge facilement. Gardez le module sur un réseau de confiance. La page utilise HTTP sans chiffrement. N’ouvrez aucun port vers Internet.
@@ -249,13 +255,22 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 | Aucun port détecté | Essayez un autre câble de données puis un port USB direct. Fermez les logiciels qui utilisent la carte. Voir le [guide USB d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/get-started/establish-serial-connection.html). |
 | Blocage sur `Connecting…` pendant le transfert | Relancez l’assistant. À la demande de branchement, maintenez **BOOT**, branchez, puis relâchez **BOOT**. Si nécessaire, maintenez **BOOT** en appuyant brièvement sur **RESET**, puis relâchez **BOOT** avant la détection. Après transfert, appuyez sur **RESET**. [Mode de programmation du C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html). |
 | Le réseau temporaire est absent | Vérifiez si la carte est déjà connectée à la box. Sinon, redémarrez-la et attendez une à deux minutes. Si le réseau mémorisé devient inaccessible, le point d’accès revient après les tentatives de connexion. |
-| La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **pellet-level fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
-| `pellet-level.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
+| La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **granulo fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
+| `granulo.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
 | Mesures absentes ou redémarrages | Débranchez l’USB, vérifiez SDA, SCL, SHUT, la masse et la référence **VL53L1X**. Recommencez le test au carton. Sans mesure valide, l’interface masque les estimations après 2 min et la carte tente une réinitialisation après 5 min. |
 | Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 2 à 120 cm pour le plein. |
 | Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, rejoignez le réseau de secours et reprenez l’étape 5. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
 
-Pour une mise à jour, notez les réglages, extrayez une nouvelle copie du projet, copiez votre `secrets.yaml` dedans et relancez l’assistant avec le même profil. **Ne partagez jamais ce fichier, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/Pellet-Level/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
+<a id="migration"></a>
+
+## Mettre à jour la carte ou passer de Pellet Level à GranulO
+
+1. Notez vos réglages dans **Configuration** et conservez une copie privée de votre ancien dossier, en particulier de `secrets.yaml`.
+2. Extrayez le [nouveau ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) dans un autre dossier. Copiez-y votre `secrets.yaml`, à côté de `installer.py`.
+3. Rebranchez la carte en USB et reprenez l’étape 4 avec le même profil. Pour Home Assistant, utilisez [la procédure avec `--ha`](docs/home-assistant.md). Télécharger le ZIP seul ne change rien sur la carte.
+4. Après le redémarrage, remplacez `pellet-level.local` par **[http://granulo.local/](http://granulo.local/)** dans vos favoris. Si la carte attend vos identifiants Wi-Fi, suivez l’étape 5 avec **granulo fallback**. Vérifiez le zéro, le plein, la capacité, le seuil et la consommation.
+
+**Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
 
 ## Pour aller plus loin
 
@@ -264,8 +279,10 @@ Pour une mise à jour, notez les réglages, extrayez une nouvelle copie du proje
 
 ## ☕ Paye-moi un café
 
-Si Pellet Level vous aide à savoir quand remettre des granulés, vous pouvez [**me payer un café**](https://links.domotik-studio.fr/AQpitI8QI). Votre soutien m’aide à acheter les composants pour les essais, à imprimer les prototypes et à préparer la version Zigbee. C’est entièrement facultatif. Le guide et les fichiers restent accessibles gratuitement.
+Si GranulO vous aide à savoir quand remettre des granulés, vous pouvez [**me payer un café**](https://links.domotik-studio.fr/AQpitI8QI). Votre soutien m’aide à acheter les composants pour les essais, à imprimer les prototypes et à préparer la version Zigbee. C’est entièrement facultatif. Le guide et les fichiers restent accessibles gratuitement.
 
 ## Réutilisation
 
-**Usage non commercial uniquement.** Vous pouvez construire votre exemplaire, modifier le projet et partager gratuitement vos adaptations en conservant la mention DomotiK et la [licence](LICENSE). La vente et la revente, notamment de kits, de boîtiers et de modules assemblés, ne sont pas autorisées.
+**Usage non commercial uniquement.** Vous pouvez construire votre exemplaire, modifier le projet et partager gratuitement vos adaptations en conservant la mention « DomotiK – GranulO » et la [licence](LICENSE). La vente et la revente, notamment de kits, de boîtiers et de modules assemblés, ne sont pas autorisées.
+
+[Logo, symbole et charte graphique de GranulO](docs/identite/README.md) · [Licence non commerciale](LICENSE)
