@@ -68,6 +68,7 @@ with sync_playwright() as pw:
     page.route("http://secours.test/wifi", lambda route: serve(route, wifi_html))
     page.goto("http://secours.test/wifi")
     expect(page.locator("#key")).to_have_attribute("type", "password")
+    assert page.locator("h1 img").evaluate("img => img.naturalWidth") == 192
     assert not page.locator('#install, link[rel="manifest"]').count()
     assert page.locator("input[type=file]").count() == 0
     assert page.locator("input[name]").count() == 0

@@ -15,11 +15,20 @@ with sync_playwright() as pw:
     expect(page.locator("#install")).to_be_hidden()
     assert not page.locator('link[rel="manifest"]').count()
     expect(page.locator("#hours")).to_have_text("15 h 29")
-    for largeur in [320, 390, 1280]:
+    assert page.locator("h1 img").evaluate("img => img.naturalWidth") == 192
+    for period in ("week", "day"):
+        page.click("#" + period)
+        expect(page.locator("#chart svg")).to_be_visible()
+    for largeur in [320, 390, 768, 940, 1280]:
         page.set_viewport_size({"width": largeur, "height": 800})
         for onglet in ["#setup", "#view"]:
             page.click(onglet)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), largeur
+        assert page.evaluate("""() => {
+            const tank = document.querySelector('.hero').getBoundingClientRect();
+            const chart = document.querySelector('.trend').getBoundingClientRect();
+            return innerWidth >= 940 ? tank.right <= chart.left : tank.bottom <= chart.top;
+        }"""), largeur
 
     for niveau, statut in [(21, "Niveau suffisant"), (20, "Niveau bas"), (0, "Réserve atteinte")]:
         page.fill("#simulation", str(niveau))

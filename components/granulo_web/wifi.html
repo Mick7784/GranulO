@@ -4,8 +4,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>GranulO · Wi-Fi</title>
 <style>
-  body{margin:8vh auto;padding:0 20px;max-width:380px;color:#f5e3c5;background:#091710;font:16px/1.5 system-ui}
-  h1{font-size:38px;letter-spacing:-.05em;margin:0}span{color:#ff7925}h2{font-size:22px}
+  body{margin:5vh auto;padding:0 18px;max-width:380px;color:#fff1d9;background:#091710;font:16px/1.5 "Segoe UI",system-ui}
+  h1{font-size:40px;font-weight:900;letter-spacing:-.06em;margin:0}
+  h1 img{width:1.02em;vertical-align:-.14em;margin-left:-.07em;clip-path:circle(41%)}
+  h2{font-size:22px;line-height:1.25;margin:18px 0 8px}
+  label{font-weight:600}p{font-size:14px;margin:6px 0 18px}
+  form p{font-size:13px;margin-top:-4px}
   form{background:#10251c;border:1px solid #285e41;border-radius:20px;padding:20px}
   input,button{box-sizing:border-box;width:100%;padding:12px;border-radius:10px;font:inherit}
   input{margin:5px 0 16px;background:#091710;color:#fff;border:1px solid #66947c}
@@ -13,7 +17,7 @@
   p{color:#c3d6c6}#notice{color:#ffbd82}
 </style>
 <body>
-<h1>Granul<span>O</span></h1>
+<h1 aria-label="GranulO">Granul<img alt="" src="{{ICON}}"></h1>
 <h2>Connexion au Wi-Fi de la maison</h2>
 <p>Réservé à l’administration. Le réseau de secours se ferme au bout de 5 minutes.</p>
 <form id="network" autocomplete="off">

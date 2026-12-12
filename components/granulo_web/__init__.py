@@ -10,7 +10,7 @@ from esphome.components import binary_sensor, number, sensor, text_sensor, web_s
 from esphome.const import CONF_ID
 from esphome.core import CORE
 
-from .pages import ASSETS, MOBILE, build_page
+from .pages import ASSETS, asset_bytes, build_page
 
 DEPENDENCIES = ["wifi"]
 AUTO_LOAD = ["web_server_base", "json"]
@@ -116,6 +116,6 @@ async def to_code(config):
     cg.add(var.page(0, *page(Path(CORE.relative_config_path("pellet.js")), True)))
     cg.add(var.page(1, *page(Path(__file__).with_name("wifi.html"), False)))
     for i, (name, mime) in enumerate(ASSETS):
-        data = (MOBILE / name).read_bytes()
+        data = asset_bytes(name)
         array = cg.shared_progmem_array("granulo_mobile", cg.uint8, list(data))
         cg.add(var.asset(i, "/" + name, mime, array, len(data)))

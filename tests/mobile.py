@@ -10,10 +10,10 @@ from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "components/granulo_web"))
-from pages import ASSETS, MOBILE, build_page
+from pages import ASSETS, asset_bytes, build_page
 
 dashboard, policy = build_page(root / "pellet.js", True)
-assets = {"/" + name: (mime, (MOBILE / name).read_bytes()) for name, mime in ASSETS}
+assets = {"/" + name: (mime, asset_bytes(name)) for name, mime in ASSETS}
 state = dict(admin=False, r=0.62, c=15, t=20, e=60, f=10, d=28, kg=9.6, p=64, q=100, ok=True)
 
 
@@ -101,6 +101,7 @@ def check(browser, url):
     page.context.set_offline(True)
     page.reload()
     expect(page.locator("h2")).to_have_text("Carte inaccessible")
+    assert page.locator("h1 img").evaluate("img => img.naturalWidth") == 192
     assert not page.locator("#pct, #tech").count()
     assert page.evaluate("caches.keys()") == []
     page.context.set_offline(False)

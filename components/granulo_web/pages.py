@@ -14,6 +14,19 @@ ASSETS = (
 )
 
 
+def with_icon(source):
+    # Le portail de secours et la page hors ligne ne peuvent pas charger /icon-192.png.
+    icon = base64.b64encode((MOBILE / "icon-192.png").read_bytes()).decode()
+    return source.replace("{{ICON}}", "data:image/png;base64," + icon)
+
+
+def asset_bytes(name):
+    path = MOBILE / name
+    if name == "sw.js":
+        return with_icon(path.read_text(encoding="utf-8")).encode()
+    return path.read_bytes()
+
+
 def build_page(path, dashboard):
     source = path.read_text(encoding="utf-8")
     resources = "img-src data:; "
@@ -28,6 +41,8 @@ def build_page(path, dashboard):
 <meta name="apple-mobile-web-app-capable" content="yes">
 </head><body><script>''' + source + '</script></body></html>')
         resources = "img-src 'self' data:; manifest-src 'self'; worker-src 'self'; "
+    else:
+        source = with_icon(source)
     script = source.split("<script>")[1].split("</script>")[0]
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
     policy = (f"default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; "
