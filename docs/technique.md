@@ -41,7 +41,13 @@ Pour une simple validation après installation sous Windows, utilisez `.venv\Scr
 
 ## Confidentialité
 
-La page et ses commandes passent par le [serveur web ESPHome](https://esphome.io/components/web_server/) avec authentification Digest. Le trafic HTTP n’est pas chiffré. Réservez l’accès à un réseau privé de confiance. La personne qui dispose du mot de passe web peut modifier la configuration via les commandes exposées. Le profil Home Assistant active en plus l’API native et les mises à jour ESPHome chiffrées.
+GranulO fonctionne sur un réseau local de confiance. Voici les différences entre les accès.
+
+- **Compte web** — Le [serveur web ESPHome](https://esphome.io/components/web_server/) utilise l’authentification Digest. Les échanges HTTP restent lisibles sur le trajet. Le compte donne accès aux mesures et aux commandes exposées par [l’API web](https://esphome.io/web-api/index.html), y compris celles qui n’ont pas de bouton dans la page. Les réglages de calibration sont modifiables. Avec le profil Home Assistant, des commandes de redémarrage et de changement de réseau sont aussi présentes. Le compte web ne donne pas automatiquement le mot de passe de la box.
+- **Réseau de secours** — Conservez un mot de passe distinct et privé pour `granulo fallback`. Quand il est actif, le portail permet de configurer le Wi-Fi et de charger un programme. La [mise à jour par navigateur](https://esphome.io/components/web_server/) est désactivée sur la page habituelle de GranulO, mais reste disponible sur le portail de secours.
+- **Home Assistant** — L’API native et les mises à jour réseau ESPHome sont chiffrées avec une clé distincte du compte web. Gardez cette clé privée.
+
+Si quelqu’un prend le contrôle du programme de la carte, il peut communiquer avec les appareils que le réseau laisse joindre depuis l’ESP. Pour limiter ce risque, n’exposez jamais la carte à Internet. Si votre routeur le permet, isolez les objets connectés sur un réseau filtré. Autorisez les communications nécessaires depuis votre téléphone et, le cas échéant, Home Assistant. Selon les réglages, `granulo.local` peut ne plus fonctionner entre les réseaux. Utilisez alors l’adresse IP réservée à la carte. [Recommandations de sécurité ESPHome](https://esphome.io/guides/security_best_practices/).
 
 Pour partager le projet, envoyez le lien GitHub. Les dossiers de compilation et les fichiers binaires contiennent des données personnelles. Le fichier `.gitignore` empêche leur ajout accidentel avec Git, mais ne les enlève pas d’une archive créée à la main.
 
