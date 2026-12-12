@@ -6,6 +6,7 @@ from getpass import getpass
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import sys
@@ -30,22 +31,36 @@ def prepare():
     return env
 
 
+def web_account():
+    print("Créez le compte de la page GranulO (http://granulo.local/).")
+    while True:
+        login = input("Identifiant web : ").strip()
+        if re.fullmatch(r"[a-zA-Z0-9._-]+", login):
+            break
+        print("Utilisez des lettres sans accent, chiffres, points, tirets ou _ sans espace.")
+    print("Choisissez au moins 12 caractères, sans accent. La saisie reste invisible.")
+    while True:
+        password = getpass("Mot de passe web : ")
+        if len(password.strip()) < 12 or not password.isascii() or not password.isprintable():
+            print("Utilisez au moins 12 caractères imprimables sans accent.")
+        elif password != getpass("Confirmez le mot de passe web : "):
+            print("Les mots de passe diffèrent. Recommencez.")
+        else:
+            return {"pellet_web_username": login, "pellet_web_password": password}
+
+
 def credentials(ha):
     path = ROOT / "secrets.yaml"
     if path.exists():
         print("Fichier secrets.yaml existant conservé.")
         return
-    values = {
-        "fallback_ap_password": secrets.token_hex(8),
-        "pellet_web_password": secrets.token_hex(10),
-    }
+    values = {"fallback_ap_password": secrets.token_hex(8), **web_account()}
     if ha:
         values["wifi_ssid"] = input("Nom exact du Wi-Fi 2,4 GHz : ")
         values["wifi_password"] = getpass("Clé Wi-Fi (saisie invisible) : ")
         values["api_encryption_key"] = base64.b64encode(secrets.token_bytes(32)).decode()
-    with path.open("x", encoding="utf-8") as file:
-        if os.name != "nt":
-            os.chmod(path, 0o600)
+    with open(path, "x", encoding="utf-8",
+              opener=lambda name, flags: os.open(name, flags, 0o600)) as file:
         for key, value in values.items():
             file.write(f"{key}: {json.dumps(value, ensure_ascii=False)}\n")
     print("Accès personnels créés dans secrets.yaml. Gardez ce fichier privé.")
@@ -103,7 +118,7 @@ def main():
         print("Sur le téléphone, rejoignez granulo fallback avec fallback_ap_password.")
         print("Configurez le Wi-Fi sur http://192.168.4.1/wifi")
     print("Sur le réseau de la maison, ouvrez http://granulo.local/")
-    print("Compte domotik et mot de passe pellet_web_password dans secrets.yaml.")
+    print("Utilisez l’identifiant et le mot de passe web choisis lors de l’installation.")
 
 
 if __name__ == "__main__":

@@ -142,10 +142,12 @@ Sur [python.org pour Windows](https://www.python.org/downloads/windows/), repér
 > L’écriture remplace le programme de la carte choisie. Utilisez une carte dédiée. Si elle sert déjà à un autre projet, sauvegardez d’abord sa configuration et ses accès. Pour conserver Home Assistant, suivez [le guide dédié](docs/home-assistant.md) dès maintenant.
 
 1. Sous **Windows**, double-cliquez sur **`Installer.cmd`**. Sur **Mac ou Linux**, lancez `python3 installer.py` dans le Terminal du dossier.
-2. Laissez la fenêtre ouverte pendant les phases **1/3** et **2/3**. Le premier lancement télécharge les outils puis fabrique le programme pour votre carte. C’est la *compilation*. Cette étape peut prendre plusieurs minutes.
-3. À **3/3**, carte toujours débranchée, appuyez sur **Entrée**. Branchez ensuite la carte en USB, attendez cinq secondes et appuyez à nouveau sur **Entrée**. L’assistant repère le nouveau port. Gardez les autres appareils USB en place.
-4. Si l’unique carte que vous venez de brancher est bien l’ESP32-C3, tapez **OUI** en majuscules et validez. Toute autre réponse annule l’écriture. Ne débranchez plus rien pendant le transfert.
-5. Attendez **Installation terminée**. Laissez la carte alimentée. Au besoin, appuyez une fois sur **RESET** ou **RST**.
+2. Pendant la phase **1/3**, l’assistant installe ESPHome puis vous demande de **créer votre compte web GranulO**. Choisissez un identifiant sans espace, par exemple `camille`. Les lettres sans accent, les chiffres, le point, le tiret et le tiret bas `_` sont acceptés.
+3. Choisissez un mot de passe unique d’au moins **12 caractères sans accent**. Tapez-le, appuyez sur **Entrée**, puis saisissez-le une seconde fois. Rien ne s’affiche pendant la saisie, même pas des étoiles. C’est normal. Conservez ces deux informations pour ouvrir la page du capteur.
+4. À **2/3**, l’assistant prépare le programme de la carte. Cette étape, appelée *compilation*, peut prendre plusieurs minutes.
+5. À **3/3**, carte toujours débranchée, appuyez sur **Entrée**. Branchez ensuite la carte en USB, attendez cinq secondes et appuyez à nouveau sur **Entrée**. L’assistant repère le nouveau port. Gardez les autres appareils USB en place.
+6. Si l’unique carte que vous venez de brancher est bien l’ESP32-C3, tapez **OUI** en majuscules et validez. Toute autre réponse annule l’écriture. Ne débranchez plus rien pendant le transfert.
+7. Attendez **Installation terminée**. Laissez la carte alimentée. Au besoin, appuyez une fois sur **RESET** ou **RST**.
 
 Exemple de la dernière étape sous Windows. Le numéro du port sera peut-être différent.
 
@@ -157,17 +159,19 @@ Carte détectée sur COM5 (USB Serial Device).
 Remplacer le programme sur COM5 ? Tapez OUI puis Entrée : OUI
 ```
 
-Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un éditeur de texte. Les deux mots de passe ont été créés sur votre ordinateur. Copiez seulement le texte **entre les guillemets**. Conservez une copie privée du fichier.
+Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un éditeur de texte. Seul le mot de passe du réseau de secours est généré automatiquement pour le profil autonome. Copiez sa valeur entre guillemets, sans les guillemets. Gardez ce fichier privé.
 
-| Quand ? | Mot de passe à utiliser |
+| Quand ? | Quels accès utiliser ? |
 |---|---|
-| Le téléphone rejoint **granulo fallback** | `fallback_ap_password` dans `secrets.yaml` |
-| La carte rejoint le Wi-Fi de la maison | La clé Wi-Fi habituelle de votre box |
-| Le navigateur demande un compte | Utilisateur **domotik** et `pellet_web_password` dans `secrets.yaml` |
+| Le téléphone rejoint **granulo fallback** | Le mot de passe généré à la ligne `fallback_ap_password` |
+| La carte rejoint le Wi-Fi de la maison | Le nom et la clé Wi-Fi habituels de votre box |
+| Le navigateur demande un compte | **Votre identifiant et votre mot de passe web**, choisis à l’étape 4 (`pellet_web_username` et `pellet_web_password`) |
+
+**Pour changer de compte ou de mot de passe**, modifiez uniquement les valeurs de `pellet_web_username` et `pellet_web_password` dans `secrets.yaml`. Gardez les guillemets. Relancez l’installation USB avec le même profil. L’assistant réutilise le fichier existant sans vous redemander les accès. Les nouveaux identifiants prennent effet après l’installation sur la carte.
 
 ## 5. Connecter la carte au Wi-Fi
 
-1. Dans les réglages Wi-Fi du téléphone, rejoignez **granulo fallback** avec le premier mot de passe. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
+1. Dans les réglages Wi-Fi du téléphone, rejoignez **granulo fallback** avec le mot de passe `fallback_ap_password`. Si le téléphone indique « Pas d’Internet », choisissez **Rester connecté**.
 2. La page de configuration peut s’ouvrir seule. Sinon, saisissez **`http://192.168.4.1/wifi`** dans la barre d’adresse. Gardez le `http://` et le `/wifi` à la fin.
 3. Touchez votre réseau 2,4 GHz dans la liste. Dans l’exemple, il s’appelle **Maison**. Saisissez la clé de la box dans **Password**, puis touchez **Save**. Ignorez la rubrique **OTA Update**.
 4. Dès que la carte rejoint la box, son réseau temporaire disparaît. Reconnectez le téléphone au Wi-Fi de la maison.
@@ -180,12 +184,18 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 ## 6. Vérifier la première mesure sur table
 
-1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez **domotik** et votre mot de passe web.
+1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez l’identifiant et le mot de passe web que vous avez choisis à l’étape 4.
 2. Dirigez la face optique du capteur vers une grande feuille de carton à environ 30 cm. Dans **Configuration**, attendez **Opérationnel** et une distance proche de 30 cm.
 3. Éloignez le carton de 20 cm. Attendez une minute. La distance doit augmenter et la jauge de **Suivi** doit baisser. Si elle reste figée, consultez le [dépannage](#depannage) avant la pose.
 4. Ajoutez la page aux favoris pour retrouver la jauge facilement. Gardez le module sur un réseau de confiance. La page utilise HTTP sans chiffrement. N’ouvrez aucun port vers Internet.
 
 <img src="docs/images/configuration.png" alt="Configuration affichant 28 cm, 100 % de mesures valides, le réseau et les réglages" width="300">
+
+### Lire la page Suivi
+
+Le schéma représente la trémie. La zone grise correspond à la réserve que vous définirez à l’étape 7. Le trait orange indique votre seuil bas. **À ajouter** estime le poids à verser pour refaire le plein. **Capteur** indique la distance mesurée entre le capteur et les granulés.
+
+Les boutons **24 h** et **7 j** affichent uniquement les niveaux relevés par la carte. Le premier tracé apparaît après deux relevés valides, soit environ 16 minutes après le démarrage pour la vue 24 h et un peu plus de 2 heures pour la vue 7 j. Vous pouvez fermer la page. L’historique repart de zéro quand la carte redémarre ou que vous modifiez les distances de calibration.
 
 ## 7. Positionner le capteur et régler la jauge
 

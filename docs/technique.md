@@ -7,7 +7,7 @@
 | [pellet-level.yaml](../pellet-level.yaml) | API et mise à jour ESPHome chiffrées, diagnostics, boutons et changement de réseau. |
 | [pellet.js](../pellet.js) | Interface servie par la carte. Si vous renommez une entité utilisée dans la page, actualisez la table `names`. Si vous changez le nom réseau, adaptez aussi l’aide Wi-Fi affichée dans la page. |
 | [apercu.html](../apercu.html) | Lance la même interface avec un curseur. Les valeurs sont simulées et restent dans l’onglet. |
-| [installer.py](../installer.py) | Crée un environnement Python local, installe la version définie par `VERSION` et produit les accès aléatoires si `secrets.yaml` est absent. |
+| [installer.py](../installer.py) | Crée un environnement Python local, installe la version définie par `VERSION` et vous demande les accès web si `secrets.yaml` est absent. Le mot de passe du réseau de secours et la clé API du profil Home Assistant sont générés automatiquement. |
 
 ## Principe de mesure
 
@@ -16,6 +16,12 @@ Le VL53L1X renvoie une distance en mètres toutes les deux secondes. On écarte 
 Le niveau vaut `100 × (zéro − distance) / (zéro − plein)`, limité entre 0 et 100 %. Le poids utile est proportionnel au niveau. L’autonomie correspond au poids divisé par la consommation de référence. Elle ne tient pas compte des arrêts. Le mode courte distance et la zone de mesure 8 × 8 sont configurés dans [le bloc VL53L1X](../commun.yaml). Voir la [documentation du composant](https://esphome.io/components/sensor/vl53l1x/).
 
 Le signal XSHUT est piloté en drain ouvert. Il est tiré à l’état bas pour réinitialiser le capteur et relâché en fonctionnement normal. Utilisez un module muni de sa propre résistance de rappel. La page masque les estimations si la liaison est perdue ou si la dernière mesure filtrée a plus de deux minutes. Toutes les minutes, la carte vérifie si plus de cinq minutes se sont écoulées sans mesure. Si oui, elle réinitialise le capteur puis redémarre.
+
+## Historique local
+
+Le module garde en mémoire vive 96 niveaux espacés de 15 minutes et 84 niveaux espacés de 2 heures. Chaque série contient le temps écoulé en minutes depuis le dernier relevé puis les mesures en hexadécimal. `FF` marque une mesure absente. La page laisse une coupure à cet endroit. Les séries se vident au redémarrage ou après modification des distances de calibration. Le graphique ne déduit ni la marche du poêle ni les remplissages.
+
+La page utilise une version vectorielle légère du [logo GranulO](identite/README.md) et les polices disponibles sur l’appareil. Elle ne télécharge ni images ni polices externes.
 
 ## Vérifier sans écrire sur une carte
 

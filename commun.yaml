@@ -31,7 +31,7 @@ web_server:
   ota: false
   auth:
     type: digest
-    username: domotik
+    username: !secret pellet_web_username
     password: !secret pellet_web_password
 
 wifi:
@@ -81,8 +81,39 @@ globals:
     restore_value: false
     initial_value: '0'
 
-# Après 5 min sans mesure, réinitialiser le capteur puis la carte.
 interval:
+  # Une mesure toutes les 15 min et toutes les 2 h. Les séries restent en RAM.
+  - interval: 60s
+    startup_delay: 60s
+    then:
+      - lambda: |-
+          static std::string day, week;
+          static unsigned minutes = 0;
+          static float empty = NAN, full = NAN;
+          if (empty != id(dist_empty).state || full != id(dist_full).state) {
+            day.clear();
+            week.clear();
+            minutes = 0;
+            empty = id(dist_empty).state;
+            full = id(dist_full).state;
+          }
+          const float p = id(level_pct).state;
+          const bool valid = id(last_ok_ms) && millis() - id(last_ok_ms) < 120000UL && std::isfinite(p);
+          // Un octet hexadécimal par niveau. FF marque une mesure absente.
+          char sample[4];
+          snprintf(sample, sizeof(sample), "%02X", valid ? (unsigned) lroundf(p) : 255U);
+          auto record = [&](std::string &data, unsigned step, size_t count) {
+            if (minutes % step == 0) {
+              data += sample;
+              if (data.size() > count * 2) data.erase(0, 2);
+            }
+            return std::to_string(minutes % step) + ":" + data;
+          };
+          id(day_log).publish_state(record(day, 15, 96));
+          id(week_log).publish_state(record(week, 120, 84));
+          ++minutes;
+
+  # Après 5 min sans mesure, réinitialiser le capteur puis la carte.
   - interval: 60s
     then:
       - if:
@@ -274,6 +305,18 @@ binary_sensor:
     lambda: 'return id(last_ok_ms) != 0 && millis() - id(last_ok_ms) < 2UL * 60UL * 1000UL;'
 
 text_sensor:
+  - platform: template
+    name: "Historique 24 h"
+    id: day_log
+    update_interval: never
+    disabled_by_default: true
+    entity_category: diagnostic
+  - platform: template
+    name: "Historique 7 j"
+    id: week_log
+    update_interval: never
+    disabled_by_default: true
+    entity_category: diagnostic
   - platform: wifi_info
     ip_address:
       name: Adresse IP

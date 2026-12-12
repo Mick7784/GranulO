@@ -5,9 +5,27 @@
   <body data-demo>
     <script src="pellet.js"></script>
     <script>
+      Object.assign(s, {
+        r: 0.62,
+        ssid: "Maison",
+        ip: "192.168.1.42",
+        signal: -62,
+        drops: 0,
+        p: 64,
+        kg: 9.6,
+        c: 15,
+        t: 20,
+        e: 60,
+        f: 10,
+        d: 28,
+        q: 100,
+        ok: true,
+      });
+      online = true;
+      render();
       $("hint").insertAdjacentHTML(
         "afterend",
-        '<div style="text-align:center;margin-top:12px"><label for="simulation">Simuler le niveau</label><input id="simulation" style="width:100%;accent-color:#216351" type="range" min="0" max="100" value="64"></div>',
+        '<div style="text-align:center;margin-top:12px"><label for="simulation">Simuler le niveau</label><input id="simulation" style="display:block;width:100%;accent-color:var(--orange)" type="range" min="0" max="100" value="64"></div>',
       );
       $("simulation").oninput = (event) => {
         s.p = Number(event.target.value);
