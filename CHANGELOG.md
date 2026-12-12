@@ -4,6 +4,7 @@
 
 ## En préparation
 
+- Montage des deux manchons thermorétractables, raccourcis sur téléphone et précautions d’accès au réseau local.
 - Deux formulaires pour signaler un problème ou proposer une amélioration.
 - [Guide de contribution](CONTRIBUTING.md), modèle de proposition et remerciements aux contributeurs.
 - Tests automatiques de l’assistant et de l’interface, avec compilation des profils Wi-Fi autonome et Home Assistant.

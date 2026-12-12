@@ -42,6 +42,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 | 1 câble | **Câble USB de données** pour la programmation. Le modèle proposé a une fiche USB-C à chaque extrémité. Si le PC a seulement des prises USB-A, choisissez un câble de données USB-A vers USB-C. | [UGREEN USB-C vers USB-C, 3 m](https://link.amazon/B0bXxPAh4) |
 | 1 alimentation | **Alimentation USB 5 V** pour la carte après programmation. Un chargeur compatible que vous possédez déjà peut suffire. Le module n’a pas besoin de 45 W. | [UGREEN Zapix USB-C, 45 W](https://link.amazon/B0aMF96YV) |
 | 1 longueur | **Gaine tressée** pour les cinq fils. Avec les boîtiers imprimés, vérifiez le diamètre extérieur du faisceau une fois gainé, environ 4 mm côté capteur et 5 mm côté carte. | [ETOPARS en PET, 4 mm × 10 m](https://link.amazon/B01i5FYby) |
+| 2 courts manchons | **Gaine thermorétractable** pour [maintenir les deux extrémités de la tresse](#finition-tresse), un manchon côté ESP32-C3 et l’autre côté TOF400C. Choisissez un diamètre qui passe sur la tresse et se resserre sur les fils isolés. | [Gaine thermorétractable](https://link.amazon/B01CFkJVV) |
 
 **Pour reprendre une soudure, en option.** Le [kit BEEYUIHF de flux et de tresse à dessouder](https://link.amazon/B07pkUK6W) aide à retirer un excès d’étain entre deux pastilles. Le flux ne remplace pas le fil de soudure.
 
@@ -85,6 +86,17 @@ Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](htt
 3. Retirez la ficelle et servez-vous-en comme gabarit pour couper les cinq fils. Coupez la gaine plus courte pour pouvoir répartir les fils vers les pastilles de chaque carte.
 
 Par exemple, si le trajet fait 40 cm et que vous prévoyez 5 cm de marge au total, coupez **cinq brins de 45 cm**, soit 2,25 m de fil en tout. Adaptez ces valeurs à votre montage et faites le [test sur table](#test-sur-table) avec la longueur définitive.
+
+<a id="finition-tresse"></a>
+
+### Maintenir la tresse aux deux extrémités
+
+Préparez le câble **sur la table, avant de souder les cartes**. La gaine thermorétractable empêche la tresse de s’effilocher et de glisser.
+
+1. Glissez les cinq fils encore isolés dans la gaine tressée. Coupez deux petits morceaux de gaine thermorétractable et enfilez un morceau à chaque extrémité du câble.
+2. Côté **ESP32-C3**, placez le premier manchon à cheval sur le bord de la tresse et sur les cinq fils isolés réunis. Faites de même côté **TOF400C**. Laissez assez de fil libre pour rejoindre chaque pastille.
+3. Présentez le câble dans les deux boîtiers. Vérifiez que l’épaisseur ajoutée ne gêne pas la fermeture. Gardez les manchons à distance du joint et de la charnière du poêle.
+4. Retirez le câble des boîtiers. Rétractez les deux manchons à l’air chaud en suivant les consignes du fabricant, sans flamme et sans faire fondre la tresse. Laissez refroidir, puis vérifiez que les extrémités tiennent et que les fils restent intacts.
 
 ### Souder les fils
 
@@ -178,7 +190,7 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 
 <img src="docs/images/wifi.png" alt="Portail ESPHome avec Maison sélectionné, champ Password et bouton Save" width="290">
 
-*Portail de configuration ESPHome avec réseaux d’exemple. Cette page ne sert qu’à choisir le Wi-Fi.*
+*Portail de configuration ESPHome avec réseaux d’exemple. Utilisez cette page uniquement pour choisir le Wi-Fi.*
 
 <a id="test-sur-table"></a>
 
@@ -187,9 +199,23 @@ Ouvrez **`secrets.yaml`** dans le dossier extrait avec le Bloc-notes ou un édit
 1. Ouvrez **[http://granulo.local/](http://granulo.local/)**. Si nécessaire, utilisez l’adresse indiquée dans la liste des appareils connectés à votre box, par exemple `http://192.168.1.42/`. Entrez l’identifiant et le mot de passe web que vous avez choisis à l’étape 4.
 2. Dirigez la face optique du capteur vers une grande feuille de carton à environ 30 cm. Dans **Configuration**, attendez **Opérationnel** et une distance proche de 30 cm.
 3. Éloignez le carton de 20 cm. Attendez une minute. La distance doit augmenter et la jauge de **Suivi** doit baisser. Si elle reste figée, consultez le [dépannage](#depannage) avant la pose.
-4. Ajoutez la page aux favoris pour retrouver la jauge facilement. Gardez le module sur un réseau de confiance. La page utilise HTTP sans chiffrement. N’ouvrez aucun port vers Internet.
+4. Ajoutez la page aux favoris ou [créez une icône sur votre téléphone](#mobile).
 
 <img src="docs/images/configuration.png" alt="Configuration affichant 28 cm, 100 % de mesures valides, le réseau et les réglages" width="300">
+
+<a id="mobile"></a>
+
+### Retrouver GranulO sur l’écran d’accueil
+
+Ouvrez la jauge sur [granulo.local](http://granulo.local/) depuis le Wi-Fi de la maison. Vérifiez que vous voyez bien **Suivi** avant de créer le raccourci.
+
+- **[Android avec Chrome](https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid&hl=fr)** — Ouvrez le menu **⋮**, choisissez **Installer et créer un raccourci → Créer un raccourci**. Selon la version de Chrome, le menu peut s’appeler **Ajouter à l’écran d’accueil**. Nommez-le **GranulO** et confirmez.
+- **[iPhone avec Safari](https://support.apple.com/fr-fr/guide/iphone/iph42ab2f3a7/ios)** — Touchez **Partager** puis **Sur l’écran d’accueil**. Activez **Ouvrir comme app web** si l’option est disponible, puis touchez **Ajouter**.
+
+L’icône ouvre la page de la carte. Pour voir les relevés, la carte doit être alimentée et accessible depuis le téléphone. Si vous avez utilisé une adresse IP, le raccourci devra être recréé si cette adresse change.
+
+> [!IMPORTANT]
+> **Gardez GranulO sur votre réseau privé.** N’ouvrez aucun port de la box vers la carte. Utilisez un mot de passe web unique, différent de la clé Wi-Fi et du mot de passe de secours. La page utilise HTTP sans chiffrement et le compte web permet de modifier les réglages. [Comprendre les accès et limiter les risques](docs/technique.md#confidentialité).
 
 ### Lire la page Suivi
 
