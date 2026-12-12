@@ -8,7 +8,7 @@
 
 La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
 
-[**Télécharger le projet en ZIP**](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+[**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
@@ -65,7 +65,7 @@ La *trémie* est le réservoir de granulés. La carte reste à l’extérieur du
 | [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/capot.stl) |
 | [Impression et montage du Compact](boitier/README.md) | [Impression et montage du capteur](boitier-capteur/README.md) |
 
-Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
+Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
 
 **Fixation magnétique.** J’ai utilisé six [aimants de 6 mm de diamètre](https://link.amazon/B0iTjkedX), quatre pour le boîtier de la carte et deux pour celui du capteur. La fiche annonce 3 mm d’épaisseur, mais j’ai mesuré **2,6 mm** sur les aimants du projet. Les logements sont prévus pour cette épaisseur. Faites un essai sans colle avant de les fixer.
 
@@ -118,7 +118,7 @@ Vérifiez qu’aucune soudure ne relie deux pastilles voisines, surtout près de
 
 ## 3. Préparer l’ordinateur
 
-1. [Téléchargez le ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip). Sur GitHub, le bouton vert **Code → Download ZIP** donne le même résultat. Aucun compte n’est nécessaire.
+1. [Téléchargez le ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip). Sur la [page de la dernière version stable](https://github.com/Mick7784/GranulO/releases/latest), vous pouvez aussi ouvrir **Assets** puis choisir **GranulO.zip**. Aucun compte n’est nécessaire.
 2. Extrayez **tout** le ZIP. Sous Windows, faites un clic droit sur le ZIP puis **Extraire tout**. Placez le dossier qui contient `Installer.cmd` dans un chemin court et sans espace, par exemple `C:\PL`. Ouvrez-le et vérifiez que `installer.py`, `autonome.yaml`, `commun.yaml` et `pellet.js` sont côte à côte.
 3. Installez Python en suivant les indications ci-dessous. L’assistant installera [ESPHome 2026.11.3](https://pypi.org/project/esphome/2026.11.3/) dans un dossier réservé au projet. Aucune ligne de code à modifier.
 
@@ -271,7 +271,7 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 
 ## Mettre à jour GranulO
 
-Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/archive/refs/heads/main.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Reprenez l’étape 4 avec le même profil, puis vérifiez vos réglages sur [granulo.local](http://granulo.local/).
+Notez vos réglages puis extrayez le [dernier ZIP](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) dans un nouveau dossier. Copiez votre fichier privé `secrets.yaml` à côté de `installer.py`. Reprenez l’étape 4 avec le même profil, puis vérifiez vos réglages sur [granulo.local](http://granulo.local/).
 
 **Ne partagez jamais `secrets.yaml`, le dossier `.esphome`, un programme compilé ou des journaux non vérifiés.** Pour demander de l’aide, [ouvrez une demande](https://github.com/Mick7784/GranulO/issues/new) en précisant la carte, le capteur, le système et le message d’erreur anonymisé.
 
