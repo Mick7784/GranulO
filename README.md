@@ -20,7 +20,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 *Captures de l’interface avec des mesures simulées. Les noms de réseau et adresses utilisés dans ce guide sont fictifs.*
 
-**Envie d’essayer avant d’acheter le matériel ?** Téléchargez le ZIP, extrayez-le puis ouvrez `apercu.html` dans un navigateur sur l’ordinateur. Faites glisser le curseur sous la jauge jusqu’à 15 %. Le message **Niveau bas** apparaît. La démonstration fonctionne hors ligne avec `pellet.js` dans le même dossier. Rechargez la page pour repartir de zéro.
+**Envie d’essayer avant d’acheter le matériel ?** Extrayez le ZIP complet puis ouvrez `apercu.html` dans un navigateur. Faites glisser le curseur jusqu’à 15 %. La jauge passe à l’orange et indique **Niveau bas**. Les boutons **24 h** et **7 j** affichent des exemples simulés. Gardez `pellet.js` et le dossier `components` à côté de la page pour profiter de la démonstration hors ligne. Rechargez la page pour repartir de zéro.
 
 ## Wi-Fi ou Zigbee ?
 

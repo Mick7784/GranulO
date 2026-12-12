@@ -23,7 +23,7 @@ Le signal XSHUT est piloté en drain ouvert. Il est tiré à l’état bas pour 
 
 Le module garde en mémoire vive 96 niveaux espacés de 15 minutes et 84 niveaux espacés de 2 heures. Chaque série contient le temps écoulé en minutes depuis le dernier relevé puis les mesures en hexadécimal. `FF` marque une mesure absente. La page laisse une coupure à cet endroit. Les séries se vident au redémarrage ou après modification des distances de calibration. Le graphique ne déduit ni la marche du poêle ni les remplissages.
 
-La page utilise une version vectorielle légère du [logo GranulO](identite/README.md) et les polices disponibles sur l’appareil. Elle ne télécharge ni images ni polices externes.
+La jauge, la démonstration et les écrans de secours et de reconnexion reprennent le [symbole officiel GranulO](identite/README.md). La carte intègre directement le PNG de 192 pixels dans les deux écrans qui doivent fonctionner sans accès aux ressources de la jauge. Les polices sont celles de l’appareil.
 
 ## Vérifier sans écrire sur une carte
 

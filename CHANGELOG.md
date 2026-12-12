@@ -4,6 +4,8 @@
 
 ## En préparation
 
+- Symbole officiel sur la jauge, le portail Wi-Fi et la page de reconnexion. Trémie couleur bois, alerte orange et graphique distinct, côte à côte sur grand écran. La démonstration inclut deux historiques simulés.
+
 - Bouton « Ajouter à mon téléphone » en consultation, guides Android et iPhone, icônes GranulO et [application web installable en HTTPS](docs/mobile.md). En cas de coupure, la page de reconnexion ne conserve aucune mesure.
 - Option expérimentale `--https` pour les deux profils, avec certificat individuel fourni par l’utilisateur et vérification de l’adresse de secours.
 - Vérification de la séparation des clés Wi-Fi, web et de secours lors de la configuration et des changements de réseau.

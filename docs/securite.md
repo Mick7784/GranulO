@@ -69,8 +69,8 @@ Les quatre compilations suivantes utilisent des accès fictifs, les icônes et l
 
 | Profil | HTTP, flash | HTTPS, flash | Surcoût en flash | RAM statique HTTP → HTTPS |
 |---|---:|---:|---:|---:|
-| Autonome | 908 130 o (49,5 %) | 971 662 o (53,0 %) | 63 532 o | 105 276 → 105 404 o |
-| Home Assistant | 1 008 556 o (55,0 %) | 1 071 964 o (58,4 %) | 63 408 o | 107 750 → 107 878 o |
+| Autonome | 922 358 o (50,3 %) | 985 890 o (53,7 %) | 63 532 o | 105 276 → 105 404 o |
+| Home Assistant | 1 022 784 o (55,7 %) | 1 086 192 o (59,2 %) | 63 408 o | 107 750 → 107 878 o |
 
 Les tests Chrome sur une origine locale de développement contrôlent le manifeste, les dimensions des icônes, les critères d’installation, les guides et la reconnexion. Le service worker traite uniquement les ouvertures de la jauge. En cas d’échec réseau, il fournit une page de reconnexion sans mesure. Il ne met en cache ni la jauge ni les réponses du capteur et n’intercepte aucune écriture. L’installation par le système du téléphone et les échanges TLS sur la carte restent à tester.
 
