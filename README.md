@@ -27,9 +27,9 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 ## 1. Réunir le matériel
 
-**Liens affiliés Amazon.** En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. Vous pouvez aussi utiliser du matériel équivalent que vous possédez déjà.
+**Les liens Amazon du projet sont affiliés.** En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
 
-| Quantité utile | Matériel Wi-Fi | Référence Amazon · liens rémunérés |
+| Quantité utile | Matériel Wi-Fi | Référence Amazon |
 |---|---|---|
 | 1 carte | **ESP32-C3 Super Mini** avec prise USB-C. Pour le boîtier Compact, prenez une carte sans barrettes de broches soudées. | [ESP32-C3 Super Mini, lot de 3](https://link.amazon/B00S9gG8F) |
 | 1 capteur | **TOF400C avec VL53L1X**. Vérifiez les repères VIN, GND, SDA, SCL, INT et SHUT. Le VL53L0X est un autre capteur. | [dixfedy TOF400C](https://link.amazon/B0inUT6E6) |
@@ -39,14 +39,14 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 | 1 alimentation | **Alimentation USB 5 V** pour la carte après programmation. Un chargeur compatible que vous possédez déjà peut suffire. Le module n’a pas besoin de 45 W. | [UGREEN Zapix USB-C, 45 W](https://link.amazon/B0aMF96YV) |
 | 1 longueur | **Gaine tressée** pour les cinq fils. Avec les boîtiers imprimés, vérifiez le diamètre extérieur du faisceau une fois gainé, environ 4 mm côté capteur et 5 mm côté carte. | [ETOPARS en PET, 4 mm × 10 m](https://link.amazon/B01i5FYby) |
 
-**Pour reprendre une soudure, en option.** Le [kit BEEYUIHF de flux et de tresse à dessouder](https://link.amazon/B07pkUK6W) (lien rémunéré par Amazon) aide à retirer un excès d’étain entre deux pastilles. Le flux ne remplace pas le fil de soudure.
+**Pour reprendre une soudure, en option.** Le [kit BEEYUIHF de flux et de tresse à dessouder](https://link.amazon/B07pkUK6W) aide à retirer un excès d’étain entre deux pastilles. Le flux ne remplace pas le fil de soudure.
 
 Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un téléphone et une box Wi-Fi acceptant le **2,4 GHz**. La carte et le téléphone doivent pouvoir communiquer sur le même réseau.
 
 <details>
 <summary>Carte Zigbee pour Home Assistant · version à venir</summary>
 
-La [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) (lien rémunéré par Amazon) est une référence Zigbee à l’étude. Elle ne s’utilise pas avec le programme, le brochage ou le boîtier Compact de ce guide Wi-Fi. Attendez la validation du montage Zigbee avant de la commander pour Pellet Level.
+La [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) est une référence Zigbee à l’étude. Elle ne s’utilise pas avec le programme, le brochage ou le boîtier Compact de ce guide Wi-Fi. Attendez la validation du montage Zigbee avant de la commander pour Pellet Level.
 
 </details>
 
@@ -61,10 +61,9 @@ La *trémie* est le réservoir de granulés. La carte reste à l’extérieur du
 | [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/Pellet-Level/main/boitier-capteur/capot.stl) |
 | [Impression et montage du Compact](boitier/README.md) | [Impression et montage du capteur](boitier-capteur/README.md) |
 
-Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`. Pour la fixation magnétique des deux boîtiers, prévoyez six aimants de **Ø 6 × 2,6 mm**, quatre pour la carte et deux pour le capteur.
+Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/Pellet-Level/archive/refs/heads/main.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
 
-> [!WARNING]
-> **Vérifiez l’épaisseur des aimants avant l’achat.** Le [lot de 100 aimants annoncé en 6 × 3 mm](https://link.amazon/B0iTjkedX) (lien rémunéré par Amazon) indique 3 mm d’épaisseur. Les boîtiers sont conçus pour **2,6 mm**. Si les aimants mesurent réellement 3 mm, ils dépassent des logements. Privilégiez la cote du modèle et faites un essai sans colle avant de fermer les pièces.
+**Fixation magnétique.** J’ai utilisé six [aimants de 6 mm de diamètre](https://link.amazon/B0iTjkedX), quatre pour le boîtier de la carte et deux pour celui du capteur. La fiche annonce 3 mm d’épaisseur, mais j’ai mesuré **2,6 mm** sur les aimants du projet. Les logements sont prévus pour cette épaisseur. Faites un essai sans colle avant de les fixer.
 
 > [!CAUTION]
 > Pellet Level est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Avant toute pose sur l’appareil, consultez sa notice et vérifiez que le fabricant autorise le montage. Travaillez à froid, poêle arrêté selon sa procédure puis débranché. Ne percez rien, ne modifiez aucun circuit et ne gênez ni le couvercle, ni sa fermeture, ni l’arrivée des granulés. En cas de doute, limitez-vous à l’essai sur table et demandez conseil à l’installateur.
