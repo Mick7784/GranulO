@@ -64,6 +64,7 @@ void Granulo::setup() {
   config.max_open_sockets = 3;
 #endif
   config.lru_purge_enable = true;
+  config.max_uri_handlers = 5 + std::size(assets_);
   config.recv_wait_timeout = 4;
   config.send_wait_timeout = 4;
 #ifdef GRANULO_HTTPS
@@ -76,26 +77,25 @@ void Granulo::setup() {
     mark_failed();
     return;
   }
-  for (const char *uri : {"/", "/state", "/settings", "/wifi"}) {
-    for (auto method : {HTTP_GET, HTTP_POST}) {
-      if (method == HTTP_POST && View(uri) != "/settings" && View(uri) != "/wifi") continue;
-      if (method == HTTP_GET && View(uri) == "/settings") continue;
-      httpd_uri_t route{};
-      route.uri = uri;
-      route.method = method;
-      route.user_ctx = this;
-      route.handler = [](httpd_req_t *req) { return static_cast<Granulo *>(req->user_ctx)->handle_(req); };
-      if (httpd_register_uri_handler(server, &route) != ESP_OK) {
+  auto add = [this, server](const char *uri, httpd_method_t method) {
+    httpd_uri_t route{};
+    route.uri = uri;
+    route.method = method;
+    route.user_ctx = this;
+    route.handler = [](httpd_req_t *req) { return static_cast<Granulo *>(req->user_ctx)->handle_(req); };
+    return httpd_register_uri_handler(server, &route) == ESP_OK;
+  };
+  bool registered = add("/", HTTP_GET) && add("/state", HTTP_GET) && add("/settings", HTTP_POST) &&
+                    add("/wifi", HTTP_GET) && add("/wifi", HTTP_POST);
+  for (const auto &asset : assets_) registered = registered && add(asset.path, HTTP_GET);
+  if (!registered) {
 #ifdef GRANULO_HTTPS
-        httpd_ssl_stop(server);
+    httpd_ssl_stop(server);
 #else
-        httpd_stop(server);
+    httpd_stop(server);
 #endif
-        wifi->disable();
-        mark_failed();
-        return;
-      }
-    }
+    wifi->disable();
+    mark_failed();
   }
 }
 
@@ -212,6 +212,14 @@ esp_err_t Granulo::handle_(httpd_req_t *req) {
 #endif
   if ((!portal && !online) || !allowed_host || (!origin.empty() && !same_origin))
     return reply(req, "403 Forbidden");
+  // Le système du téléphone peut télécharger les icônes sans les identifiants Digest.
+  if (online && req->method == HTTP_GET) {
+    for (const auto &asset : assets_) {
+      if (View(req->uri) != asset.path) continue;
+      httpd_resp_set_type(req, asset.type);
+      return httpd_resp_send(req, asset.data, asset.length);
+    }
+  }
   if (attempts_.blocked(now)) return reply(req, "429 Too Many Requests");
   const auto header = request.get_header("Authorization");
   if (!header) return challenge_(req, portal, false);

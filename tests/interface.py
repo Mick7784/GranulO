@@ -12,6 +12,8 @@ with sync_playwright() as pw:
     page.on("dialog", lambda dialogue: dialogue.accept())
     page.goto((Path(__file__).resolve().parents[1] / "apercu.html").as_uri())
     expect(page.locator("#pct")).to_have_text("64")
+    expect(page.locator("#install")).to_be_hidden()
+    assert not page.locator('link[rel="manifest"]').count()
     expect(page.locator("#hours")).to_have_text("15 h 29")
     for largeur in [320, 390, 1280]:
         page.set_viewport_size({"width": largeur, "height": 800})

@@ -33,9 +33,11 @@ jobs:
       - name: Vérifier l’interface dans Chrome
         run: |
           node --check pellet.js
+          node --check components/granulo_web/mobile/sw.js
           python -m pip install playwright==1.66.0
           python tests/interface.py
           python tests/web_roles.py
+          python tests/mobile.py
 
   firmware:
     name: Compilation ${{ matrix.profil }}
@@ -83,4 +85,9 @@ jobs:
           PROFIL: ${{ matrix.fichier }}
         run: |
           python -m esphome compile "$PROFIL"
-          python tests/firmware.py "$PROFIL" .esphome/build/granulo/src/esphome/core/defines.h
+          flags=.esphome/build/granulo/src/esphome/core/defines.h
+          python tests/firmware.py "$PROFIL" "$flags" http
+          python tests/check_tls.py
+          python tests/tls_fixture.py .
+          python -m esphome -s granulo_https true compile "$PROFIL"
+          python tests/firmware.py "$PROFIL" "$flags" https

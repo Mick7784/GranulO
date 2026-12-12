@@ -1,7 +1,5 @@
 """Build the two offline pages. No generic ESPHome REST, SSE or browser OTA."""
-import base64
 import gzip
-import hashlib
 from pathlib import Path
 import re
 
@@ -11,6 +9,8 @@ import esphome.final_validate as fv
 from esphome.components import binary_sensor, number, sensor, text_sensor, web_server_base
 from esphome.const import CONF_ID
 from esphome.core import CORE
+
+from .pages import ASSETS, MOBILE, build_page
 
 DEPENDENCIES = ["wifi"]
 AUTO_LOAD = ["web_server_base", "json"]
@@ -86,14 +86,7 @@ CONFIG_SCHEMA = cv.All(
 
 
 def page(path, dashboard):
-    source = path.read_text(encoding="utf-8")
-    if dashboard:
-        source = '<!doctype html><html lang="fr"><meta charset="utf-8"><title>GranulO</title><body><script>' + source + '</script></body></html>'
-    script = source.split("<script>")[1].split("</script>")[0]
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
-    policy = ("default-src 'none'; script-src 'sha256-" + digest +
-              "'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; "
-              "frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+    source, policy = build_page(path, dashboard)
     data = gzip.compress(source.encode(), mtime=0)
     return cg.shared_progmem_array("granulo_page", cg.uint8, list(data)), len(data), policy
 
@@ -122,3 +115,7 @@ async def to_code(config):
     cg.add(var.health(await cg.get_variable(config["health"])))
     cg.add(var.page(0, *page(Path(CORE.relative_config_path("pellet.js")), True)))
     cg.add(var.page(1, *page(Path(__file__).with_name("wifi.html"), False)))
+    for i, (name, mime) in enumerate(ASSETS):
+        data = (MOBILE / name).read_bytes()
+        array = cg.shared_progmem_array("granulo_mobile", cg.uint8, list(data))
+        cg.add(var.asset(i, "/" + name, mime, array, len(data)))

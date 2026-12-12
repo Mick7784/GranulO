@@ -39,6 +39,9 @@ class Granulo final : public Component {
   void page(int i, const uint8_t *data, size_t size, const char *policy) {
     pages_[i] = {reinterpret_cast<const char *>(data), size, policy};
   }
+  void asset(int i, const char *path, const char *type, const uint8_t *data, size_t size) {
+    assets_[i] = {path, type, reinterpret_cast<const char *>(data), size};
+  }
   void bind_entity(int i, number::Number *entity) { numbers_[i] = entity; }
   void bind_entity(int i, sensor::Sensor *entity) { sensors_[i] = entity; }
   void bind_entity(int i, text_sensor::TextSensor *entity) { texts_[i] = entity; }
@@ -57,6 +60,7 @@ class Granulo final : public Component {
   const char *rescue_password_{};
   struct Account { const char *user; const char *password; } admin_{}, viewer_{};
   struct Page { const char *data; size_t length; const char *policy; } pages_[2]{};
+  struct Asset { const char *path; const char *type; const char *data; size_t length; } assets_[4]{};
   number::Number *numbers_[5]{};
   sensor::Sensor *sensors_[6]{};
   text_sensor::TextSensor *texts_[4]{};

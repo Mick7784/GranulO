@@ -1,21 +1,19 @@
 """Rendu des pages intégrées, avec réponses simulées et sans appareil connecté."""
 
-import base64
-import hashlib
 from pathlib import Path
+import sys
 from playwright.sync_api import expect, sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-js = (root / "pellet.js").read_text(encoding="utf-8")
-page_html = '<!doctype html><meta charset="utf-8"><body><script>' + js + '</script></body>'
-wifi_html = (root / "components/granulo_web/wifi.html").read_text(encoding="utf-8")
+component = root / "components/granulo_web"
+sys.path.insert(0, str(component))
+from pages import MOBILE, build_page
+page_html = build_page(root / "pellet.js", True)
+wifi_html = build_page(component / "wifi.html", False)
 
 
-def serve(route, source):
-    script = source.split("<script>")[1].split("</script>")[0]
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
-    policy = (f"default-src 'none'; script-src 'sha256-{digest}'; style-src 'unsafe-inline'; "
-              "img-src data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+def serve(route, page):
+    source, policy = page
     route.fulfill(body=source, content_type="text/html; charset=utf-8",
                   headers={"Content-Security-Policy": policy})
 
@@ -30,6 +28,7 @@ with sync_playwright() as pw:
     page.route("**/*", lambda route: route.abort())
     page.route("http://granulo.test/", lambda route: serve(route, page_html))
     page.route("http://granulo.test/state", lambda route: route.fulfill(json=data))
+    page.route("http://granulo.test/icon-192.png", lambda route: route.fulfill(path=MOBILE / "icon-192.png"))
 
     def apply(route):
         assert route.request.method == "POST"
@@ -47,11 +46,17 @@ with sync_playwright() as pw:
     expect(page.locator("#setup")).to_be_hidden()
     expect(page.locator("#tech")).to_be_hidden()
     expect(page.locator("#saveRate")).to_be_disabled()
+    page.click("#install")
+    expect(page.locator("#guide")).to_be_visible()
+    expect(page.locator("#chromeStep")).to_contain_text("nécessite HTTPS")
+    page.click("#guide button")
+    expect(page.locator("#guide")).to_be_hidden()
     assert not writes
 
     data.update(admin=True, ssid="Maison", ip="192.168.1.42", signal=-62, drops=0)
     page.reload()
     expect(page.locator("#setup")).to_be_visible()
+    expect(page.locator("#install")).to_be_hidden()
     page.click("#setup")
     page.fill("#rate", "0.8")
     page.click("#saveRate")
@@ -63,6 +68,7 @@ with sync_playwright() as pw:
     page.route("http://secours.test/wifi", lambda route: serve(route, wifi_html))
     page.goto("http://secours.test/wifi")
     expect(page.locator("#key")).to_have_attribute("type", "password")
+    assert not page.locator('#install, link[rel="manifest"]').count()
     assert page.locator("input[type=file]").count() == 0
     assert page.locator("input[name]").count() == 0
     assert not errors, errors

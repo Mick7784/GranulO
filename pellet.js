@@ -3,7 +3,7 @@ const demo = document.body.hasAttribute("data-demo");
 document.documentElement.lang = "fr";
 document.title = "GranulO · DomotiK Studio";
 
-// Le même anneau sert au logo, à l'icône et à la jauge, sans fichier à télécharger.
+// Le logo reste disponible dans la démonstration autonome.
 const ring = `
   <defs>
     <linearGradient id="pine" x1=".2" y1=".1" x2=".7" y2=".8">
@@ -36,10 +36,7 @@ document.head.insertAdjacentHTML(
   "beforeend",
   `
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#091710">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,` +
-    encodeURIComponent(symbol) +
-    `">`,
+  <meta name="theme-color" content="#091710">`,
 );
 
 const icon = (path) =>
@@ -93,6 +90,9 @@ document.body.innerHTML = /* HTML */ ` <style>
     .row,
     footer {
       justify-content: space-between;
+    }
+    header {
+      margin-bottom: 20px;
     }
     h1 {
       margin: 0;
@@ -456,6 +456,55 @@ document.body.innerHTML = /* HTML */ ` <style>
       text-align: center;
       margin-top: 20px;
     }
+    #install {
+      margin: 14px auto 0;
+      color: #90ebb2;
+      border: 1px solid #347551;
+      background: #10251c;
+      padding-inline: 18px;
+    }
+    dialog {
+      width: min(390px, 94vw);
+      border: 1px solid #347551;
+      border-radius: 22px;
+      padding: 22px;
+      background: #10251c;
+      color: var(--cream);
+    }
+    dialog::backdrop {
+      background: #030b08cc;
+    }
+    dialog h2 {
+      margin: 0;
+      gap: 12px;
+      font-size: 19px;
+      text-transform: none;
+      letter-spacing: normal;
+      color: var(--cream);
+    }
+    dialog img {
+      border-radius: 12px;
+    }
+    dialog h3 {
+      color: #90ebb2;
+      font-size: 15px;
+      margin: 16px 0 6px;
+    }
+    dialog ol {
+      margin: 0;
+      padding-left: 22px;
+      font-size: 15px;
+    }
+    dialog li {
+      padding: 3px 0 3px 4px;
+    }
+    dialog li::marker {
+      color: #ffa56a;
+      font-weight: bold;
+    }
+    dialog button {
+      width: 100%;
+    }
     @media (max-width: 500px) {
       .summary {
         gap: 9px;
@@ -662,11 +711,11 @@ document.body.innerHTML = /* HTML */ ` <style>
         <p>
           Au premier démarrage autonome, le réseau « granulo fallback » est disponible 5 minutes.
           Si la carte est déconnectée, maintenez BOOT 3 secondes après le démarrage pour le rouvrir.
-          Rejoignez-le puis ouvrez http://192.168.4.1/wifi avec votre compte administrateur.
+          Rejoignez-le puis ouvrez ${demo ? "http:" : location.protocol}//192.168.4.1/wifi avec votre compte administrateur.
         </p>
         <p>
           Reconnectez ensuite le téléphone au réseau choisi et ouvrez
-          <a href="http://granulo.local/">http://granulo.local/</a> ou l’adresse IP du module.
+          <a href="${demo ? "http://granulo.local/" : "/"}">la jauge GranulO</a> à l’adresse habituelle.
         </p>
       </details>
       <details open>
@@ -705,8 +754,81 @@ document.body.innerHTML = /* HTML */ ` <style>
       </details>
     </div>
     <aside id="hint"></aside>
+    <button id="install" hidden>
+      ${icon("M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2M8 18h2M12 11h10M17 6v10")}Ajouter à mon téléphone
+    </button>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <h2 id="guide-title">
+        <img alt="" width="50" height="50" ${demo ? "" : 'src="/icon-192.png"'}>
+        GranulO sur l’écran d’accueil
+      </h2>
+      <div id="android">
+        <h3>Android · Chrome</h3>
+        <ol>
+          <li>Ouvrez le menu <b>⋮</b> de Chrome.</li>
+          <li>Choisissez <b>Ajouter à l’écran d’accueil</b> ou <b>Installer et créer un raccourci</b>.</li>
+          <li id="chromeStep"></li>
+        </ol>
+      </div>
+      <div id="ios">
+        <h3>iPhone ou iPad · Safari</h3>
+        <ol>
+          <li>Ouvrez la jauge dans Safari et touchez <b>Partager</b>.</li>
+          <li>Choisissez <b>Sur l’écran d’accueil</b>.</li>
+          <li>Activez <b>Ouvrir comme app web</b> si proposé, puis touchez <b>Ajouter</b>.</li>
+        </ol>
+      </div>
+      <p>Pour voir le niveau, restez sur le Wi-Fi de la maison et utilisez le compte de consultation.</p>
+      <form method="dialog"><button>Fermer</button></form>
+    </dialog>
   </main>`;
 const $ = (id) => document.getElementById(id);
+let installPrompt, installed = false;
+const standalone = matchMedia("(display-mode: standalone)");
+function updateInstall() {
+  $("install").hidden = demo || !online || s.admin !== false || installed ||
+    standalone.matches || navigator.standalone === true;
+  if ($("install").hidden && $("guide").open) $("guide").close();
+}
+function mobileSetup() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  $("android").hidden = ios;
+  $("ios").hidden = !ios && /Android/i.test(navigator.userAgent);
+  $("chromeStep").textContent = isSecureContext
+    ? "Choisissez Installer si proposé, ou créez un raccourci nommé GranulO."
+    : "Choisissez Créer un raccourci et confirmez le nom GranulO. L’installation complète nécessite HTTPS.";
+  standalone.addEventListener("change", updateInstall);
+  if (isSecureContext) {
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+    });
+    window.addEventListener("appinstalled", () => {
+      installed = true;
+      installPrompt = null;
+      updateInstall();
+    });
+    if ("serviceWorker" in navigator)
+      navigator.serviceWorker.register("/sw.js").catch(() => {
+        // Le guide manuel reste disponible si le navigateur refuse le service worker.
+      });
+  }
+  $("install").onclick = async () => {
+    if ($("install").hidden) return;
+    if (installPrompt) {
+      const prompt = installPrompt;
+      installPrompt = null;
+      try {
+        await prompt.prompt();
+        return;
+      } catch {
+        // Une invitation expirée laisse place aux instructions du navigateur.
+      }
+    }
+    if (!$("install").hidden) $("guide").showModal();
+  };
+}
 function switchPage(tech) {
   tech = tech && (demo || (online && s.admin === true));
   $("home").hidden = tech;
@@ -778,6 +900,7 @@ for (const key of ["day", "week"])
   };
 function render() {
   const admin = demo || (online && s.admin === true);
+  updateInstall();
   document.querySelector("nav").hidden = !admin;
   if (!admin) switchPage(false);
   const fresh = online && s.ok === true && Number.isFinite(s.d);
@@ -937,10 +1060,15 @@ function refresh() {
   return pending;
 }
 if (!demo) {
+  mobileSetup();
   render();
   refresh();
   document.addEventListener("visibilitychange", () => {
     clearTimeout(timer);
-    if (!document.hidden && !busy) refresh();
+    if (!document.hidden && !busy) {
+      online = false;
+      render();
+      refresh();
+    }
   });
 }
