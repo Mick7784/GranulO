@@ -6,6 +6,8 @@
 
 Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été conçu pour le module **TOF400C** de 20 × 12,2 mm avec deux trous de fixation espacés de 16,4 mm. Vérifiez vos dimensions avant l’impression. Les cartes équipées d’un VL53L1X n’ont pas toutes la même forme.
 
+**Module à vérifier avant impression** — [dixfedy TOF400C avec VL53L1X](https://link.amazon/B01whYbW4) (lien rémunéré par Amazon). En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
+
 ## Imprimer les deux pièces
 
 1. Dans le dossier `boitier-capteur` du ZIP, ouvrez [socle.stl](socle.stl) et [capot.stl](capot.stl) dans votre logiciel de préparation, par exemple [PrusaSlicer](https://www.prusa3d.com/fr/p/prusaslicer/). Gardez les deux pièces distinctes, en millimètres et à 100 %.
