@@ -1,0 +1,78 @@
+name: Vérification de GranulO
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: granulo-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Installation et interface
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Tester la création du compte et les commandes USB simulées
+        run: python -m unittest discover -s tests -v
+      - name: Vérifier l’interface dans Chrome
+        run: |
+          node --check pellet.js
+          python -m pip install playwright==1.66.0
+          python tests/interface.py
+
+  firmware:
+    name: Compilation ${{ matrix.profil }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profil: autonome
+            fichier: autonome.yaml
+          - profil: Home Assistant
+            fichier: pellet-level.yaml
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Installer la version d’ESPHome de l’assistant
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          from installer import VERSION
+          subprocess.run([sys.executable, "-m", "pip", "install", f"esphome=={VERSION}"], check=True)
+          PY
+      - name: Créer des accès fictifs dans le dossier de travail éphémère
+        env:
+          PROFIL: ${{ matrix.fichier }}
+        run: |
+          python - <<'PY'
+          import os, secrets
+          from unittest.mock import patch
+          import installer
+          if os.path.lexists("secrets.yaml"):
+              raise SystemExit("Un fichier secrets.yaml a été inclus dans le dépôt.")
+          with patch("builtins.input", side_effect=["test-granulo", "wifi-test"]), \
+               patch.object(installer, "getpass", return_value=secrets.token_hex(16)):
+              installer.credentials(os.environ["PROFIL"] == "pellet-level.yaml")
+          PY
+      - name: Compiler pour l’ESP32-C3
+        env:
+          PROFIL: ${{ matrix.fichier }}
+        run: python -m esphome compile "$PROFIL"

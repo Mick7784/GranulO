@@ -1,0 +1,43 @@
+name: Proposer une amélioration
+description: Partagez une idée pour le capteur, l’interface, le guide ou les boîtiers.
+title: "[Idée] "
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Aucune connaissance en programmation n’est nécessaire. Consultez les [idées déjà proposées](https://github.com/Mick7784/GranulO/issues?q=is%3Aissue+label%3Aenhancement) pour compléter une discussion existante.
+        Votre message sera public. Masquez toute information privée sur les captures.
+  - type: dropdown
+    id: sujet
+    attributes:
+      label: Quel aspect du projet souhaitez-vous améliorer ?
+      options:
+        - Installation ou guide
+        - Interface web
+        - Mesures ou calibration
+        - Home Assistant
+        - Montage ou impression 3D
+        - Future version Zigbee
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Dans quelle situation cette idée serait-elle utile ?
+      placeholder: Mon téléphone est fixé au mur et j’ai du mal à lire le niveau de loin.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Que voudriez-vous pouvoir faire ?
+      placeholder: Afficher le pourcentage en plein écran avec une alerte quand le niveau est bas.
+    validations:
+      required: true
+  - type: textarea
+    id: exemple
+    attributes:
+      label: Croquis, exemple ou autre piste
+      description: Vous pouvez laisser cette partie vide.

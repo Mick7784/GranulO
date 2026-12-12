@@ -1,0 +1,55 @@
+name: Signaler un problème
+description: Une étape bloque, une mesure semble fausse ou une page ne fonctionne pas.
+title: "[Problème] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Les réponses sont publiques. Ne partagez jamais votre fichier `secrets.yaml`, vos accès, un programme compilé ou un journal complet. Masquez le nom du Wi-Fi et les identifiants visibles sur les captures.
+        Le [guide de dépannage](https://github.com/Mick7784/GranulO#depannage) donne les solutions les plus courantes.
+  - type: dropdown
+    id: profil
+    attributes:
+      label: Quelle version utilisez-vous ?
+      options:
+        - Wi-Fi autonome
+        - Wi-Fi avec Home Assistant
+        - Démonstration dans le navigateur
+        - Je ne sais pas ou je n’ai pas encore installé GranulO
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Numéro de version, si vous le connaissez
+      description: Vous pouvez le retrouver dans le nom du dossier extrait.
+      placeholder: v1.0.0
+  - type: textarea
+    id: contexte
+    attributes:
+      label: Quel matériel ou logiciel utilisez-vous ?
+      description: Précisez ce que vous connaissez de la carte, du capteur, de l’ordinateur ou du navigateur.
+      placeholder: ESP32-C3 Super Mini, TOF400C, Windows 11 et Chrome
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Que faisiez-vous juste avant le problème ?
+      description: Indiquez l’étape du guide et les actions qui permettent de retrouver le problème.
+      placeholder: À l’étape 6, je déplace le carton devant le capteur et j’attends une minute.
+    validations:
+      required: true
+  - type: textarea
+    id: resultat
+    attributes:
+      label: Quel résultat attendiez-vous et que voyez-vous à la place ?
+      description: Vous pouvez joindre une capture anonymisée ou copier le court message d’erreur utile.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confidentialite
+    attributes:
+      label: Avant de publier
+      options:
+        - label: J’ai vérifié que ma demande et les pièces jointes ne contiennent aucun accès privé.
+          required: true

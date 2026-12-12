@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Consulter le dépannage
+    url: https://github.com/Mick7784/GranulO#depannage
+    about: Vérifier les solutions aux problèmes de connexion, de mesure et d’installation.
