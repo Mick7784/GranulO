@@ -19,6 +19,12 @@ Granulo = cg.esphome_ns.namespace("granulo_web").class_("Granulo", cg.Component)
 
 
 def validate(config):
+    if config["https"]:
+        from .tls import identity
+        try:
+            CORE.data["granulo_identity"] = identity(Path(CORE.relative_config_path(".")), config["hostname"] + ".local")
+        except ValueError as exc:
+            raise cv.Invalid(str(exc)) from None
     if config["admin_user"].lower() == config["viewer_user"].lower():
         raise cv.Invalid("Choisissez deux identifiants distincts.")
     keys = [config[k] for k in ("admin_password", "viewer_password", "ap_password")]
@@ -63,6 +69,7 @@ CONFIG_SCHEMA = cv.All(
     cv.Schema({
         cv.GenerateID(): cv.declare_id(Granulo),
         cv.Required("hostname"): cv.string_strict,
+        cv.Optional("https", default=False): cv.boolean,
         cv.Required("admin_user"): username,
         cv.Required("admin_password"): cv.sensitive(password),
         cv.Required("viewer_user"): username,
@@ -94,6 +101,16 @@ def page(path, dashboard):
 async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
+    if config["https"]:
+        from esphome.components import esp32
+        esp32.request_tls()
+        esp32.require_mbedtls_tls_server()
+        esp32.include_builtin_idf_component("esp_https_server")
+        esp32.add_idf_sdkconfig_option("CONFIG_ESP_HTTPS_SERVER_ENABLE", True)
+        cg.add_define("GRANULO_HTTPS")
+        cert, key = CORE.data.pop("granulo_identity")
+        cg.add(var.identity(cg.shared_progmem_array("granulo_cert", cg.uint8, list(cert)), len(cert),
+                            cg.shared_progmem_array("granulo_key", cg.uint8, list(key)), len(key)))
     cg.add_define("USE_WEBSERVER_AUTH")
     cg.add_define("USE_WEBSERVER_AUTH_DIGEST")
     cg.add(var.credentials(config["hostname"] + ".local", config["admin_user"],

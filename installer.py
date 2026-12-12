@@ -32,7 +32,7 @@ def prepare():
 
 
 def web_account():
-    print("Créez le compte administrateur de GranulO (http://granulo.local/).")
+    print("Créez le compte administrateur de GranulO.")
     while True:
         login = input("Identifiant web : ").strip()
         if re.fullmatch(r"[a-zA-Z0-9._-]{1,48}", login):
@@ -138,6 +138,7 @@ def choose_port(env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ha", action="store_true", help="profil Home Assistant")
+    parser.add_argument("--https", action="store_true", help="HTTPS expérimental avec granulo.pem et granulo-key.pem")
     parser.add_argument("--compiler", action="store_true", help="compiler sans brancher de carte")
     args = parser.parse_args()
     if not (3, 12) <= sys.version_info[:2] < (3, 16):
@@ -150,6 +151,9 @@ def main():
     credentials(args.ha)
     print("2/3  Compilation. Le premier téléchargement peut prendre plusieurs minutes.")
     command = [PYTHON, "-m", "esphome"]
+    scheme = "https" if args.https else "http"
+    if args.https:
+        command.extend(["-s", "granulo_https", "true"])
     subprocess.run([*command, "compile", profile], check=True, env=env)
     if args.compiler:
         print("Compilation terminée. Aucune carte programmée.")
@@ -162,9 +166,9 @@ def main():
     print("Installation terminée. Si nécessaire, appuyez une fois sur RESET.")
     if not args.ha:
         print("Sur le téléphone, rejoignez granulo fallback avec fallback_ap_password.")
-        print("Ouvrez http://192.168.4.1/wifi sous 5 minutes avec le compte administrateur.")
+        print(f"Ouvrez {scheme}://192.168.4.1/wifi sous 5 minutes avec le compte administrateur.")
         print("Si nécessaire, carte déconnectée du Wi-Fi, maintenez BOOT 3 s après démarrage.")
-    print("Sur le réseau de la maison, ouvrez http://granulo.local/")
+    print(f"Sur le réseau de la maison, ouvrez {scheme}://granulo.local/")
     print("Réglages avec le compte administrateur. Consultation seule avec les deux")
     print("valeurs pellet_view_username et pellet_view_password de secrets.yaml.")
 

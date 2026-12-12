@@ -20,6 +20,12 @@
 namespace esphome::granulo_web {
 class Granulo final : public Component {
  public:
+#ifdef GRANULO_HTTPS
+  void identity(const uint8_t *cert, size_t cert_size, const uint8_t *key, size_t key_size) {
+    certificate_ = {cert, cert_size};
+    private_key_ = {key, key_size};
+  }
+#endif
   void credentials(const char *host, const char *au, const char *ap, const char *vu, const char *vp,
                    const char *rescue_password) {
     host_ = host;
@@ -44,6 +50,9 @@ class Granulo final : public Component {
   bool rescue_open() const;
 
  private:
+#ifdef GRANULO_HTTPS
+  struct Pem { const uint8_t *data; size_t length; } certificate_{}, private_key_{};
+#endif
   const char *host_{};
   const char *rescue_password_{};
   struct Account { const char *user; const char *password; } admin_{}, viewer_{};

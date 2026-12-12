@@ -1,6 +1,7 @@
 substitutions:
   name: granulo
   friendly_name: GranulO
+  granulo_https: "false"
   # Adapter ces trois broches au câblage.
   sda_pin: GPIO6
   scl_pin: GPIO7
@@ -33,6 +34,7 @@ external_components:
 granulo_web:
   id: granulo
   hostname: ${name}
+  https: ${granulo_https}
   admin_user: !secret pellet_web_username
   admin_password: !secret pellet_web_password
   viewer_user: !secret pellet_view_username

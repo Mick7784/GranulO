@@ -39,7 +39,7 @@ form.onsubmit = async (event) => {
     if (!response.ok) throw Error();
     form.reset();
     form.hidden = true;
-    notice.textContent = "Demande acceptée. Rejoignez votre réseau domestique puis ouvrez http://granulo.local/ dans une minute.";
+    notice.textContent = "Demande acceptée. Rejoignez votre réseau domestique puis ouvrez " + location.protocol + "//granulo.local/ dans une minute.";
   } catch {
     button.disabled = false;
     notice.textContent = "Enregistrement non confirmé. Vérifiez le réseau, la clé et le délai de 5 minutes.";
