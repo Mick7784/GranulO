@@ -7,6 +7,10 @@
 using namespace esphome::granulo_web;
 
 int main() {
+  for (auto key : {"court", "admin-exemple", "lecture-exemple", "secours-exemple"})
+    assert(!distinct_wifi_key(key, "admin-exemple", "lecture-exemple", "secours-exemple"));
+  assert(distinct_wifi_key("wifi-exemple", "admin-exemple", "lecture-exemple", "secours-exemple"));
+  assert(!distinct_wifi_key(std::string(64, 'x'), "a", "b", "c"));
   for (auto role : {Role::NONE, Role::VIEWER, Role::ADMIN}) {
     for (bool ap : {false, true}) {
       for (bool post : {false, true}) {

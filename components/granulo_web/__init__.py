@@ -7,6 +7,7 @@ import re
 
 import esphome.codegen as cg
 import esphome.config_validation as cv
+import esphome.final_validate as fv
 from esphome.components import binary_sensor, number, sensor, text_sensor, web_server_base
 from esphome.const import CONF_ID
 from esphome.core import CORE
@@ -33,6 +34,19 @@ def username(value):
     if not re.fullmatch(r"[a-zA-Z0-9._-]{1,48}", cv.string_strict(value)):
         raise cv.Invalid("Identifiant invalide (1 à 48 caractères).")
     return value
+
+
+def check_network(config):
+    wifi = fv.full_config.get()["wifi"]
+    if wifi["ap"]["password"] != config["ap_password"]:
+        raise cv.Invalid("Le mot de passe de secours doit correspondre à celui du point d’accès.")
+    for network in wifi.get("networks", []):
+        if network.get("password") in (config["admin_password"], config["viewer_password"], config["ap_password"]):
+            raise cv.Invalid("Utilisez une clé Wi-Fi différente des mots de passe web et de secours.")
+    return config
+
+
+FINAL_VALIDATE_SCHEMA = check_network
 
 
 def password(value):
@@ -83,7 +97,8 @@ async def to_code(config):
     cg.add_define("USE_WEBSERVER_AUTH")
     cg.add_define("USE_WEBSERVER_AUTH_DIGEST")
     cg.add(var.credentials(config["hostname"] + ".local", config["admin_user"],
-                           config["admin_password"], config["viewer_user"], config["viewer_password"]))
+                           config["admin_password"], config["viewer_user"], config["viewer_password"],
+                           config["ap_password"]))
     for key in ("settings", "readings", "texts"):
         for index, entity in enumerate(config[key]):
             cg.add(var.bind_entity(index, await cg.get_variable(entity)))

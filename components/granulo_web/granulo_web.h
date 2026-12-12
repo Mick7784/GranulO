@@ -20,10 +20,15 @@
 namespace esphome::granulo_web {
 class Granulo final : public Component {
  public:
-  void credentials(const char *host, const char *au, const char *ap, const char *vu, const char *vp) {
+  void credentials(const char *host, const char *au, const char *ap, const char *vu, const char *vp,
+                   const char *rescue_password) {
     host_ = host;
     admin_ = {au, ap};
     viewer_ = {vu, vp};
+    rescue_password_ = rescue_password;
+  }
+  bool valid_wifi_key(View key) const {
+    return distinct_wifi_key(key, admin_.password, viewer_.password, rescue_password_);
   }
   void page(int i, const uint8_t *data, size_t size, const char *policy) {
     pages_[i] = {reinterpret_cast<const char *>(data), size, policy};
@@ -40,6 +45,7 @@ class Granulo final : public Component {
 
  private:
   const char *host_{};
+  const char *rescue_password_{};
   struct Account { const char *user; const char *password; } admin_{}, viewer_{};
   struct Page { const char *data; size_t length; const char *policy; } pages_[2]{};
   number::Number *numbers_[5]{};

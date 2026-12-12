@@ -6,6 +6,11 @@
 namespace esphome::granulo_web {
 using View = std::string_view;
 
+inline bool distinct_wifi_key(View key, View admin, View viewer, View rescue) {
+  return key.size() >= 8 && key.size() <= 63 && key.find('\0') == View::npos &&
+         key != admin && key != viewer && key != rescue;
+}
+
 enum class Role { NONE, VIEWER, ADMIN };
 enum class Route { DENIED, DASHBOARD, STATE, SETTINGS, PORTAL, WIFI };
 

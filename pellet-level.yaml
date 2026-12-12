@@ -145,11 +145,12 @@ button:
     on_press:
       - if:
           condition:
-            lambda: 'return id(wifi_new_ssid).state.empty() || id(wifi_new_ssid).state.size() > 32 || id(pending_wifi_key).size() < 8 || id(pending_wifi_key).size() > 63;'
+            lambda: 'return id(wifi_new_ssid).state.empty() || id(wifi_new_ssid).state.size() > 32 || !id(granulo).valid_wifi_key(id(pending_wifi_key));'
           then:
+            - lambda: 'id(pending_wifi_key).clear();'
             - logger.log:
                 level: WARN
-                format: "WiFi : nom ou longueur de clé incorrecte"
+                format: "WiFi : vérifiez le nom et utilisez une clé distincte de 8 à 63 octets"
           else:
             - wifi.configure:
                 ssid: !lambda 'return id(wifi_new_ssid).state;'

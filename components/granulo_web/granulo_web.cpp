@@ -243,9 +243,7 @@ esp_err_t Granulo::handle_(httpd_req_t *req) {
     auto ssid = data["ssid"].as<JsonString>();
     auto key = data["key"].as<JsonString>();
     if (data.size() != 2 || !ssid || !key || ssid.size() < 1 || ssid.size() > 32 ||
-        key.size() < 8 || key.size() > 63 || strlen(ssid.c_str()) != ssid.size() || strlen(key.c_str()) != key.size())
-      return reply(req, "400 Bad Request");
-    if (strcmp(key.c_str(), admin_.password) == 0 || strcmp(key.c_str(), viewer_.password) == 0)
+        strlen(ssid.c_str()) != ssid.size() || !valid_wifi_key(View(key.c_str(), key.size())))
       return reply(req, "400 Bad Request");
     next.index = 5;
     next.ssid = ssid.c_str();
