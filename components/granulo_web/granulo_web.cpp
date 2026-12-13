@@ -4,6 +4,13 @@
 #include "esphome/core/application.h"
 #include <ArduinoJson.h>
 #include <esp_random.h>
+#ifdef GRANULO_PUBLIC
+#include <algorithm>
+#include <bootloader_random.h>
+#include <driver/usb_serial_jtag.h>
+#include <nvs.h>
+#include "esphome/core/alloc_helpers.h"
+#endif
 #ifdef GRANULO_HTTPS
 #include <esp_https_server.h>
 #endif
@@ -46,6 +53,60 @@ esp_err_t reply(httpd_req_t *req, const char *status, const char *body = "") {
 }
 }  // namespace
 
+#ifdef GRANULO_PUBLIC
+namespace {
+// Format persistant v1, commun aux deux profils, indépendant de la version ESPHome.
+struct DeviceKeys {
+  uint8_t admin[16], viewer[16], rescue[16], noise[32];
+} keys;
+std::string admin_pass, viewer_pass, rescue_pass;
+
+void show_usb_credentials() {
+  // Ne jamais passer par le logger ESPHome (accessible à distance via l'API).
+  std::string msg = "\r\nGranulO - PRIVE\r\nadmin: " + admin_pass + "\r\nlecture: " + viewer_pass +
+                    "\r\ngranulo fallback: " + rescue_pass + "\r\n";
+#ifdef USE_API
+  msg += "api_encryption_key: " + base64_encode(keys.noise, sizeof(keys.noise)) + "\r\n";
+#endif
+  usb_serial_jtag_write_bytes(msg.data(), msg.size(), pdMS_TO_TICKS(200));
+}
+}  // namespace
+
+const uint8_t *device_psk() { return keys.noise; }
+
+void init_device() {
+  nvs_handle_t nvs;
+  ESP_ERROR_CHECK(nvs_open("granulo", NVS_READWRITE, &nvs));
+  size_t size = sizeof(keys);
+  const auto status = nvs_get_blob(nvs, "access_v1", &keys, &size);
+  if (status == ESP_ERR_NVS_NOT_FOUND) {
+    // Avant App.setup(), radio et ADC éteints. Activer explicitement l'entropie matérielle.
+    bootloader_random_enable();
+    esp_fill_random(&keys, sizeof(keys));
+    bootloader_random_disable();
+    ESP_ERROR_CHECK(nvs_set_blob(nvs, "access_v1", &keys, sizeof(keys)));
+    ESP_ERROR_CHECK(nvs_commit(nvs));
+  } else {
+    ESP_ERROR_CHECK(status);
+    if (size != sizeof(keys)) abort();
+  }
+  nvs_close(nvs);
+  admin_pass = format_hex(keys.admin, sizeof(keys.admin));
+  viewer_pass = format_hex(keys.viewer, sizeof(keys.viewer));
+  rescue_pass = format_hex(keys.rescue, sizeof(keys.rescue));
+  if (admin_pass == viewer_pass || admin_pass == rescue_pass || viewer_pass == rescue_pass ||
+      std::all_of(std::begin(keys.noise), std::end(keys.noise), [](uint8_t b) { return b == 0; })) abort();
+  wifi::WiFiAP ap;
+  ap.set_ssid("granulo fallback");
+  ap.set_password(rescue_pass);
+  wifi::global_wifi_component->set_ap(ap);
+}
+
+void Granulo::device_credentials(const char *host) {
+  credentials(host, "admin", admin_pass.c_str(), "lecture", viewer_pass.c_str(), rescue_pass.c_str());
+}
+#endif
+
 void Granulo::setup() {
   auto *wifi = wifi::global_wifi_component;
   if (!wifi->has_sta()) rescue_.open(wifi->is_connected(), now_ms());
@@ -64,7 +125,7 @@ void Granulo::setup() {
   config.max_open_sockets = 3;
 #endif
   config.lru_purge_enable = true;
-  config.max_uri_handlers = 5 + std::size(assets_);
+  config.max_uri_handlers = 8 + std::size(assets_);
   config.recv_wait_timeout = 4;
   config.send_wait_timeout = 4;
 #ifdef GRANULO_HTTPS
@@ -86,6 +147,7 @@ void Granulo::setup() {
     return httpd_register_uri_handler(server, &route) == ESP_OK;
   };
   bool registered = add("/", HTTP_GET) && add("/state", HTTP_GET) && add("/settings", HTTP_POST) &&
+                    add("/admin/", HTTP_GET) && add("/admin/state", HTTP_GET) && add("/admin/settings", HTTP_POST) &&
                     add("/wifi", HTTP_GET) && add("/wifi", HTTP_POST);
   for (const auto &asset : assets_) registered = registered && add(asset.path, HTTP_GET);
   if (!registered) {
@@ -103,6 +165,9 @@ bool Granulo::rescue_open() const { return rescue_.active(now_ms()); }
 
 void Granulo::open_rescue() {
   auto *wifi = wifi::global_wifi_component;
+#ifdef GRANULO_PUBLIC
+  if (!wifi->has_sta() && !is_failed() && !rebooting_) show_usb_credentials();
+#endif
   if (is_failed() || rebooting_ || !rescue_.open(wifi->is_connected(), now_ms())) return;
   wifi->set_ap_timeout(1000);
   if (wifi->is_disabled()) wifi->enable();
@@ -172,17 +237,18 @@ void Granulo::snapshot_() {
   private_state_.swap(admin);
 }
 
-esp_err_t Granulo::challenge_(httpd_req_t *req, bool portal, bool stale) {
+esp_err_t Granulo::challenge_(httpd_req_t *req, Area area, bool stale) {
   auto &slot = challenges_[next_++ % 8];
   uint8_t bytes[16];
   esp_fill_random(bytes, sizeof(bytes));
   for (size_t i = 0; i < sizeof(bytes); ++i) snprintf(slot.nonce + i * 2, 3, "%02x", bytes[i]);
   slot.until = now_ms() + 600000;
   slot.last = 0;
-  slot.portal = portal;
+  slot.area = area;
   char header[156];
-  snprintf(header, sizeof(header), "Digest realm=\"GranulO\", qop=\"auth\", nonce=\"%s\"%s",
-           slot.nonce, stale ? ", stale=true" : "");
+  snprintf(header, sizeof(header), "Digest realm=\"%s\", qop=\"auth\", nonce=\"%s\"%s%s",
+           realm_for(area), slot.nonce, area == Area::ADMIN ? ", domain=\"/admin/\"" : "",
+           stale ? ", stale=true" : "");
   httpd_resp_set_hdr(req, "WWW-Authenticate", header);
   return reply(req, "401 Unauthorized");
 }
@@ -221,25 +287,33 @@ esp_err_t Granulo::handle_(httpd_req_t *req) {
     }
   }
   if (attempts_.blocked(now)) return reply(req, "429 Too Many Requests");
+  const auto area = area_for(portal, req->uri);
+  if (portal && View(req->uri).starts_with("/admin/")) return reply(req, "403 Forbidden");
   const auto header = request.get_header("Authorization");
-  if (!header) return challenge_(req, portal, false);
+  if (!header) return challenge_(req, area, false);
   Role role = Role::NONE;
   if (request.authenticate(admin_.user, admin_.password)) role = Role::ADMIN;
   else if (!portal && request.authenticate(viewer_.user, viewer_.password)) role = Role::VIEWER;
   if (role == Role::NONE) {
     attempts_.failed(now);
-    return challenge_(req, portal, false);
+    return challenge_(req, area, false);
   }
   Proof proof;
   if (!proof.parse(*header, req->uri)) return reply(req, "403 Forbidden");
+  // Le navigateur peut envoyer spontanément les accès mémorisés pour la jauge.
+  if (proof.realm != realm_for(area)) return challenge_(req, area, false);
+  if (area == Area::ADMIN && role != Role::ADMIN) {
+    attempts_.failed(now);
+    return challenge_(req, area, false);
+  }
   bool accepted = false;
   for (auto &slot : challenges_) {
-    if (slot.accept(proof, portal, now)) {
+    if (slot.accept(proof, area, now)) {
       accepted = true;
       break;
     }
   }
-  if (!accepted) return challenge_(req, portal, true);
+  if (!accepted) return challenge_(req, area, true);
   const auto route = authorize(role, portal, post, req->uri, same_origin);
   if (route == Route::DENIED) return reply(req, "403 Forbidden");
   if (route == Route::DASHBOARD || route == Route::PORTAL) {

@@ -30,6 +30,8 @@ Périmètre étudié sur les deux profils ESP32-C3 avec ESPHome 2026.11.3 et ESP
 
 ## Droits vérifiés par la carte
 
+Le lien **Admin** de la jauge ouvre `/admin/` dans un nouvel onglet. La carte exige un défi Digest distinct pour cette page, `/admin/state` et `/admin/settings`. Seul le compte administrateur peut y répondre. Les droits de consultation restent inchangés. Fermer un onglet ne purge pas nécessairement les accès mémorisés par le navigateur. Sur un appareil partagé, préférez la navigation privée pour l’administration.
+
 | Action | Consultation | Administration | Secours avec compte administrateur |
 |---|:---:|:---:|:---:|
 | Jauge, estimation, historique et réglages en lecture | Oui | Oui | Non |
@@ -47,6 +49,8 @@ Périmètre étudié sur les deux profils ESP32-C3 avec ESPHome 2026.11.3 et ESP
 - **Home Assistant** — Ses commandes natives utilisent des droits séparés des comptes web. Protégez les utilisateurs, les sauvegardes et les journaux côté Home Assistant. La carte ne peut pas garantir la confidentialité des données saisies sur un autre système.
 
 ## Comment mettre à jour le programme
+
+Les images publiques générées par GitHub Actions ont une procédure distincte. [Lisez le guide des firmwares publics](publication.md) avant l’installation. Chaque carte crée ses accès en mémoire au premier démarrage. La récupération initiale exige un appui physique et une console USB privée. Les installations par navigateur utilisent le câble USB de l’ordinateur. Le serveur web embarqué n’accepte aucune mise à jour.
 
 Utilisez les sources du dépôt officiel et l’assistant USB avec la carte identifiée. Vérifiez le profil et le port avant de confirmer l’écriture. Évitez les fichiers compilés fournis par des tiers.
 

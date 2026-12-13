@@ -78,6 +78,17 @@ class Installation(unittest.TestCase):
             self.assertEqual(commande.call_args.args[0][-5:],
                              ["-s", "granulo_https", "true", "compile", "pellet-level.yaml"])
 
+    def test_pwa_avec_ip(self):
+        with patch("sys.argv", ["installer.py", "--pwa", "--pwa-ip", "192.168.1.42", "--compiler"]), \
+                patch.object(installer, "prepare", return_value={}), \
+                patch.object(installer, "credentials"), patch("subprocess.run") as commande:
+            installer.main()
+            self.assertEqual(commande.call_count, 2)
+            self.assertEqual(commande.call_args_list[0].args[0][-2:],
+                             [str(installer.ROOT / "pwa.py"), "192.168.1.42"])
+            self.assertEqual(commande.call_args.args[0][-5:],
+                             ["-s", "granulo_https", "true", "compile", "autonome.yaml"])
+
     def test_confirmation_avant_ecriture(self):
         for reponse in ["non", "OUI"]:
             with self.subTest(reponse=reponse), patch("sys.argv", ["installer.py"]), \

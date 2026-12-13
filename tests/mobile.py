@@ -94,6 +94,7 @@ def check(browser, url):
       event.prompt = async () => { window.promptCalled = true; };
       window.dispatchEvent(event);
     }""")
+    expect(page.locator("#installLabel")).to_have_text("Installer GranulO")
     page.click("#install")
     assert page.evaluate("window.promptCalled")
     page.evaluate("window.dispatchEvent(new Event('appinstalled'))")
@@ -112,6 +113,7 @@ def check(browser, url):
     page.reload()
     expect(page.locator("#pct")).to_have_text("48")
     expect(page.locator("#install")).to_be_hidden()
+    expect(page.locator("#adminLink")).to_be_visible()
     assert not errors, errors
     page.context.close()
 
