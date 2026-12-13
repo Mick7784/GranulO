@@ -43,7 +43,7 @@ Pour une simple validation après installation sous Windows, utilisez `.venv\Scr
 
 ## Confidentialité
 
-Consultez [l’audit et la matrice des droits](securite.md) pour les différences entre les deux profils, les limites de HTTP et les essais sur carte. Ne publiez ni fichier de secrets, ni programme compilé.
+Consultez [l’audit et la matrice des droits](securite.md) pour les différences entre les deux profils, les limites de HTTP et les essais sur carte. Ne publiez ni fichier de secrets, ni programme personnalisé. Le [pipeline de distribution](publication.md) construit ses propres images sans accès prédéfinis.
 
 L’avertissement ESPHome signalant un point d’accès sans `captive_portal` ni `web_server` est attendu. GranulO utilise son propre formulaire. Conservez le dossier `components/granulo_web`. N’ajoutez pas les composants génériques pour supprimer cet avertissement.
 

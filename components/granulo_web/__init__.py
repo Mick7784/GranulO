@@ -8,7 +8,7 @@ import esphome.config_validation as cv
 import esphome.final_validate as fv
 from esphome.components import binary_sensor, number, sensor, text_sensor, web_server_base
 from esphome.const import CONF_ID
-from esphome.core import CORE
+from esphome.core import CORE, CoroPriority, Define, coroutine_with_priority
 
 from .pages import ASSETS, asset_bytes, build_page
 
@@ -16,9 +16,17 @@ DEPENDENCIES = ["wifi"]
 AUTO_LOAD = ["web_server_base", "json"]
 CONFLICTS_WITH = ["web_server", "captive_portal"]
 Granulo = cg.esphome_ns.namespace("granulo_web").class_("Granulo", cg.Component)
+ACCESS = ("admin_user", "admin_password", "viewer_user", "viewer_password", "ap_password")
 
 
 def validate(config):
+    if config["distribution"]:
+        if config["https"] or any(k in config for k in ACCESS):
+            raise cv.Invalid("Accès embarqués et TLS interdits en distribution.")
+        web_server_base.add_httpd_clients(3, "granulo_web")
+        return config
+    if not all(k in config for k in ACCESS):
+        raise cv.Invalid("Les deux comptes et le mot de passe de secours sont obligatoires.")
     if config["https"]:
         from .tls import identity
         try:
@@ -44,6 +52,10 @@ def username(value):
 
 def check_network(config):
     wifi = fv.full_config.get()["wifi"]
+    if config["distribution"]:
+        if wifi.get("networks") or "password" in wifi["ap"]:
+            raise cv.Invalid("Aucun accès Wi-Fi préconfiguré en distribution.")
+        return config
     if wifi["ap"]["password"] != config["ap_password"]:
         raise cv.Invalid("Le mot de passe de secours doit correspondre à celui du point d’accès.")
     for network in wifi.get("networks", []):
@@ -70,11 +82,12 @@ CONFIG_SCHEMA = cv.All(
         cv.GenerateID(): cv.declare_id(Granulo),
         cv.Required("hostname"): cv.string_strict,
         cv.Optional("https", default=False): cv.boolean,
-        cv.Required("admin_user"): username,
-        cv.Required("admin_password"): cv.sensitive(password),
-        cv.Required("viewer_user"): username,
-        cv.Required("viewer_password"): cv.sensitive(password),
-        cv.Required("ap_password"): cv.sensitive(password),
+        cv.Optional("distribution", default=False): cv.boolean,
+        cv.Optional("admin_user"): username,
+        cv.Optional("admin_password"): cv.sensitive(password),
+        cv.Optional("viewer_user"): username,
+        cv.Optional("viewer_password"): cv.sensitive(password),
+        cv.Optional("ap_password"): cv.sensitive(password),
         cv.Required("settings"): group(number.Number, 5),
         cv.Required("readings"): group(sensor.Sensor, 6),
         cv.Required("texts"): group(text_sensor.TextSensor, 4),
@@ -91,7 +104,36 @@ def page(path, dashboard):
     return cg.shared_progmem_array("granulo_page", cg.uint8, list(data)), len(data), policy
 
 
+@coroutine_with_priority(CoroPriority.LATE)
+async def bind_api():
+    # ESPHome 2026.11.3 traite une clé absente comme un appairage réseau.
+    # Utiliser son mode PSK fixe, avec un pointeur vers la clé propre à la carte.
+    # remove() échoue si les conventions de génération d'ESPHome changent.
+    server = await cg.get_variable(CORE.config["api"][CONF_ID])
+    CORE.defines.remove(Define("USE_API_PLAINTEXT"))
+    CORE.defines.remove(Define("USE_OTA_ENCRYPTION_PROVISIONED"))
+    cg.add_define("USE_API_NOISE_PSK_FROM_YAML")
+    cg.add_define("USE_OTA_ENCRYPTION_REQUIRED")
+    cg.add(server.set_noise_psk(cg.RawExpression("granulo_web::device_psk()")))
+
+
+@coroutine_with_priority(CoroPriority.PREFERENCES)
 async def to_code(config):
+    if config["distribution"]:
+        # Avant le retour anticipé de safe_mode, y compris pour le secours OTA.
+        cg.add_define("GRANULO_PUBLIC")
+        cg.add(cg.RawExpression("granulo_web::init_device()"))
+        if "api" in CORE.config:
+            ota, = CORE.config["ota"]
+            if ota["platform"] != "esphome" or "password" in ota or "encryption" in ota:
+                raise cv.Invalid("OTA de distribution invalide")
+            component = await cg.get_variable(ota[CONF_ID])
+            cg.add(component.set_noise_psk(cg.RawExpression("granulo_web::device_psk()")))
+            CORE.add_job(bind_api)
+    CORE.add_job(web_code, config)
+
+
+async def web_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     if config["https"]:
@@ -106,9 +148,12 @@ async def to_code(config):
                             cg.shared_progmem_array("granulo_key", cg.uint8, list(key)), len(key)))
     cg.add_define("USE_WEBSERVER_AUTH")
     cg.add_define("USE_WEBSERVER_AUTH_DIGEST")
-    cg.add(var.credentials(config["hostname"] + ".local", config["admin_user"],
-                           config["admin_password"], config["viewer_user"], config["viewer_password"],
-                           config["ap_password"]))
+    if config["distribution"]:
+        cg.add(var.device_credentials(config["hostname"] + ".local"))
+    else:
+        cg.add(var.credentials(config["hostname"] + ".local", config["admin_user"],
+                               config["admin_password"], config["viewer_user"], config["viewer_password"],
+                               config["ap_password"]))
     for key in ("settings", "readings", "texts"):
         for index, entity in enumerate(config[key]):
             cg.add(var.bind_entity(index, await cg.get_variable(entity)))

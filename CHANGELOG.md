@@ -2,6 +2,14 @@
 
 [Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
 
+## [v2.0.1](https://github.com/Mick7784/GranulO/releases/tag/v2.0.1) · 13 décembre 2026
+
+- Fichier unique `granulo-ha.yaml` pour ESPHome Device Builder avec composant Git fixé au commit publié.
+
+- Bouton **Admin** depuis la consultation, avec authentification séparée. L’assistant USB propose `--pwa` pour activer HTTPS avec un certificat individuel. Sur Android, la jauge distingue le raccourci HTTP de l’installation proposée par Chrome.
+
+- [Distribution GitHub Actions](docs/publication.md) des deux profils ESP32-C3, images Factory et OTA, manifestes ESP Web Tools, empreintes SHA-256 et archive source. Les cartes installées avec un Factory public créent leurs accès au premier démarrage. L’installation personnalisée reste disponible.
+
 ## [v2.0.0](https://github.com/Mick7784/GranulO/releases/tag/v2.0.0) · 12 décembre 2026
 
 **Rupture de compatibilité.** Le serveur dédié remplace les routes web ESPHome. Les configurations manuelles exigent le composant GranulO et deux clés de consultation supplémentaires. Conservez vos clés Wi-Fi et API. [Migration et installation](README.md) · [Home Assistant](docs/home-assistant.md).

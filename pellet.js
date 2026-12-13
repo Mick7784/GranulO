@@ -1,5 +1,7 @@
 // GranulO by DomotiK Studio · Interface locale ESPHome
 const demo = document.body.hasAttribute("data-demo");
+const adminPage = !demo && location.pathname === "/admin/";
+const apiPath = adminPage ? "/admin/" : "/";
 document.documentElement.lang = "fr";
 document.title = "GranulO · DomotiK Studio";
 
@@ -455,8 +457,32 @@ document.body.innerHTML = /* HTML */ ` <style>
       font-size: 14px;
     }
     aside {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      column-gap: 8px;
       text-align: center;
       margin-top: 20px;
+    }
+    #adminLink {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    #adminLink .icon {
+      width: 15px;
+      height: 15px;
+    }
+    #adminLink:hover, #adminLink:focus-visible {
+      background: #10241c;
+      color: #90ebb2;
     }
     #install {
       margin: 14px auto 0;
@@ -807,20 +833,27 @@ document.body.innerHTML = /* HTML */ ` <style>
         <div id="note" role="status"></div>
       </details>
     </div>
-    <aside id="hint"></aside>
+    <aside>
+      <span id="hint"></span>
+      <a id="adminLink" href="/admin/" target="_blank" rel="noopener noreferrer" hidden
+         aria-label="Admin · Ouvrir la configuration dans un nouvel onglet">
+        ${icon("M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3")}Admin
+      </a>
+    </aside>
     <button id="install" hidden>
-      ${icon("M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2M8 18h2M12 11h10M17 6v10")}Ajouter à mon téléphone
+      ${icon("M15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-2M8 18h2M12 11h10M17 6v10")}<span id="installLabel"></span>
     </button>
     <dialog id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title">
         <img alt="" width="50" height="50" ${demo ? "" : 'src="/icon-192.png"'}>
         GranulO sur l’écran d’accueil
       </h2>
+      <p id="installInfo" role="status"></p>
       <div id="android">
         <h3>Android · Chrome</h3>
         <ol>
           <li>Ouvrez le menu <b>⋮</b> de Chrome.</li>
-          <li>Choisissez <b>Ajouter à l’écran d’accueil</b> ou <b>Installer et créer un raccourci</b>.</li>
+          <li>Choisissez <b>Ajouter à l’écran d’accueil</b>.</li>
           <li id="chromeStep"></li>
         </ol>
       </div>
@@ -837,11 +870,18 @@ document.body.innerHTML = /* HTML */ ` <style>
     </dialog>
   </main>`;
 const $ = (id) => document.getElementById(id);
-let installPrompt, installed = false;
+let installPrompt, installed = false, workerFailed = false;
 const standalone = matchMedia("(display-mode: standalone)");
 function updateInstall() {
   $("install").hidden = demo || !online || s.admin !== false || installed ||
     standalone.matches || navigator.standalone === true;
+  $("installLabel").textContent = installPrompt ? "Installer GranulO"
+    : isSecureContext ? "Ajouter à mon téléphone" : "Créer un raccourci";
+  $("installInfo").textContent = !isSecureContext
+    ? "Cette adresse HTTP permet seulement un raccourci dans Chrome. Pour installer l’application, utilisez l’option --pwa de l’assistant USB et ouvrez GranulO en HTTPS avec un certificat reconnu."
+    : workerFailed
+      ? "Le mode hors connexion est indisponible. Vérifiez le certificat et les autorisations du navigateur."
+      : "Si Chrome ne propose pas encore l’installation, touchez la jauge et laissez-la ouverte au moins 30 secondes hors navigation privée.";
   if ($("install").hidden && $("guide").open) $("guide").close();
 }
 function mobileSetup() {
@@ -850,13 +890,16 @@ function mobileSetup() {
   $("android").hidden = ios;
   $("ios").hidden = !ios && /Android/i.test(navigator.userAgent);
   $("chromeStep").textContent = isSecureContext
-    ? "Choisissez Installer si proposé, ou créez un raccourci nommé GranulO."
-    : "Choisissez Créer un raccourci et confirmez le nom GranulO. L’installation complète nécessite HTTPS.";
+    ? "Choisissez Installer si proposé, puis confirmez."
+    : "Choisissez Créer un raccourci et confirmez le nom GranulO.";
+  if (ios) $("installInfo").hidden = true;
   standalone.addEventListener("change", updateInstall);
   if (isSecureContext) {
     window.addEventListener("beforeinstallprompt", (event) => {
       event.preventDefault();
       installPrompt = event;
+      if ($("guide").open) $("guide").close();
+      updateInstall();
     });
     window.addEventListener("appinstalled", () => {
       installed = true;
@@ -865,14 +908,17 @@ function mobileSetup() {
     });
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Le guide manuel reste disponible si le navigateur refuse le service worker.
+        workerFailed = true;
+        updateInstall();
       });
+    else workerFailed = true;
   }
   $("install").onclick = async () => {
     if ($("install").hidden) return;
     if (installPrompt) {
       const prompt = installPrompt;
       installPrompt = null;
+      updateInstall();
       try {
         await prompt.prompt();
         return;
@@ -962,6 +1008,7 @@ for (const key of ["day", "week"])
   };
 function render() {
   const admin = demo || (online && s.admin === true);
+  $("adminLink").hidden = demo || adminPage || !online || s.admin !== false;
   updateInstall();
   document.querySelector("nav").hidden = !admin;
   if (!admin) switchPage(false);
@@ -1065,7 +1112,7 @@ async function setNumber(k, value, input) {
       if ($("simulation")) $("simulation").value = s.p;
     } else {
       clearTimeout(timer);
-      const response = await fetch("/settings", {
+      const response = await fetch(apiPath + "settings", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Granulo": "1" },
         body: JSON.stringify({ [k]: value }),
@@ -1095,7 +1142,7 @@ $("saveCap").onclick = () => setNumber("c", $("capacity").valueAsNumber, $("capa
 $("saveAlert").onclick = () => setNumber("t", $("alert").valueAsNumber, $("alert"));
 $("empty").onclick = () => setNumber("e", Math.round(s.d * 2) / 2);
 $("full").onclick = () => setNumber("f", Math.round(s.d * 2) / 2);
-let timer, pending;
+let timer, pending, openConfig = adminPage;
 function schedule() {
   clearTimeout(timer);
   if (!document.hidden && !busy) timer = setTimeout(refresh, 5000);
@@ -1104,10 +1151,10 @@ function refresh() {
   if (pending) return pending;
   pending = (async () => {
     try {
-      const response = await fetch("/state", {cache: "no-store", signal: AbortSignal.timeout(6000)});
+      const response = await fetch(apiPath + "state", {cache: "no-store", signal: AbortSignal.timeout(6000)});
       if (!response.ok) throw Error();
       const state = await response.json();
-      if (typeof state.admin !== "boolean") throw Error();
+      if (typeof state.admin !== "boolean" || (adminPage && !state.admin)) throw Error();
       for (const key of Object.keys(s)) delete s[key];
       Object.assign(s, state);
       online = true;
@@ -1117,6 +1164,10 @@ function refresh() {
     } finally {
       pending = null;
       render();
+      if (openConfig && online) {
+        switchPage(true);
+        openConfig = false;
+      }
       schedule();
     }
   })();

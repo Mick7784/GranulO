@@ -18,8 +18,18 @@
 #endif
 
 namespace esphome::granulo_web {
+#ifdef GRANULO_PUBLIC
+#if defined(GRANULO_HTTPS) || defined(USE_API_PLAINTEXT) || defined(USE_OTA_ENCRYPTION_PROVISIONED)
+#error "Configuration de distribution non securisee"
+#endif
+void init_device();
+const uint8_t *device_psk();
+#endif
 class Granulo final : public Component {
  public:
+#ifdef GRANULO_PUBLIC
+  void device_credentials(const char *host);
+#endif
 #ifdef GRANULO_HTTPS
   void identity(const uint8_t *cert, size_t cert_size, const uint8_t *key, size_t key_size) {
     certificate_ = {cert, cert_size};
@@ -71,7 +81,7 @@ class Granulo final : public Component {
   size_t next_{0};
   Attempts attempts_;
   esp_err_t handle_(httpd_req_t *req);
-  esp_err_t challenge_(httpd_req_t *req, bool portal, bool stale);
+  esp_err_t challenge_(httpd_req_t *req, Area area, bool stale);
   void snapshot_();
   Rescue rescue_;
   int64_t refresh_{0};

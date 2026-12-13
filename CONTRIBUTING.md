@@ -32,7 +32,7 @@ Une *pull request* est une proposition de modification. Si des corrections sont 
 | ESPHome ou assistant USB | Consultez les [essais sans carte](docs/technique.md#vérifier-sans-écrire-sur-une-carte). Précisez le profil et le matériel réellement testés. |
 | Boîtier | Indiquez les dimensions modifiées, les pièces compatibles et si vous avez imprimé ou simplement prévisualisé le modèle. |
 
-GitHub Actions teste l’assistant et l’interface puis compile les deux profils Wi-Fi avec des accès fictifs. Lors de votre première contribution, le lancement peut attendre une validation. Les contrôles sont visibles dans **Checks**. Ils ne vérifient ni le câblage ni le fonctionnement sur un poêle.
+GitHub Actions teste l’assistant et l’interface, compile les deux profils Wi-Fi avec des accès fictifs en HTTP et HTTPS et construit séparément les deux firmwares publics sans accès préconfigurés. Lors de votre première contribution, le lancement peut attendre une validation. Les contrôles sont visibles dans **Checks**. Ils ne vérifient ni le câblage ni le fonctionnement sur un poêle. Le [guide de publication](docs/publication.md) explique comment reproduire le lot et publier une version.
 
 ## Après la proposition
 

@@ -138,9 +138,14 @@ def choose_port(env):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ha", action="store_true", help="profil Home Assistant")
-    parser.add_argument("--https", action="store_true", help="HTTPS expérimental avec granulo.pem et granulo-key.pem")
+    security = parser.add_mutually_exclusive_group()
+    security.add_argument("--https", action="store_true", help="HTTPS avec granulo.pem et granulo-key.pem")
+    security.add_argument("--pwa", action="store_true", help="préparer HTTPS et le certificat public du téléphone")
+    parser.add_argument("--pwa-ip", help="adresse IPv4 privée réservée à cette carte (avec --pwa)")
     parser.add_argument("--compiler", action="store_true", help="compiler sans brancher de carte")
     args = parser.parse_args()
+    if args.pwa_ip and not args.pwa:
+        parser.error("--pwa-ip nécessite --pwa")
     if not (3, 12) <= sys.version_info[:2] < (3, 16):
         raise SystemExit("Installez Python 3.12 à 3.15 puis relancez cet assistant.")
     os.chdir(ROOT)
@@ -148,6 +153,10 @@ def main():
     print(f"DomotiK Studio | GranulO | {profile}")
     print("1/3  Installation locale d’ESPHome. Gardez Internet connecté.")
     env = prepare()
+    if args.pwa:
+        subprocess.run([PYTHON, str(ROOT / "pwa.py"), *([args.pwa_ip] if args.pwa_ip else [])],
+                       check=True, env=env)
+        args.https = True
     credentials(args.ha)
     print("2/3  Compilation. Le premier téléchargement peut prendre plusieurs minutes.")
     command = [PYTHON, "-m", "esphome"]
@@ -169,6 +178,8 @@ def main():
         print(f"Ouvrez {scheme}://192.168.4.1/wifi sous 5 minutes avec le compte administrateur.")
         print("Si nécessaire, carte déconnectée du Wi-Fi, maintenez BOOT 3 s après démarrage.")
     print(f"Sur le réseau de la maison, ouvrez {scheme}://granulo.local/")
+    if args.pwa:
+        print("Dans Chrome, utilisez le compte de consultation et touchez Installer GranulO dès que proposé.")
     print("Réglages avec le compte administrateur. Consultation seule avec les deux")
     print("valeurs pellet_view_username et pellet_view_password de secrets.yaml.")
 

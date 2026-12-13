@@ -14,12 +14,14 @@ int main() {
   for (auto role : {Role::NONE, Role::VIEWER, Role::ADMIN}) {
     for (bool ap : {false, true}) {
       for (bool post : {false, true}) {
-        for (auto path : {"/", "/state", "/settings", "/wifi", "/other"}) {
+        for (auto path : {"/", "/state", "/settings", "/wifi", "/other", "/admin/", "/admin/state", "/admin/settings"}) {
           auto route = authorize(role, ap, post, path, true);
           if (role == Role::NONE || (role == Role::VIEWER && (ap || post)))
             assert(route == Route::DENIED);
           if (post) assert(authorize(role, ap, true, path, false) == Route::DENIED);
-          if (route == Route::SETTINGS) assert(!ap && post && role == Role::ADMIN && View(path) == "/settings");
+          if (View(path).starts_with("/admin/") && (ap || role != Role::ADMIN)) assert(route == Route::DENIED);
+          if (route == Route::SETTINGS) assert(!ap && post && role == Role::ADMIN &&
+                                               (View(path) == "/settings" || View(path) == "/admin/settings"));
           if (route == Route::WIFI) assert(ap && post && role == Role::ADMIN && View(path) == "/wifi");
           if (View(path) == "/other") assert(route == Route::DENIED);
         }
@@ -27,6 +29,10 @@ int main() {
     }
   }
   assert(authorize(Role::VIEWER, false, false, "/state", true) == Route::STATE);
+  assert(authorize(Role::ADMIN, false, false, "/admin/", true) == Route::DASHBOARD);
+  assert(authorize(Role::ADMIN, false, false, "/admin/state", true) == Route::STATE);
+  assert(authorize(Role::ADMIN, false, true, "/admin/settings", true) == Route::SETTINGS);
+  assert(authorize(Role::ADMIN, false, true, "/admin/wifi", true) == Route::DENIED);
   assert(authorize(Role::ADMIN, false, true, "/settings", true) == Route::SETTINGS);
   assert(authorize(Role::ADMIN, true, true, "/wifi", true) == Route::WIFI);
   assert(authorize(Role::ADMIN, true, false, "/state", true) == Route::DENIED);
@@ -80,9 +86,14 @@ int main() {
   assert(proof.parse(fields, "/state"));
   assert(!Proof{}.parse(fields, "/"));
   assert(!Proof{}.parse(fields + ", nc=00000001", "/state"));
-  assert(!slot.accept(proof, true, 1));
-  assert(slot.accept(proof, false, 1));
-  assert(!slot.accept(proof, false, 2));
+  assert(!slot.accept(proof, Area::PORTAL, 1));
+  assert(!slot.accept(proof, Area::ADMIN, 1));
+  assert(slot.accept(proof, Area::HOME, 1));
+  assert(!slot.accept(proof, Area::HOME, 2));
   proof.count++;
-  assert(!slot.accept(proof, false, 99));
+  assert(!slot.accept(proof, Area::HOME, 99));
+  slot.area = Area::ADMIN;
+  assert(!slot.accept(proof, Area::ADMIN, 2));
+  proof.realm = realm_for(Area::ADMIN);
+  assert(slot.accept(proof, Area::ADMIN, 2));
 }

@@ -12,6 +12,14 @@ inline bool distinct_wifi_key(View key, View admin, View viewer, View rescue) {
 }
 
 enum class Role { NONE, VIEWER, ADMIN };
+enum class Area { HOME, ADMIN, PORTAL };
+inline Area area_for(bool portal, View path) {
+  if (portal) return Area::PORTAL;
+  return path.starts_with("/admin/") ? Area::ADMIN : Area::HOME;
+}
+inline const char *realm_for(Area area) {
+  return area == Area::ADMIN ? "GranulO Admin" : "GranulO";
+}
 enum class Route { DENIED, DASHBOARD, STATE, SETTINGS, PORTAL, WIFI };
 
 inline Route authorize(Role role, bool portal, bool post, View path, bool same_origin) {
@@ -21,6 +29,10 @@ inline Route authorize(Role role, bool portal, bool post, View path, bool same_o
     if (role != Role::ADMIN) return Route::DENIED;
     if (!post && (path == "/" || path == "/wifi")) return Route::PORTAL;
     return post && path == "/wifi" ? Route::WIFI : Route::DENIED;
+  }
+  if (area_for(false, path) == Area::ADMIN) {
+    if (role != Role::ADMIN) return Route::DENIED;
+    path.remove_prefix(View("/admin").size());
   }
   if (!post && path == "/") return Route::DASHBOARD;
   if (!post && path == "/state") return Route::STATE;
@@ -78,6 +90,7 @@ inline bool valid_setting(int index, float value, float empty, float full, float
 // Contraint le Digest ESPHome à la ressource demandée et à un défi émis par cette carte.
 struct Proof {
   View nonce;
+  View realm;
   uint32_t count{0};
 
   bool parse(View header, View path) {
@@ -117,7 +130,8 @@ struct Proof {
         if (value != path) return false;
       } else if (name == "realm") {
         bit = 8;
-        if (value != "GranulO") return false;
+        if (value != realm_for(Area::HOME) && value != realm_for(Area::ADMIN)) return false;
+        realm = value;
       } else if (name == "qop") {
         bit = 16;
         if (value != "auth") return false;
@@ -133,10 +147,11 @@ struct Challenge {
   char nonce[33]{};
   uint32_t last{0};
   int64_t until{0};
-  bool portal{false};
+  Area area{Area::HOME};
 
-  bool accept(const Proof &proof, bool rescue, int64_t now) {
-    if (now >= until || rescue != portal || proof.nonce != nonce || proof.count <= last) return false;
+  bool accept(const Proof &proof, Area requested, int64_t now) {
+    if (now >= until || requested != area || proof.realm != realm_for(area) ||
+        proof.nonce != nonce || proof.count <= last) return false;
     last = proof.count;
     return true;
   }

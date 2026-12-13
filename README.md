@@ -13,6 +13,8 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 [**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
+**Firmwares précompilés** · Pour les versions qui en proposent, consultez le [guide des images Factory et OTA, des accès individuels et des empreintes SHA-256](docs/publication.md). Si vous utilisez déjà l’assistant USB, conservez vos fichiers privés et la procédure habituelle.
+
 <p>
   <img src="docs/images/suivi.png" width="290" alt="Suivi à 64 %, soit 9,6 kg et 15 h 29 de chauffe estimées">
   <img src="docs/images/reglages.png" width="265" alt="Réglages de consommation, de capacité et de seuil, puis boutons pour le zéro et le plein">
@@ -218,11 +220,11 @@ N’appuyez pas sur **RESET** pendant que vous tenez **BOOT**. Si vous avez dém
 
 ### Ajouter GranulO à votre téléphone
 
-Fermez les fenêtres privées après les réglages. Sur le Wi-Fi de la maison, ouvrez [granulo.local](http://granulo.local/) avec le **compte de consultation**. Sous la jauge, touchez **Ajouter à mon téléphone**. Ce bouton est absent en administration, dans la démonstration et dans l’application ouverte en mode autonome.
+Fermez les fenêtres privées après les réglages. Sur le Wi-Fi de la maison, ouvrez [granulo.local](http://granulo.local/) avec le **compte de consultation**. Sous la jauge, **Admin** ouvre les réglages dans un nouvel onglet et demande le compte administrateur si le navigateur ne l’a pas déjà mémorisé. Sur un téléphone partagé, ouvrez plutôt `/admin/` dans une fenêtre privée, puis fermez toutes les fenêtres privées.
 
-<img src="docs/images/mobile.png" width="270" alt="Jauge de consultation avec le bouton Ajouter à mon téléphone en bas de page">
+<img src="docs/images/mobile.png" width="270" alt="Jauge en lecture seule avec le cadenas Admin et le bouton Créer un raccourci en HTTP">
 
-**Par défaut, GranulO fonctionne en HTTP.** Le bouton vous guide pour créer un raccourci. Avec [l’option HTTPS expérimentale](docs/mobile.md), ouvrez `https://granulo.local/` et acceptez l’installation de l’application web (PWA) si votre navigateur la propose. Vous pouvez aussi utiliser le menu du navigateur.
+**Sur Android, HTTP permet seulement de créer un raccourci.** Pour installer l’application web, suivez le [guide PWA avec l’assistant USB](docs/mobile.md#pwa). L’option `--pwa` prépare un HTTPS individuel. Ouvrez ensuite `https://granulo.local/` sans alerte de certificat. Le bouton devient **Installer GranulO** dès que Chrome propose l’installation. Le bouton d’installation est absent en administration, dans la démonstration et dans l’application déjà ouverte en mode autonome.
 
 - **[Android avec Chrome](https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid&hl=fr)** — Ouvrez le menu **⋮**, choisissez **Installer et créer un raccourci → Créer un raccourci**. Selon la version de Chrome, le menu peut s’appeler **Ajouter à l’écran d’accueil**. Nommez-le **GranulO** et confirmez.
 - **[iPhone avec Safari](https://support.apple.com/fr-fr/guide/iphone/iph42ab2f3a7/ios)** — Touchez **Partager** puis **Sur l’écran d’accueil**. Activez **Ouvrir comme app web** si l’option est disponible, puis touchez **Ajouter**.
@@ -304,7 +306,7 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 | Aucun port détecté | Essayez un autre câble de données puis un port USB direct. Fermez les logiciels qui utilisent la carte. Voir le [guide USB d’Espressif](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c3/get-started/establish-serial-connection.html). |
 | Blocage sur `Connecting…` pendant le transfert | Relancez l’assistant. À la demande de branchement, maintenez **BOOT**, branchez, puis relâchez **BOOT**. Si nécessaire, maintenez **BOOT** en appuyant brièvement sur **RESET**, puis relâchez **BOOT** avant la détection. Après transfert, appuyez sur **RESET**. [Mode de programmation du C3](https://docs.espressif.com/projects/esptool/en/latest/esp32c3/advanced-topics/boot-mode-selection.html). |
 | Le réseau temporaire est absent | Vérifiez si la carte a rejoint la box. Si elle est déconnectée, maintenez **BOOT** 3 secondes sur la carte déjà démarrée. |
-| Je ne vois pas **Configuration** | Le compte de consultation affiche seulement la jauge. Ouvrez une fenêtre privée séparée et connectez-vous avec `pellet_web_username` et `pellet_web_password`. |
+| Je ne vois pas **Configuration** | Touchez **Admin** près de **Lecture seule** et utilisez vos accès administrateur. Sur un appareil partagé, ouvrez plutôt `/admin/` en navigation privée. |
 | Trop de tentatives de connexion | Attendez au moins 30 secondes et vérifiez le compte dans `secrets.yaml` avant de réessayer. |
 | La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **granulo fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
 | `granulo.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
