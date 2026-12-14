@@ -1,6 +1,8 @@
 # Boîtier Compact · ESP32-C3 Super Mini
 
-[**Télécharger Plateau-DK.3mf**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) · [Boîtier du capteur TOF400C](../boitier-capteur/README.md) · [Guide principal](../README.md)
+[GranulO by DomotiK Studio](../README.md) · [Historique des versions](../CHANGELOG.md)
+
+[**Télécharger Plateau-DK.3mf**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) · [Boîtier du capteur TOF400C](../boitier-capteur/README.md)
 
 <img src="compact.png" alt="Rendu du modèle 3MF, couvercle bicolore à gauche et intérieur du socle à droite" width="650">
 

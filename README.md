@@ -2,7 +2,9 @@
   <img src="docs/identite/GranulO-logo.png" width="840" alt="GranulO by DomotiK Studio">
 </p>
 
-# GranulO · Suivre le niveau de granulés en Wi-Fi
+# GranulO by DomotiK Studio
+
+**Le capteur Wi-Fi qui mesure le niveau de granulés dans votre poêle.**
 
 **Combien de granulés reste-t-il dans le poêle ?** Un petit capteur mesure la distance jusqu’aux granulés. Sur votre téléphone, une page affiche le niveau, le poids utilisable avant la réserve et une estimation des heures de chauffe restantes.
 
@@ -11,7 +13,7 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 > [!IMPORTANT]
 > **Passage de la v1 à la v2** — Sauvegardez vos fichiers privés et notez votre calibration. Extrayez tout le nouveau dossier, copiez-y votre `secrets.yaml` et relancez l’assistant avec le même profil. Il complète les anciens fichiers simples avec un compte de consultation. Pour un YAML manuel, ajoutez les deux clés `pellet_view_username` et `pellet_view_password` du [modèle](secrets.exemple.txt). Les anciennes routes web génériques ont disparu. [Bilan logiciel et essais matériels restant à réaliser](docs/securite.md).
 
-[**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Notes de version](https://github.com/Mick7784/GranulO/releases/latest) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
+[**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Historique des versions](CHANGELOG.md) · [Participer](#participer) · [Dépannage](#depannage) · [Avec Home Assistant](docs/home-assistant.md) · [Boîtiers à imprimer](#boitiers) · [Passage du câble](#passage-cable) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
 **Firmwares précompilés** · Pour les versions qui en proposent, consultez le [guide des images Factory et OTA, des accès individuels et des empreintes SHA-256](docs/publication.md). Si vous utilisez déjà l’assistant USB, conservez vos fichiers privés et la procédure habituelle.
 

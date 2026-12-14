@@ -1,5 +1,7 @@
 # GranulO by DomotiK Studio
 
+Utilisez **GranulO by DomotiK Studio** pour présenter le [capteur Wi-Fi de niveau de granulés](../../README.md). Dans la suite du texte, **GranulO** suffit.
+
 Le nom s’écrit **GranulO**, avec un G et un O majuscules. Le O bicolore rappelle la jauge de niveau. Les trois granulés au creux de l’anneau évoquent le bois et la chaleur du poêle.
 
 [Logo horizontal](GranulO-logo.png) · [Symbole sur fond transparent](GranulO-symbole.png) · [Planche complète](GranulO-identite-visuelle.png)

@@ -192,8 +192,23 @@ jobs:
           test "$(gh api "repos/$GH_REPO/commits/$GITHUB_REF_NAME" --jq .sha)" = "$GITHUB_SHA"
           options=()
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then options+=(--prerelease --latest=false); fi
-          guide="https://github.com/$GH_REPO/blob/$GITHUB_REF_NAME/docs/publication.md"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          tag = os.environ["GITHUB_REF_NAME"]
+          with ZipFile("GranulO.zip") as archive:
+              log = archive.read("GranulO/CHANGELOG.md").decode("utf-8")
+          sections = log.split("\n## ")
+          notes = [part.partition("\n")[2].strip() for part in sections if part.startswith(f"[{tag}](")]
+          if len(notes) != 1 or not notes[0]:
+              raise SystemExit(f"Section absente, vide ou en double dans CHANGELOG.md pour {tag}")
+          repo = f"https://github.com/{os.environ['GH_REPO']}"
+          links = (f"[Télécharger GranulO.zip]({repo}/releases/download/{tag}/GranulO.zip) · "
+                   f"[Guide d’installation]({repo}/blob/{tag}/README.md)")
+          Path("notes.md").write_text(f"{notes[0]}\n\n{links}\n", encoding="utf-8")
+          PY
           gh release create "$GITHUB_REF_NAME" --verify-tag "${options[@]}" \
-            --title "GranulO $GITHUB_REF_NAME" --generate-notes \
-            --notes "Dans ESPHome Device Builder, copiez granulo-ha.yaml et conservez secrets.yaml. Le bouton Admin ouvre les réglages. Pour la PWA Android, utilisez l’option --pwa de GranulO.zip avec un certificat individuel. Les images publiques restent en HTTP. Consultez le [guide d’installation]($guide) avant tout effacement. Autonome en USB uniquement. Essais sur carte et téléphone à confirmer." \
+            --title "GranulO by DomotiK Studio · $GITHUB_REF_NAME" --notes-file notes.md \
             GranulO.zip granulo-ha.yaml SHA256SUMS GranulO-{autonome,home-assistant}.{factory.bin,ota.bin,manifest.json}
