@@ -63,7 +63,7 @@ Les chemins sont relatifs au manifeste. Chaque JSON cible `ESP32-C3`, propose l�
 
 ### Créer le tag
 
-1. Mettez à jour le [journal des modifications](../CHANGELOG.md). Intégrez les changements à `main` puis vérifiez les contrôles du commit exact. Sur une carte de test, vérifiez l’USB, les deux comptes, le Wi-Fi et sa conservation après redémarrage, la calibration et, sur Home Assistant, l’appairage et l’OTA chiffrée. Ces essais physiques restent à réaliser pour les premiers binaires publics.
+1. Dans le [journal des modifications](../CHANGELOG.md), ajoutez une section au format `## [vX.Y.Z](lien)` avec le tag exact, suffixe compris. Résumez les changements en deux ou trois puces et signalez toute migration nécessaire. GitHub reprend cette section pour la publication. Intégrez les changements à `main` puis vérifiez les contrôles du commit exact. Sur une carte de test, vérifiez l’USB, les deux comptes, le Wi-Fi et sa conservation après redémarrage, la calibration et, sur Home Assistant, l’appairage et l’OTA chiffrée. Ces essais physiques restent à réaliser pour les premiers binaires publics.
 2. Choisissez un numéro inédit. Un tag `vX.Y.Z` crée une version stable. Les suffixes `-alpha.N`, `-beta.N` et `-rc.N` créent une préversion sans modifier la dernière stable. Exemple à adapter pour une première candidate, depuis une copie propre du dépôt.
 
 ```sh
