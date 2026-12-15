@@ -32,7 +32,13 @@ Le capteur, les fils, la gaine, l’alimentation et les outils sont ceux du [gui
 | Vert | **D5** (GPIO23) | **SCL** | Horloge |
 | Bleu | **D3** (GPIO21) | **SHUT** ou **XSHUT** | Réinitialisation du capteur |
 
-Laissez **5V** et **INT** libres. Pour le [couvercle XIAO](../boitier/xiao-c6/README.md), soudez les fils **au dos de la carte**. Vue du dos, la carte est inversée : suivez le nom des broches, pas leur position sur le dessin.
+Laissez **5V** et **INT** libres.
+
+> [!IMPORTANT]
+> **Sur la XIAO, soudez côté composants.** C’est l’inverse de l’ESP32-C3 Super Mini. Ce sens est nécessaire pour que la carte entre dans le [boîtier XIAO](../boitier/xiao-c6/README.md).
+
+1. **XIAO ESP32C6** — Insérez les fils **par le dos**, puis soudez-les **côté composants**, la face qui porte la prise USB-C et les boutons. C’est la face visible sur le schéma.
+2. **TOF400C** — Rien ne change : insérez les fils **côté laser** et soudez **côté marquages**.
 
 Le programme utilise l’antenne intégrée. Pour une antenne externe, réglez `rf_external_antenna` sur `ALWAYS_ON` dans [granulo-c6-zigbee.yaml](../granulo-c6-zigbee.yaml).
 

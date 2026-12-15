@@ -65,7 +65,7 @@ Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un
 |---|---|---|
 | 1 carte | **Seeed Studio XIAO ESP32C6**, sans barrettes de broches soudées pour le boîtier. Prévoyez aussi un coordinateur Zigbee et Zigbee2MQTT 2.8.0 ou plus récent. | [XIAO ESP32C6](https://link.amazon/B01LJxbey) |
 
-Le brochage, le programme et le couvercle sont différents de la version Wi-Fi. Suivez le [guide Zigbee](docs/zigbee.md).
+Le brochage, le sens de soudure, le programme et le couvercle sont différents de la version Wi-Fi. Suivez le [guide Zigbee](docs/zigbee.md).
 
 <a id="boitiers"></a>
 ### Les deux boîtiers à imprimer

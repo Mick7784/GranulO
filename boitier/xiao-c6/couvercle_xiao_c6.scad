@@ -93,7 +93,7 @@ module c_couvercle() {
       // patins sur les deux coins arrière, hors antenne, connecteur U.FL et pastilles
       both_sides() box(MX - x_w/2 - 0.5, MX - 6.5, c_y1 - 1.6, c_y1 + 0.5, c_zt + press, ZR + eps);
       // berceau arrière : butée pleine + cales latérales, au contact des coins arrondis de la carte.
-      // Il s'arrête au-dessus des rails du socle ; les fils soudés au dos passent dessous.
+      // Il s'arrête au-dessus des rails du socle ; les fils, qui sortent par le dos, passent dessous.
       translate([0, 0, c_bz]) linear_extrude(ZR + eps - c_bz) difference() {
         translate([MX - x_w/2 - c_side_clr - c_side_t, c_side_y]) square([x_w + 2*(c_side_clr + c_side_t), fy - c_side_y]);
         offset(r = c_side_clr) c_contour();

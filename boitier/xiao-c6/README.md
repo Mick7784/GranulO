@@ -23,7 +23,7 @@ Ce couvercle se clipse sur le **même socle** que le [Compact ESP32-C3](../READM
 
 ## Assembler
 
-1. Débranchez l’USB. Soudez les fils **au dos de la carte** et rabattez-les vers l’extérieur. Côté antenne, gardez-les le long de la paroi.
+1. Débranchez l’USB. Insérez les fils **par le dos de la carte** et soudez-les **côté composants**, à l’inverse de l’ESP32-C3. Rabattez-les vers l’extérieur. Côté antenne, gardez-les le long de la paroi.
 2. Posez le couvercle à l’envers. Engagez la prise USB-C dans la façade, composants vers le bas, puis posez l’arrière dans le berceau.
 3. Placez la gaine dans son logement et rangez les fils le long des bords.
 4. Posez le socle par-dessus, à plat, jusqu’aux six clics. Retournez le boîtier une fois fermé.

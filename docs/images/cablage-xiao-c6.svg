@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="titre info">
   <title id="titre">GranulO Zigbee · câblage de la XIAO ESP32C6</title>
-  <desc id="info">XIAO vue côté composants, USB-C en haut. Rouge de 3V3 à VIN, noir de GND à GND, jaune de D4 à SDA, vert de D5 à SCL et bleu de D3 à SHUT. 5V et INT restent libres. Capteur vu côté marquages.</desc>
+  <desc id="info">XIAO vue côté composants, USB-C en haut. Rouge de 3V3 à VIN, noir de GND à GND, jaune de D4 à SDA, vert de D5 à SCL et bleu de D3 à SHUT. 5V et INT restent libres. Insérer les fils par le dos de la XIAO et côté laser sur le capteur. Souder côté composants sur la XIAO et côté marquages sur le capteur.</desc>
   <style>
     text {font-family:Arial,sans-serif;fill:#173c34;text-anchor:middle;font-size:19px}
     .titre {font-size:25px;font-weight:bold}
@@ -130,10 +130,10 @@
   </g>
   <path d="M500 128V574" stroke="#d6ded7" stroke-width="2"/>
   <text class="titre" x="250" y="480">XIAO ESP32C6</text>
-  <text x="250" y="512" font-weight="bold">Vue côté composants.</text>
-  <text x="250" y="544">Au dos, gauche et droite sont inversées :</text>
-  <text x="250" y="570">fiez-vous au nom des broches.</text>
+  <text x="250" y="512">Insérez les fils par le dos.</text>
+  <text x="250" y="540" font-weight="bold">Soudez côté composants, face visible ici.</text>
+  <text x="250" y="568">C’est l’inverse de l’ESP32-C3.</text>
   <text class="titre" x="750" y="516">TOF400C · VL53L1X</text>
-  <text x="750" y="548" font-weight="bold">Vue côté marquages.</text>
-  <text x="750" y="576">Le laser est de l’autre côté.</text>
+  <text x="750" y="548">Insérez les fils côté laser.</text>
+  <text x="750" y="576" font-weight="bold">Soudez côté marquages, face visible ici.</text>
 </svg>
