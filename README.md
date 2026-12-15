@@ -35,7 +35,9 @@ Le capteur, son boîtier, la pose et le nettoyage sont communs. La carte, le sen
 
 ## 1. Réunir le matériel
 
-**Les liens Amazon du projet sont affiliés.** En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.
+**Un petit coup de pouce au projet 🧡** Les liens ci-dessous mènent au matériel que j’ai choisi pour GranulO. Ce sont des liens affiliés : si vous achetez en passant par eux, vous me soutenez et m’aidez à financer les prochains essais, sans payer plus cher. Merci ! Vous pouvez bien sûr acheter ailleurs ou utiliser ce que vous avez déjà.
+
+*En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.*
 
 | Quantité utile | Matériel | Référence Amazon |
 |---|---|---|

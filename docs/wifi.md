@@ -24,7 +24,9 @@ Si vous avez déjà Home Assistant et Zigbee2MQTT, préférez la [version Zigbee
 
 ## 1. Réunir le matériel
 
-Le capteur, les fils, la gaine, l’alimentation et les outils sont ceux du [guide principal](../README.md#materiel). Seule la carte change. Les liens Amazon sont affiliés.
+Le capteur, les fils, la gaine, l’alimentation et les outils sont ceux du [guide principal](../README.md#materiel). Seule la carte change. Le lien ci-dessous est affilié : en passant par lui, vous soutenez le projet sans payer plus cher. Merci 🧡
+
+*En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.*
 
 | Quantité utile | Matériel Wi-Fi | Référence Amazon |
 |---|---|---|
