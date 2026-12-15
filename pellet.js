@@ -1084,10 +1084,10 @@ async function setNumber(k, value, input) {
   if (input && !input.reportValidity()) return;
   if (
     (k === "e" && (value < s.f + 1 || value < 5 || value > 130)) ||
-    (k === "f" && (value > s.e - 1 || value < 2 || value > 120))
+    (k === "f" && (value > s.e - 1 || value < 0 || value > 120))
   ) {
     $("note").textContent =
-      "Vérifiez les distances. Zéro de 5 à 130 cm, plein de 2 à 120 cm, écart minimum de 1 cm.";
+      "Vérifiez les distances. Zéro de 5 à 130 cm, plein de 0 à 120 cm, écart minimum de 1 cm.";
     return;
   }
   if (!Number.isFinite(value)) return;

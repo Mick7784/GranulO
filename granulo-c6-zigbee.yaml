@@ -1,0 +1,677 @@
+# GranulO, variante Zigbee : Seeed XIAO ESP32-C6 + VL53L1X, alimentation USB.
+# Guide : docs/zigbee.md · Câblage : docs/images/cablage-xiao-c6.svg
+#
+# Reprend la mesure, la calibration et le chien de garde de la version C3.
+# - Noms sans accents : ESPHome les supprime en Zigbee ("trémie" -> "trmie").
+# - Zigbee n'a ni bouton ni texte : les boutons du C3 sont des interrupteurs
+#   qui reviennent seuls sur OFF, et la cause du redémarrage n'est que dans les logs.
+# - "endpoint" est fixé pour que l'ajout d'une entité ne décale pas les autres.
+#   Après tout changement d'entité : "Interview" dans Zigbee2MQTT, puis le redémarrer.
+# - "report: force" envoie chaque valeur. Sans lui, Zigbee2MQTT ne demande que
+#   les variations d'au moins 1 : les petites arrivent en retard.
+# - Zigbee2MQTT 2.8.0 minimum.
+#
+# Mise à jour sans fil : le Wi-Fi est éteint en temps normal.
+#   1. Activer "Mode mise a jour WiFi" (ou maintenir BOOT 3 s puis relâcher).
+#   2. Lancer l'installation sans fil depuis ESPHome dans les 15 min.
+# Le Wi-Fi s'éteint seul ensuite. Premier flash par USB.
+# Secrets utilisés : wifi_ssid, wifi_password, api_encryption_key.
+substitutions:
+  sda_pin: GPIO22    # D4
+  scl_pin: GPIO23    # D5
+  xshut_pin: GPIO21  # D3
+
+esphome:
+  name: granulo-c6-zb
+  friendly_name: GranulO C6 Zigbee
+  project:
+    name: granulo.zigbee
+    version: "2.0.1-zb.6"
+  min_version: 2026.11.3
+  on_boot:
+    # ESPHome ne connaît pas le kg en Zigbee : code BACnet 39 écrit à la main sur
+    # l'endpoint 3 (attribut 0x75 = unité), avant le démarrage du Zigbee.
+    - priority: 900
+      then:
+        - lambda: |-
+            const uint16_t kg = 39;
+            id(zb).add_attr(3, EZB_ZCL_CLUSTER_ID_ANALOG_INPUT, EZB_ZCL_CLUSTER_SERVER, 0x75, 0, kg);
+            id(zb).add_attr(3, EZB_ZCL_CLUSTER_ID_ANALOG_OUTPUT, EZB_ZCL_CLUSTER_SERVER, 0x75, 0, kg);
+
+esp32:
+  board: seeed_xiao_esp32c6
+  framework:
+    type: esp-idf
+
+logger:
+
+debug:  # cause du dernier redémarrage, dans les logs USB
+
+zigbee:
+  id: zb
+  model: GranulO-C6
+  version: 1
+  router: false
+  sleepy: false
+  on_join:
+    - logger.log:
+        format: "Zigbee : %s"
+        args: ['x ? "appairage reussi" : "reseau retrouve"']
+    # Remet l'interrupteur à jour dans HA après le redémarrage d'une mise à jour.
+    - lambda: 'id(wifi_update).publish_state(!wifi::global_wifi_component->is_disabled());'
+
+# Utilisé seulement pour les mises à jour. Zigbee interdit le point d'accès de secours.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+  enable_on_boot: false
+  reboot_timeout: 0s
+  power_save_mode: none
+
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret api_encryption_key
+      allow_plaintext_upload: false
+
+# Après 10 démarrages ratés, seul le Wi-Fi reste actif pour installer un firmware sain.
+safe_mode:
+  on_safe_mode:
+    - wifi.enable:
+
+globals:
+  - id: last_ok_ms
+    type: uint32_t
+    initial_value: '0'
+  # Dernière lecture brute valide (last_ok_ms suit la médiane, toutes les 30 s).
+  - id: last_read_ms
+    type: uint32_t
+    initial_value: '0'
+  - id: last_recover_ms
+    type: uint32_t
+    initial_value: '0'
+  # Empreinte des réglages lus dans le capteur quand il mesure bien.
+  - id: sensor_config
+    type: uint32_t
+    initial_value: '0'
+  - id: sensor_hung
+    type: bool
+    initial_value: 'false'
+  # Conservés en flash pour survivre au redémarrage du chien de garde.
+  - id: hang_count
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: hang_cause
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: reads_total
+    type: uint32_t
+    initial_value: '0'
+  - id: reads_ok
+    type: uint32_t
+    initial_value: '0'
+
+i2c:
+  sda: ${sda_pin}
+  scl: ${scl_pin}
+  scan: true
+
+# Coupe le capteur par XSHUT, puis redémarre la carte qui le réinitialise.
+script:
+  - id: reset_all
+    mode: single
+    then:
+      - switch.turn_off: vl53_xshut
+      - delay: 500ms
+      - switch.turn_on: vl53_xshut
+      - delay: 1s
+      - lambda: 'App.safe_reboot();'
+
+  # Le pilote n'envoie sa configuration qu'au démarrage : après une coupure par
+  # XSHUT, on relance son setup() sans redémarrer la carte.
+  - id: recover_sensor
+    mode: single
+    then:
+      - switch.turn_off: vl53_xshut
+      - delay: 200ms
+      - switch.turn_on: vl53_xshut
+      - delay: 20ms
+      - lambda: |-
+          id(pellet_distance).setup();
+          if (id(pellet_distance).is_failed()) {
+            ESP_LOGW("granulo", "VL53L1X : relance ratee, redemarrage complet a 5 min");
+          } else {
+            id(pellet_distance).enable_loop();
+            ESP_LOGI("granulo", "VL53L1X : capteur relance");
+          }
+
+  # Ouvre le Wi-Fi 15 min ; une nouvelle demande relance le délai.
+  - id: wifi_window
+    mode: restart
+    then:
+      - wifi.enable:
+      - switch.template.publish:
+          id: wifi_update
+          state: ON
+      - delay: 15min
+      - script.execute: wifi_close
+
+  - id: wifi_close
+    mode: single
+    then:
+      - wifi.disable:
+      - switch.template.publish:
+          id: wifi_update
+          state: OFF
+
+# Chien de garde : le VL53L1X peut se bloquer et ne plus rien mesurer.
+interval:
+  # Premier secours : 30 s sans lecture, relance du capteur seul (puis toutes les 30 s).
+  - interval: 5s
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          if (now - id(last_read_ms) < 30000UL || now - id(last_recover_ms) < 30000UL) return;
+          auto *tof = id(pellet_distance);
+          // Sans alerte du pilote, le capteur répond mais la cible est illisible : pas un blocage.
+          if (!tof->is_failed() && !tof->status_has_warning()) return;
+          if (!id(sensor_hung)) {
+            id(sensor_hung) = true;
+            // Réglages différents de l'empreinte : le capteur s'est réinitialisé tout seul.
+            uint8_t a = 0, b = 0, roi = 0;
+            const bool answers = tof->read_register16(0x0060, &a, 1) == i2c::ERROR_OK &&
+                                 tof->read_register16(0x0063, &b, 1) == i2c::ERROR_OK &&
+                                 tof->read_register16(0x0080, &roi, 1) == i2c::ERROR_OK;
+            const uint32_t config = (uint32_t) a << 16 | (uint32_t) b << 8 | roi;
+            id(hang_cause) = !answers ? 1 : (id(sensor_config) && config != id(sensor_config)) ? 2 : 3;
+            id(hang_count) += 1;
+            ESP_LOGW("granulo", "VL53L1X bloque, cause %u (registres %02X %02X %02X)",
+                     (unsigned) id(hang_cause), a, b, roi);
+            id(hang_count_sensor).update();
+            id(hang_cause_sensor).update();
+          }
+          id(last_recover_ms) = now;
+          if (!tof->is_failed()) id(recover_sensor).execute();
+  - interval: 60s
+    then:
+      - if:
+          condition:
+            lambda: 'return millis() - id(last_ok_ms) > 5UL * 60UL * 1000UL;'
+          then:
+            - logger.log:
+                level: WARN
+                format: "VL53L1X : aucune mesure depuis 5 min, coupure du capteur puis redemarrage"
+            - script.execute: reset_all
+
+switch:
+  # Commutateur d'antenne de la XIAO C6 : GPIO3 bas = actif,
+  # GPIO14 bas = antenne intégrée (haut = connecteur U.FL).
+  - platform: gpio
+    id: rf_switch_enable
+    pin: GPIO3
+    restore_mode: ALWAYS_OFF
+    internal: true
+  - platform: gpio
+    id: rf_external_antenna
+    pin: GPIO14
+    restore_mode: ALWAYS_OFF
+    internal: true
+
+  - platform: gpio
+    id: vl53_xshut
+    # XSHUT avec résistance de rappel sur le module VL53L1X.
+    pin:
+      number: ${xshut_pin}
+      mode:
+        output: true
+        open_drain: true
+    restore_mode: ALWAYS_ON
+    internal: true
+
+  - platform: template
+    name: "Calibrer vide"
+    id: capture_zero
+    endpoint: 1
+    report: force
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: |-
+          id(capture_zero).publish_state(true);
+          const float d = roundf(id(pellet_distance).state * 10.0f) / 10.0f;
+          if (id(last_ok_ms) && millis() - id(last_ok_ms) < 120000UL &&
+              std::isfinite(d) && d >= 5 && d <= 130 && d - id(dist_full).state >= 1) {
+            auto call = id(dist_empty).make_call();
+            call.set_value(d);
+            call.perform();
+            ESP_LOGI("granulo", "Distance vide calibree : %.1f cm", d);
+          } else {
+            ESP_LOGW("granulo", "Calibration vide refusee : mesure absente, perimee ou incoherente");
+          }
+      - delay: 1s
+      - switch.template.publish:
+          id: capture_zero
+          state: OFF
+    turn_off_action:
+      - switch.template.publish:
+          id: capture_zero
+          state: OFF
+
+  - platform: template
+    name: "Calibrer plein"
+    id: capture_plein
+    endpoint: 2
+    report: force
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: |-
+          id(capture_plein).publish_state(true);
+          const float d = roundf(id(pellet_distance).state * 10.0f) / 10.0f;
+          if (id(last_ok_ms) && millis() - id(last_ok_ms) < 120000UL &&
+              std::isfinite(d) && d >= 0 && d <= 120 && id(dist_empty).state - d >= 1) {
+            auto call = id(dist_full).make_call();
+            call.set_value(d);
+            call.perform();
+            ESP_LOGI("granulo", "Distance pleine calibree : %.1f cm", d);
+          } else {
+            ESP_LOGW("granulo", "Calibration plein refusee : mesure absente, perimee ou incoherente");
+          }
+      - delay: 1s
+      - switch.template.publish:
+          id: capture_plein
+          state: OFF
+    turn_off_action:
+      - switch.template.publish:
+          id: capture_plein
+          state: OFF
+
+  # Remplace "Réinitialiser le capteur" et "Redémarrer" du C3.
+  - platform: template
+    name: "Redemarrer capteur et carte"
+    id: restart_all
+    endpoint: 3
+    report: force
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - switch.template.publish:
+          id: restart_all
+          state: ON
+      - delay: 1s
+      # Repasser sur OFF avant de redémarrer, sinon HA resterait sur ON.
+      - switch.template.publish:
+          id: restart_all
+          state: OFF
+      - script.execute: reset_all
+    turn_off_action:
+      - switch.template.publish:
+          id: restart_all
+          state: OFF
+
+  # À utiliser poêle éteint et froid depuis plusieurs heures.
+  - platform: template
+    name: "Memoriser temperature de reference"
+    id: capture_temp
+    endpoint: 4
+    report: force
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - lambda: |-
+          id(capture_temp).publish_state(true);
+          const float t = id(esp_temp).state;
+          if (std::isfinite(t)) {
+            auto call = id(temp_ref).make_call();
+            call.set_value(roundf(t * 10.0f) / 10.0f);
+            call.perform();
+          } else {
+            ESP_LOGW("granulo", "Reference refusee : pas encore de temperature");
+          }
+      - delay: 1s
+      - switch.template.publish:
+          id: capture_temp
+          state: OFF
+    turn_off_action:
+      - switch.template.publish:
+          id: capture_temp
+          state: OFF
+
+  - platform: template
+    name: "Mode mise a jour WiFi"
+    id: wifi_update
+    endpoint: 5
+    report: force
+    entity_category: config
+    restore_mode: DISABLED
+    turn_on_action:
+      - script.execute: wifi_window
+    turn_off_action:
+      - script.stop: wifi_window
+      - script.execute: wifi_close
+
+# Réglages conservés en flash.
+number:
+  - platform: template
+    id: dist_empty
+    name: "Distance tremie vide"
+    endpoint: 1
+    report: force
+    icon: mdi:arrow-collapse-down
+    entity_category: config
+    unit_of_measurement: cm
+    min_value: 5
+    max_value: 130
+    step: 0.1
+    initial_value: 60
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: level_pct
+
+  - platform: template
+    id: dist_full
+    name: "Distance tremie pleine"
+    endpoint: 2
+    report: force
+    icon: mdi:arrow-collapse-up
+    entity_category: config
+    unit_of_measurement: cm
+    min_value: 0
+    max_value: 120
+    step: 0.1
+    initial_value: 10
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: level_pct
+
+  # Poids entre les deux repères calibrés (réserve et plein), pas le volume total
+  # annoncé par le fabricant. Un sac de 15 kg de la réserve au plein : 15.
+  - platform: template
+    id: capacity_kg
+    name: "Capacite utile"
+    endpoint: 3
+    report: force
+    icon: mdi:weight-kilogram
+    entity_category: config
+    unit_of_measurement: kg
+    min_value: 0.5
+    max_value: 100
+    step: 0.5
+    initial_value: 15
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      - component.update: pellet_kg
+
+  - platform: template
+    id: low_threshold
+    name: "Seuil niveau bas"
+    endpoint: 4
+    report: force
+    icon: mdi:alert
+    entity_category: config
+    unit_of_measurement: "%"
+    min_value: 0
+    max_value: 100
+    step: 1
+    initial_value: 20
+    restore_value: true
+    optimistic: true
+    mode: slider
+
+  # 0 = pas encore mémorisée.
+  - platform: template
+    id: temp_ref
+    name: "Temperature ESP de reference"
+    endpoint: 5
+    report: force
+    entity_category: config
+    unit_of_measurement: "°C"
+    min_value: 0
+    max_value: 120
+    step: 0.1
+    initial_value: 0
+    restore_value: true
+    optimistic: true
+    mode: box
+
+  # 25 °C convient au PLA, environ 40 °C au PETG.
+  - platform: template
+    id: temp_rise_max
+    name: "Echauffement max boitier"
+    endpoint: 6
+    report: force
+    entity_category: config
+    unit_of_measurement: "°C"
+    min_value: 5
+    max_value: 60
+    step: 1
+    initial_value: 25
+    restore_value: true
+    optimistic: true
+    mode: box
+
+sensor:
+  # Une lecture toutes les 2 s, médiane de 15 lectures publiée toutes les 30 s.
+  - platform: vl53l1x
+    id: pellet_distance
+    name: "Distance pellets"
+    endpoint: 1
+    report: force
+    icon: mdi:ruler
+    unit_of_measurement: cm
+    accuracy_decimals: 1
+    distance_mode: short
+    timing_budget: 100ms
+    # Réduire la zone de mesure si les parois gênent la visée.
+    roi_width: 8
+    roi_height: 8
+    update_interval: 2s
+    filters:
+      - lambda: |-
+          id(reads_total) += 1;
+          if (std::isnan(x)) return x;
+          id(reads_ok) += 1;
+          id(last_read_ms) = millis();
+          id(sensor_hung) = false;
+          // Lue une fois, au premier relevé valide : suit le mode et la zone choisis ci-dessus.
+          if (!id(sensor_config)) {
+            uint8_t a = 0, b = 0, roi = 0;
+            auto *tof = id(pellet_distance);
+            if (tof->read_register16(0x0060, &a, 1) == i2c::ERROR_OK &&
+                tof->read_register16(0x0063, &b, 1) == i2c::ERROR_OK &&
+                tof->read_register16(0x0080, &roi, 1) == i2c::ERROR_OK)
+              id(sensor_config) = (uint32_t) a << 16 | (uint32_t) b << 8 | roi;
+          }
+          // Pellets contre la vitre : le capteur peut donner une valeur négative,
+          // que le pilote lit comme plus de 32 m. C'est 0 cm.
+          return x > 32.0f ? 0.0f : x;
+      - filter_out: nan
+      - multiply: 100  # mètres vers centimètres
+      - median:
+          window_size: 15
+          send_every: 15
+          send_first_at: 3
+    on_value:
+      - lambda: 'id(last_ok_ms) = millis();'
+      - component.update: level_pct
+
+  - platform: template
+    id: level_pct
+    name: "Niveau pellets"
+    endpoint: 2
+    report: force
+    icon: mdi:gauge
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: never
+    lambda: |-
+      const float d = id(pellet_distance).state;
+      const float e = id(dist_empty).state;
+      const float f = id(dist_full).state;
+      if (isnan(d) || isnan(e) || isnan(f) || (e - f) < 1.0f) return NAN;
+      // Le zéro correspond à la réserve et le plein à la distance la plus courte.
+      const float pct = (e - d) / (e - f) * 100.0f;
+      return std::max(0.0f, std::min(100.0f, pct));
+    on_value:
+      - component.update: pellet_kg
+
+  - platform: template
+    id: pellet_kg
+    name: "Pellets restants"
+    endpoint: 3
+    report: force
+    icon: mdi:sack
+    unit_of_measurement: kg
+    device_class: weight
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: never
+    lambda: |-
+      const float pct = id(level_pct).state;
+      if (isnan(pct)) return NAN;
+      return pct / 100.0f * id(capacity_kg).state;
+
+  # Une baisse durable indique une vitre sale, une mauvaise visée ou un capteur qui décroche.
+  - platform: template
+    name: "Mesures valides"
+    endpoint: 4
+    report: force
+    entity_category: diagnostic
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    state_class: measurement
+    update_interval: 60s
+    lambda: |-
+      if (id(reads_total) == 0) return {};
+      const float pct = 100.0f * id(reads_ok) / id(reads_total);
+      id(reads_total) = 0;
+      id(reads_ok) = 0;
+      return pct;
+
+  - platform: internal_temperature
+    id: esp_temp
+    name: "Temperature ESP"
+    endpoint: 5
+    report: force
+    entity_category: diagnostic
+    update_interval: 60s
+    filters:
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
+      - round: 1
+
+  - platform: template
+    id: temp_rise
+    name: "Echauffement boitier"
+    endpoint: 6
+    report: force
+    entity_category: diagnostic
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: |-
+      const float t = id(esp_temp).state;
+      const float ref = id(temp_ref).state;
+      if (isnan(t) || isnan(ref) || ref <= 0.0f) return {};
+      return t - ref;
+
+  # Repart de zéro à chaque redémarrage, y compris ceux du chien de garde.
+  - platform: uptime
+    name: "Uptime"
+    endpoint: 7
+    report: force
+    entity_category: diagnostic
+    update_interval: 5min
+
+  # Nombre de blocages du VL53L1X depuis le premier flash, relancés ou non.
+  - platform: template
+    id: hang_count_sensor
+    name: "Blocages capteur"
+    endpoint: 8
+    report: force
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: total_increasing
+    update_interval: 5min
+    lambda: 'return id(hang_count);'
+
+  # 0 = aucun, 1 = ne répond plus (câble, module), 2 = configuration perdue
+  # (alimentation, parasite, XSHUT), 3 = répond mais ne mesure plus.
+  - platform: template
+    id: hang_cause_sensor
+    name: "Cause dernier blocage"
+    endpoint: 9
+    report: force
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 5min
+    lambda: 'return id(hang_cause);'
+
+binary_sensor:
+  - platform: template
+    name: "Mesure valide"
+    id: measurement_valid
+    endpoint: 1
+    report: force
+    lambda: |-
+      return id(last_ok_ms) != 0 && millis() - id(last_ok_ms) < 120000UL
+          && id(dist_empty).state - id(dist_full).state >= 1.0f;
+
+  - platform: template
+    name: "Pellets niveau bas"
+    endpoint: 2
+    report: force
+    lambda: |-
+      if (!id(measurement_valid).state || !std::isfinite(id(level_pct).state)) return {};
+      return id(level_pct).state <= id(low_threshold).state;
+    filters:
+      - delayed_on_off: 60s  # évite les oscillations autour du seuil
+
+  - platform: template
+    name: "Boitier trop chaud"
+    endpoint: 3
+    report: force
+    lambda: |-
+      const float rise = id(temp_rise).state;
+      if (isnan(rise)) return {};
+      return rise > id(temp_rise_max).state;
+    filters:
+      - delayed_on: 5min
+      - delayed_off: 5min
+
+  # Bouton BOOT, une fois la carte démarrée :
+  #   3 à 8 s puis relâcher : Wi-Fi de mise à jour, même sans Zigbee.
+  #   10 s : oublier le réseau Zigbee et refaire l'appairage.
+  - platform: gpio
+    id: boot_button
+    internal: true
+    pin:
+      number: GPIO9
+      inverted: true
+      mode: INPUT_PULLUP
+      ignore_strapping_warning: true
+    filters:
+      - delayed_on_off: 50ms
+    on_click:
+      min_length: 3s
+      max_length: 8s
+      then:
+        - script.execute: wifi_window
+    on_multi_click:
+      - timing:
+          - ON for at least 10s
+        then:
+          - zigbee.factory_reset

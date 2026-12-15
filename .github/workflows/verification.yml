@@ -95,6 +95,31 @@ jobs:
           python -m esphome -s granulo_https true compile "$PROFIL"
           python tests/firmware.py "$PROFIL" "$flags" https
 
+  zigbee:
+    name: Compilation Zigbee
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Installer la version d’ESPHome de l’assistant
+        run: python -m pip install "esphome==$(python -c 'from installer import VERSION; print(VERSION)')"
+      - name: Compiler pour la XIAO ESP32C6 avec des accès fictifs
+        run: |
+          test ! -e secrets.yaml
+          python - <<'PY'
+          import base64, secrets
+          from pathlib import Path
+          key = base64.b64encode(secrets.token_bytes(32)).decode()
+          Path("secrets.yaml").write_text(
+              f'wifi_ssid: "test-granulo"\nwifi_password: "{secrets.token_hex(16)}"\napi_encryption_key: "{key}"\n')
+          PY
+          python -m esphome compile granulo-c6-zigbee.yaml
+
   public:
     name: Firmware public · ${{ matrix.profile }}
     runs-on: ubuntu-24.04
@@ -130,7 +155,7 @@ jobs:
 
   distribution:
     name: Manifestes, sources et SHA-256
-    needs: [tests, firmware, public]
+    needs: [tests, firmware, zigbee, public]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:

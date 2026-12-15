@@ -75,7 +75,7 @@ struct Rescue {
 
 // Les repères ne peuvent être mémorisés qu'à partir d'une mesure fraîche.
 inline bool valid_setting(int index, float value, float empty, float full, float distance, bool fresh) {
-  constexpr float low[] = {0.01f, 0.5f, 0, 5, 2};
+  constexpr float low[] = {0.01f, 0.5f, 0, 5, 0};
   constexpr float high[] = {10, 100, 100, 130, 120};
   constexpr float scale[] = {100, 2, 1, 2, 2};
   if (index < 0 || index >= 5 || !std::isfinite(value) || value < low[index] || value > high[index])

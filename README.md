@@ -4,11 +4,13 @@
 
 # GranulO by DomotiK Studio
 
-**Le capteur Wi-Fi qui mesure le niveau de granulés dans votre poêle.**
+**Le capteur Wi-Fi ou Zigbee qui mesure le niveau de granulés dans votre poêle.**
 
 **Combien de granulés reste-t-il dans le poêle ?** Un petit capteur mesure la distance jusqu’aux granulés. Sur votre téléphone, une page affiche le niveau, le poids utilisable avant la réserve et une estimation des heures de chauffe restantes.
 
-La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.**
+En Wi-Fi, la carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pouvez éteindre l’ordinateur. Un téléphone et le Wi-Fi de la maison suffisent. **Home Assistant est facultatif.** La version Zigbee envoie ses mesures à Home Assistant, sans page web.
+
+**Pour tous les poêles à granulés** dont la trémie permet de placer le capteur au-dessus des granulés. Vous réglez vous-même la réserve, le plein et le poids utile.
 
 > [!IMPORTANT]
 > **Passage de la v1 à la v2** — Sauvegardez vos fichiers privés et notez votre calibration. Extrayez tout le nouveau dossier, copiez-y votre `secrets.yaml` et relancez l’assistant avec le même profil. Il complète les anciens fichiers simples avec un compte de consultation. Pour un YAML manuel, ajoutez les deux clés `pellet_view_username` et `pellet_view_password` du [modèle](secrets.exemple.txt). Les anciennes routes web génériques ont disparu. [Bilan logiciel et essais matériels restant à réaliser](docs/securite.md).
@@ -32,9 +34,11 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 |---|---|---|
 | **Wi-Fi autonome** | Vous voulez consulter le niveau sur votre téléphone, sans serveur domotique. | Disponible. Suivez les étapes ci-dessous. |
 | **Wi-Fi avec Home Assistant** | Vous utilisez déjà Home Assistant et souhaitez aussi garder la page web locale. | Disponible avec le [profil ESPHome](docs/home-assistant.md). |
-| **Zigbee** | Vous avez un réseau Zigbee dans Home Assistant et préférez y intégrer directement le capteur. | Prévue. Le matériel, le programme et le guide d’appairage seront précisés à sa sortie. |
+| **Zigbee** | Vous avez un réseau Zigbee dans Home Assistant et préférez y intégrer directement le capteur. | Disponible avec une carte XIAO ESP32C6 et Zigbee2MQTT. Suivez le [guide Zigbee](docs/zigbee.md). |
 
-**Ce guide concerne les deux profils Wi-Fi.** Pour le Zigbee, attendez la publication de la liste de matériel avant de commander une carte. L’[ESP32-C3](https://www.espressif.com/en/products/socs/esp32-c3) utilisé ici ne possède pas de radio Zigbee intégrée.
+**Les étapes 2 à 6 concernent les deux profils Wi-Fi.** Le matériel, les boîtiers, la pose et le nettoyage sont communs. L’[ESP32-C3](https://www.espressif.com/en/products/socs/esp32-c3) ne possède pas de radio Zigbee : les deux versions n’utilisent pas la même carte.
+
+<a id="materiel"></a>
 
 ## 1. Réunir le matériel
 
@@ -55,12 +59,13 @@ La carte ESP32-C3 héberge elle-même la page. Après l’installation, vous pou
 
 Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un téléphone et une box Wi-Fi acceptant le **2,4 GHz**. La carte et le téléphone doivent pouvoir communiquer sur le même réseau.
 
-<details>
-<summary>Carte Zigbee pour Home Assistant · version à venir</summary>
+**Pour la version Zigbee**, remplacez seulement la carte. Le capteur, les fils, la gaine et l’alimentation restent les mêmes.
 
-La [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) est une référence Zigbee à l’étude. Elle ne s’utilise pas avec le programme, le brochage ou le boîtier Compact de ce guide Wi-Fi. Attendez la validation du montage Zigbee avant de la commander pour GranulO.
+| Quantité utile | Matériel Zigbee | Référence Amazon |
+|---|---|---|
+| 1 carte | **Seeed Studio XIAO ESP32C6**, sans barrettes de broches soudées pour le boîtier. Prévoyez aussi un coordinateur Zigbee et Zigbee2MQTT 2.8.0 ou plus récent. | [XIAO ESP32C6](https://link.amazon/B01LJxbey) |
 
-</details>
+Le brochage, le sens de soudure, le programme et le couvercle sont différents de la version Wi-Fi. Suivez le [guide Zigbee](docs/zigbee.md).
 
 <a id="boitiers"></a>
 ### Les deux boîtiers à imprimer
@@ -72,6 +77,8 @@ La *trémie* est le réservoir de granulés. La carte reste à l’extérieur du
 | <img src="boitier/compact.png" width="370" alt="Couvercle bicolore DK et socle du Compact"> | <img src="boitier-capteur/capteur.png" width="370" alt="Capot à fenêtre ovale et socle du TOF400C"> |
 | [**Plateau complet 3MF**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) | [**Socle STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/socle.stl) et [**Capot STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/capot.stl) |
 | [Impression et montage du Compact](boitier/README.md) | [Impression et montage du capteur](boitier-capteur/README.md) |
+
+**Version Zigbee** — Gardez le même socle et le même boîtier de capteur. Imprimez le [couvercle XIAO en 3MF](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/xiao-c6/Couvercle-XIAO-C6.3mf) à la place du couvercle ESP32-C3. [Impression et montage du couvercle XIAO](boitier/xiao-c6/README.md).
 
 Si un lien ouvre du texte dans votre navigateur, utilisez le [ZIP du projet](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip). Le plateau est dans le dossier `boitier` et les deux pièces du capteur dans `boitier-capteur`.
 
@@ -281,9 +288,9 @@ Si aucun passage adapté n’est prévu, restez sur le test sur table et consult
 
 Ouvrez la jauge dans une fenêtre privée avec le **compte administrateur**. Sélectionnez **Configuration → Réglages et calibration**.
 
-1. **Capacité utile** — Indiquez la quantité que vous ajoutez habituellement entre la réserve et le plein. Si vous ajoutez un sac de 15 kg, saisissez `15`. Touchez **Valider**, puis confirmez.
+1. **Capacité utile** — Indiquez la quantité que vous ajoutez habituellement entre la réserve et le plein. Si vous ajoutez un sac de 15 kg, saisissez `15`. Ce n’est pas la capacité totale annoncée par le fabricant, car il reste des granulés au fond à la réserve. Touchez **Valider**, puis confirmez.
 2. **Zéro** — À votre niveau habituel de réserve, fermez le couvercle et attendez une minute. Vérifiez que la distance est stable. Touchez **Mémoriser le zéro** puis confirmez. Inutile de vider complètement la trémie.
-3. **Plein** — Remplissez normalement selon la notice du poêle. Refermez, patientez une minute et touchez **Mémoriser le plein**. Confirmez. La distance du plein doit être plus courte que celle du zéro d’au moins 1 cm.
+3. **Plein** — Remplissez normalement selon la notice du poêle. Refermez, patientez une minute et touchez **Mémoriser le plein**. Confirmez. La distance du plein doit être plus courte que celle du zéro d’au moins 1 cm. Elle peut valoir 0 cm si les granulés montent jusqu’au capteur, mais la mesure est moins précise sous 4 cm environ.
 4. **Consommation** — Divisez la masse consommée par les heures de chauffe. Un sac de 15 kg utilisé en 20 heures donne **0,75 kg/h**. Remplacez la valeur d’exemple de 0,62 puis validez.
 5. **Seuil bas** — Choisissez par exemple **20 %** puis validez. Le message apparaît dans la page ouverte. Le téléphone ne reçoit pas de notification automatique.
 6. Attendez **au moins une minute** avant de couper l’alimentation. Revenez dans **Suivi** et vérifiez que la jauge indique environ 100 % après le plein. Après un redémarrage, contrôlez que vos deux distances sont toujours mémorisées.
@@ -312,8 +319,8 @@ Les aimants permettent de décrocher le boîtier sans outil et sans ouvrir le ca
 | Trop de tentatives de connexion | Attendez au moins 30 secondes et vérifiez le compte dans `secrets.yaml` avant de réessayer. |
 | La page Wi-Fi ne s’ouvre pas | Vérifiez que le téléphone est resté sur **granulo fallback**, coupez provisoirement les données mobiles et le VPN, puis tapez `http://192.168.4.1/wifi`. |
 | `granulo.local` ne répond pas | Reconnectez le téléphone au Wi-Fi de la maison, hors réseau invité isolé. Essayez l’adresse IP donnée par la box avec `http://`. |
-| Mesures absentes ou redémarrages | Débranchez l’USB, vérifiez SDA, SCL, SHUT, la masse et la référence **VL53L1X**. Recommencez le test au carton. Sans mesure valide, l’interface masque les estimations après 2 min et la carte tente une réinitialisation après 5 min. |
-| Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 2 à 120 cm pour le plein. |
+| Mesures absentes ou redémarrages | Débranchez l’USB, vérifiez SDA, SCL, SHUT, la masse et la référence **VL53L1X**. Recommencez le test au carton. Si le capteur ne répond plus, la carte le relance seul au bout de 30 s. L’interface masque les estimations après 2 min sans mesure et la carte redémarre après 5 min. |
+| Un repère est refusé | Les valeurs initiales sont 60 et 10 cm. Si le zéro est inférieur à 11 cm, réglez le plein en premier. Si le plein dépasse 59 cm, commencez par le zéro. Plages de saisie de 5 à 130 cm pour le zéro et de 0 à 120 cm pour le plein. |
 | Mot de passe perdu ou nouvelle box | Retrouvez les accès dans `secrets.yaml`. Pour une nouvelle box, reprenez l’étape 5 avec le bouton BOOT. Si les accès sont perdus, recommencez l’installation USB dans un nouveau dossier. |
 
 ## Mettre à jour GranulO
@@ -340,12 +347,12 @@ GranulO est conçu et maintenu par [DomotiK Studio (@Mick7784)](https://github.c
 
 ## Pour aller plus loin
 
-- [Installer avec Home Assistant](docs/home-assistant.md) · [Boîtier ESP32-C3](boitier/README.md) · [Boîtier TOF400C](boitier-capteur/README.md) · [Modifier et tester le code](docs/technique.md)
+- [Installer avec Home Assistant](docs/home-assistant.md) · [Installer en Zigbee](docs/zigbee.md) · [Boîtier ESP32-C3](boitier/README.md) · [Couvercle XIAO ESP32C6](boitier/xiao-c6/README.md) · [Boîtier TOF400C](boitier-capteur/README.md) · [Modifier et tester le code](docs/technique.md)
 - [Documentation ESPHome](https://esphome.io/install/) · [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) · [Accès et sécurité](docs/securite.md)
 
 ## ☕ Paye-moi un café
 
-Si GranulO vous aide à savoir quand remettre des granulés, vous pouvez [**me payer un café**](https://links.domotik-studio.fr/AQpitI8QI). Votre soutien m’aide à acheter les composants pour les essais, à imprimer les prototypes et à préparer la version Zigbee. C’est entièrement facultatif. Le guide et les fichiers restent accessibles gratuitement.
+Si GranulO vous aide à savoir quand remettre des granulés, vous pouvez [**me payer un café**](https://links.domotik-studio.fr/AQpitI8QI). Votre soutien m’aide à acheter les composants pour les essais, et à imprimer les prototypes. C’est entièrement facultatif. Le guide et les fichiers restent accessibles gratuitement.
 
 ## Réutilisation
 

@@ -15,6 +15,7 @@ body:
       options:
         - Wi-Fi autonome
         - Wi-Fi avec Home Assistant
+        - Zigbee avec Home Assistant
         - Démonstration dans le navigateur
         - Je ne sais pas ou je n’ai pas encore installé GranulO
     validations:
@@ -30,7 +31,7 @@ body:
     attributes:
       label: Quel matériel ou logiciel utilisez-vous ?
       description: Précisez ce que vous connaissez de la carte, du capteur, de l’ordinateur ou du navigateur.
-      placeholder: ESP32-C3 Super Mini, TOF400C, Windows 11 et Chrome
+      placeholder: ESP32-C3 Super Mini ou XIAO ESP32C6, TOF400C, Windows 11 et Chrome
   - type: textarea
     id: etapes
     attributes:

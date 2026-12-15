@@ -108,7 +108,11 @@ with sync_playwright() as pw:
     expect(page.locator("#distance")).to_contain_text("12,4", timeout=8000)
     page.click("#full")
     expect(page.locator("#max")).to_have_text("12,5 cm")
-    assert writes == [{"r": 0.8}, {"c": 20}, {"t": 25}, {"e": 28}, {"f": 12.5}]
+    data.update(d=0.2)
+    expect(page.locator("#distance")).to_contain_text("0,2", timeout=8000)
+    page.click("#full")
+    expect(page.locator("#max")).to_have_text("0 cm")
+    assert writes == [{"r": 0.8}, {"c": 20}, {"t": 25}, {"e": 28}, {"f": 12.5}, {"f": 0}]
     data.update(ok=False)
     expect(page.locator("#empty")).to_be_disabled(timeout=8000)
     expect(page.locator("#full")).to_be_disabled()

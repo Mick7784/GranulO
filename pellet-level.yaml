@@ -84,7 +84,7 @@ button:
     on_press:
       - if:
           condition:
-            lambda: 'return id(last_ok_ms) && millis() - id(last_ok_ms) < 120000UL && id(pellet_distance).state <= id(dist_empty).state - 1 && id(pellet_distance).state >= 2 && id(pellet_distance).state <= 120;'
+            lambda: 'return id(last_ok_ms) && millis() - id(last_ok_ms) < 120000UL && id(pellet_distance).state <= id(dist_empty).state - 1 && id(pellet_distance).state >= 0 && id(pellet_distance).state <= 120;'
           then:
             - number.set:
                 id: dist_full
@@ -259,6 +259,25 @@ number:
     mode: box
 
 sensor:
+  - platform: template
+    name: "Blocages capteur"
+    icon: mdi:alert-circle-outline
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    state_class: total_increasing
+    update_interval: 60s
+    lambda: 'return id(hang_count);'
+
+  # 0 = aucun, 1 = ne répond plus (câble, module), 2 = configuration perdue
+  # (alimentation, parasite, XSHUT), 3 = répond mais ne mesure plus.
+  - platform: template
+    name: "Cause dernier blocage"
+    icon: mdi:help-circle-outline
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: 'return id(hang_cause);'
+
   - platform: uptime
     name: "Uptime"
     device_id: dev_esp

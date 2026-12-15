@@ -81,6 +81,33 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
+  # Dernière lecture brute valide. last_ok_ms suit la médiane, toutes les 30 s.
+  - id: last_read_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: last_recover_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  # Empreinte des réglages lus dans le capteur quand il mesure bien.
+  - id: sensor_config
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: sensor_hung
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  # Conservés en flash pour survivre au redémarrage du chien de garde.
+  - id: hang_count
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: hang_cause
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
   - id: wifi_drops
     type: uint32_t
     restore_value: false
@@ -93,6 +120,24 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
+
+# Le pilote n'envoie sa configuration qu'au démarrage : après une coupure par
+# XSHUT, relancer son setup() évite de redémarrer la carte.
+script:
+  - id: recover_sensor
+    mode: single
+    then:
+      - switch.turn_off: vl53_xshut
+      - delay: 200ms
+      - switch.turn_on: vl53_xshut
+      - delay: 20ms
+      - lambda: |-
+          id(pellet_distance).setup();
+          if (id(pellet_distance).is_failed()) {
+            ESP_LOGW("granulo", "VL53L1X : relance ratée, redémarrage complet à 5 min");
+          } else {
+            id(pellet_distance).enable_loop();
+          }
 
 interval:
   # Une mesure toutes les 15 min et toutes les 2 h. Les séries restent en RAM.
@@ -125,6 +170,30 @@ interval:
           id(day_log).publish_state(record(day, 15, 96));
           id(week_log).publish_state(record(week, 120, 84));
           ++minutes;
+
+  # Premier secours : 30 s sans lecture, relance du capteur seul, puis toutes les 30 s.
+  - interval: 5s
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          if (now - id(last_read_ms) < 30000UL || now - id(last_recover_ms) < 30000UL) return;
+          auto *tof = id(pellet_distance);
+          // Sans alerte du pilote, le capteur répond mais la cible est illisible : pas un blocage.
+          if (!tof->is_failed() && !tof->status_has_warning()) return;
+          if (!id(sensor_hung)) {
+            id(sensor_hung) = true;
+            // Réglages différents de l'empreinte : le capteur s'est réinitialisé tout seul.
+            uint8_t a = 0, b = 0, roi = 0;
+            const bool answers = tof->read_register16(0x0060, &a, 1) == i2c::ERROR_OK &&
+                                 tof->read_register16(0x0063, &b, 1) == i2c::ERROR_OK &&
+                                 tof->read_register16(0x0080, &roi, 1) == i2c::ERROR_OK;
+            const uint32_t config = (uint32_t) a << 16 | (uint32_t) b << 8 | roi;
+            id(hang_cause) = !answers ? 1 : (id(sensor_config) && config != id(sensor_config)) ? 2 : 3;
+            id(hang_count) += 1;
+            ESP_LOGW("granulo", "VL53L1X bloqué, cause %u", (unsigned) id(hang_cause));
+          }
+          id(last_recover_ms) = now;
+          if (!tof->is_failed()) id(recover_sensor).execute();
 
   # Après 5 min sans mesure, réinitialiser le capteur puis la carte.
   - interval: 60s
@@ -179,7 +248,7 @@ number:
     icon: mdi:arrow-collapse-up
     entity_category: config
     unit_of_measurement: cm
-    min_value: 2
+    min_value: 0
     max_value: 120
     step: 0.5
     initial_value: 10
@@ -235,8 +304,22 @@ sensor:
     filters:
       - lambda: |-
           id(reads_total) += 1;
-          if (!isnan(x)) id(reads_ok) += 1;
-          return x;
+          if (isnan(x)) return x;
+          id(reads_ok) += 1;
+          id(last_read_ms) = millis();
+          id(sensor_hung) = false;
+          // Lue une fois, au premier relevé valide : suit le mode et la zone choisis ci-dessus.
+          if (!id(sensor_config)) {
+            uint8_t a = 0, b = 0, roi = 0;
+            auto *tof = id(pellet_distance);
+            if (tof->read_register16(0x0060, &a, 1) == i2c::ERROR_OK &&
+                tof->read_register16(0x0063, &b, 1) == i2c::ERROR_OK &&
+                tof->read_register16(0x0080, &roi, 1) == i2c::ERROR_OK)
+              id(sensor_config) = (uint32_t) a << 16 | (uint32_t) b << 8 | roi;
+          }
+          // Granulés contre la fenêtre : le capteur peut donner une valeur négative,
+          // que le pilote lit comme plus de 32 m. C'est 0 cm.
+          return x > 32.0f ? 0.0f : x;
       - filter_out: nan
       - multiply: 100  # mètres vers centimètres
       - median:

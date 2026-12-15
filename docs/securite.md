@@ -7,6 +7,8 @@
 > [!IMPORTANT]
 > Ces protections concernent les sources qui accompagnent ce guide. La [v1.0.0](https://github.com/Mick7784/GranulO/releases/tag/v1.0.0) conserve son fonctionnement d’origine. La revue porte sur le code et les programmes compilés. La validation sur une carte physique reste à faire.
 
+**Version Zigbee** — Ce document porte sur les deux profils Wi-Fi. La [version Zigbee](zigbee.md) n’a ni page web ni réseau de secours. Son Wi-Fi ne s’allume que 15 minutes pour une mise à jour, chiffrée avec `api_encryption_key`, ou si la carte échoue dix fois à démarrer. Elle n’a pas fait l’objet de cette revue.
+
 ## Les précautions qui comptent au quotidien
 
 1. **Gardez la carte sur un réseau privé.** Ne redirigez aucun port Internet vers elle. Si votre box le permet, isolez les objets connectés. Autorisez votre téléphone à joindre la jauge et, si nécessaire, Home Assistant à joindre la carte. Bloquez les connexions initiées par la carte vers les autres appareils quand elles sont inutiles. Un réseau invité qui isole tous ses clients peut aussi empêcher votre téléphone de joindre GranulO. [Conseils réseau ESPHome](https://esphome.io/guides/security_best_practices/).
