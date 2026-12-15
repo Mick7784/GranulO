@@ -12,10 +12,9 @@ La carte rejoint votre réseau Zigbee avec Zigbee2MQTT. Son Wi-Fi reste éteint,
 
 **Pour tous les poêles à granulés** dont la trémie permet de placer le capteur au-dessus des granulés. Vous réglez vous-même la réserve, le plein et le poids utile.
 
-<p>
-  <img src="boitier/xiao-c6/couvercle.png" width="300" alt="Boîtier de la carte XIAO ESP32C6, couvercle soulevé au-dessus du socle">
-  <img src="boitier-capteur/capteur.png" width="340" alt="Boîtier du capteur TOF400C, capot à fenêtre ovale et socle">
-</p>
+| Boîtier de la carte | Boîtier du capteur |
+|:---:|:---:|
+| <img src="boitier/xiao-c6/couvercle.png" width="260" alt="Boîtier de la carte XIAO ESP32C6, couvercle soulevé au-dessus du socle"> | <img src="boitier-capteur/capteur.png" width="400" alt="Boîtier du capteur TOF400C, capot à fenêtre ovale et socle"> |
 
 [**Télécharger GranulO · ZIP stable**](https://github.com/Mick7784/GranulO/releases/latest/download/GranulO.zip) · [Programme Zigbee](granulo-c6-zigbee.yaml) · [Boîtiers à imprimer](#boitiers) · [Dépannage](#depannage) · [Historique des versions](CHANGELOG.md) · [Participer](#participer) · [☕ Paye-moi un café](https://links.domotik-studio.fr/AQpitI8QI)
 
