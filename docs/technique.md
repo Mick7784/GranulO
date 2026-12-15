@@ -35,7 +35,7 @@ py -3 installer.py --compiler
 py -3 installer.py --ha --compiler
 ```
 
-Pour une simple validation après installation sous Windows, utilisez `.venv\Scripts\python.exe -m esphome config autonome.yaml`. Sur Mac et Linux, utilisez `.venv/bin/python -m esphome config autonome.yaml`. Adaptez le nom du profil si nécessaire. Le fichier `commun.yaml` est inclus dans chacun des deux profils Wi-Fi. Pour la version Zigbee, préparez les trois secrets indiqués dans [son guide](../README.md#3-installer-le-programme) puis lancez `.venv\Scripts\python.exe -m esphome compile granulo-c6-zigbee.yaml`.
+Pour une simple validation après installation sous Windows, utilisez `.venv\Scripts\python.exe -m esphome config autonome.yaml`. Sur Mac et Linux, utilisez `.venv/bin/python -m esphome config autonome.yaml`. Adaptez le nom du profil si nécessaire. Le fichier `commun.yaml` est inclus dans chacun des deux profils Wi-Fi. Pour la version Zigbee, préparez les trois secrets indiqués dans [son guide](../README.md#installer) puis lancez `.venv\Scripts\python.exe -m esphome compile granulo-c6-zigbee.yaml`.
 
 1. Ouvrez `apercu.html` et vérifiez le point de départ à 64 %, 9,6 kg et 15 h 29.
 2. Passez sous le seuil de 20 % puis à 0 %. Attendez respectivement **Niveau bas** et **Réserve atteinte**.

@@ -24,7 +24,9 @@ Si vous avez déjà Home Assistant et Zigbee2MQTT, préférez la [version Zigbee
 
 ## 1. Réunir le matériel
 
-Le capteur, les fils, la gaine, l’alimentation et les outils sont ceux du [guide principal](../README.md#materiel). Seule la carte change. Les liens Amazon sont affiliés.
+Le capteur, les fils, la gaine, l’alimentation et les outils sont ceux du [guide principal](../README.md#materiel). Seule la carte change. Le lien ci-dessous est affilié : en passant par lui, vous soutenez le projet sans payer plus cher. Merci 🧡
+
+*En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises.*
 
 | Quantité utile | Matériel Wi-Fi | Référence Amazon |
 |---|---|---|
@@ -35,7 +37,7 @@ Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un
 **Boîtiers** — Imprimez le [plateau complet ESP32-C3 en 3MF](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf), qui contient le socle et le couvercle. [Impression et montage](../boitier/README.md). Le [boîtier du capteur](../boitier-capteur/README.md) est commun aux deux versions.
 
 > [!CAUTION]
-> GranulO est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Lisez les [précautions avant la pose](../README.md#boitiers) dans le guide principal.
+> GranulO est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Lisez les [précautions avant la pose](../README.md#securite-poele) dans le guide principal.
 
 ## 2. Relier les cinq fils
 
