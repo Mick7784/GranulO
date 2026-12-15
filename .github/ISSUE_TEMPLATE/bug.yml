@@ -7,15 +7,15 @@ body:
     attributes:
       value: |
         Les réponses sont publiques. Ne partagez jamais votre fichier `secrets.yaml`, vos accès, un programme compilé ou un journal complet. Masquez le nom du Wi-Fi et les identifiants visibles sur les captures.
-        Le [guide de dépannage](https://github.com/Mick7784/GranulO#depannage) donne les solutions les plus courantes.
+        Le [guide de dépannage](https://github.com/Mick7784/GranulO#depannage) donne les solutions les plus courantes. Pour le Wi-Fi, consultez le [guide Wi-Fi](https://github.com/Mick7784/GranulO/blob/main/docs/wifi.md#depannage).
   - type: dropdown
     id: profil
     attributes:
       label: Quelle version utilisez-vous ?
       options:
+        - Zigbee avec Home Assistant
         - Wi-Fi autonome
         - Wi-Fi avec Home Assistant
-        - Zigbee avec Home Assistant
         - Démonstration dans le navigateur
         - Je ne sais pas ou je n’ai pas encore installé GranulO
     validations:
@@ -31,13 +31,13 @@ body:
     attributes:
       label: Quel matériel ou logiciel utilisez-vous ?
       description: Précisez ce que vous connaissez de la carte, du capteur, de l’ordinateur ou du navigateur.
-      placeholder: ESP32-C3 Super Mini ou XIAO ESP32C6, TOF400C, Windows 11 et Chrome
+      placeholder: XIAO ESP32C6 ou ESP32-C3 Super Mini, TOF400C, Zigbee2MQTT 2.14
   - type: textarea
     id: etapes
     attributes:
       label: Que faisiez-vous juste avant le problème ?
       description: Indiquez l’étape du guide et les actions qui permettent de retrouver le problème.
-      placeholder: À l’étape 6, je déplace le carton devant le capteur et j’attends une minute.
+      placeholder: Pendant le test sur table, je déplace le carton devant le capteur et j’attends une minute.
     validations:
       required: true
   - type: textarea

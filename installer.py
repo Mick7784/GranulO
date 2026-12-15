@@ -190,4 +190,4 @@ if __name__ == "__main__":
     except (KeyboardInterrupt, EOFError):
         sys.exit("Assistant interrompu.")
     except (OSError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Échec : {error}\nConsultez la section Dépannage du README.")
+        sys.exit(f"Échec : {error}\nConsultez la section Dépannage de docs/wifi.md.")

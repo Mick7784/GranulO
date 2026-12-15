@@ -22,13 +22,13 @@ Téléchargez les fichiers d’une même version. Dans leur répertoire, exécut
 ## Première installation d’un Factory public
 
 > [!WARNING]
-> Cette procédure concerne une carte ESP32-C3 de 4 Mo avec le [câblage standard](../README.md). L’effacement complet supprime les accès et la calibration. Sauvegardez vos réglages. Pour une migration depuis une compilation personnelle ou un changement de profil, utilisez l’USB et effacez la mémoire entière. Une simple réécriture du Factory peut conserver des données en mémoire.
+> Cette procédure concerne une carte ESP32-C3 de 4 Mo avec le [câblage standard](wifi.md). L’effacement complet supprime les accès et la calibration. Sauvegardez vos réglages. Pour une migration depuis une compilation personnelle ou un changement de profil, utilisez l’USB et effacez la mémoire entière. Une simple réécriture du Factory peut conserver des données en mémoire.
 
 1. Depuis un ordinateur de confiance, branchez la carte par USB. Dans un navigateur compatible Web Serial, utilisez un installateur ESP Web Tools configuré comme ci-dessous ou sélectionnez manuellement le Factory vérifié dans [ESPHome Web](https://web.esphome.io/). Vérifiez le port, choisissez l’effacement complet pour cette première installation puis installez l’image.
 2. Fermez la connexion série du navigateur. Sur l’ordinateur, ouvrez le port USB série natif de la carte dans un terminal local **sans enregistrement**, à 115200 bauds. Attendez la fin du démarrage, puis maintenez **BOOT pendant trois secondes**. Évitez de maintenir BOOT lors de la mise sous tension.
 3. Avant tout enregistrement de Wi-Fi, cet appui affiche sur USB les mots de passe de `admin`, de `lecture`, de `granulo fallback` et, en Home Assistant, la clé `api_encryption_key`. Conservez-les dans un gestionnaire de mots de passe, fermez le terminal et effacez son historique. **Après enregistrement du réseau, cette commande ne réaffiche plus les accès.** En cas de perte, effectuez un effacement complet puis une nouvelle installation USB.
 4. Connectez-vous à `granulo fallback`, ouvrez [la configuration Wi-Fi](http://192.168.4.1/) et utilisez `admin`. La fenêtre dure cinq minutes. Hors connexion, un nouvel appui de trois secondes sur BOOT permet de la rouvrir après expiration. Saisissez les accès de votre box sur ce réseau privé. Les pages utilisent HTTP. Le mode [HTTPS individuel](mobile.md) nécessite une compilation personnelle.
-5. Retournez sur votre Wi-Fi et ouvrez [la jauge](http://granulo.local/). Pour [Home Assistant](home-assistant.md), ajoutez l’intégration ESPHome avec la clé récupérée à l’étape 3. Calibrez le capteur selon le guide principal.
+5. Retournez sur votre Wi-Fi et ouvrez [la jauge](http://granulo.local/). Pour [Home Assistant](home-assistant.md), ajoutez l’intégration ESPHome avec la clé récupérée à l’étape 3. Calibrez le capteur selon le [guide Wi-Fi](wifi.md).
 
 Pour actualiser **uniquement un profil public Home Assistant déjà installé**, utilisez ESPHome 2026.11.3 et l’image OTA vérifiée du même profil. La commande demande la clé sans l’inscrire dans l’historique du shell.
 

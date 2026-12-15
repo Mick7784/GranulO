@@ -1,6 +1,6 @@
 # Couvercle XIAO ESP32C6 · version Zigbee
 
-[GranulO by DomotiK Studio](../../README.md) · [Guide Zigbee](../../docs/zigbee.md) · [Boîtier Compact](../README.md)
+[GranulO by DomotiK Studio](../../README.md) · [Référence Zigbee](../../docs/zigbee.md) · [Boîtier Compact](../README.md)
 
 [**Télécharger Couvercle-XIAO-C6.3mf**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/xiao-c6/Couvercle-XIAO-C6.3mf) · [**Télécharger le socle STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/stl/socle.stl)
 

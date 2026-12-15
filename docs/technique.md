@@ -5,7 +5,7 @@
 | [commun.yaml](../commun.yaml) | Les trois broches et le nom de la carte sont en tête. Les champs `initial_value` servent au premier démarrage. Les réglages déjà mémorisés restent prioritaires. |
 | [autonome.yaml](../autonome.yaml) | Profil Wi-Fi autonome, sans dépendance à l’API Home Assistant. |
 | [pellet-level.yaml](../pellet-level.yaml) | API et mise à jour ESPHome chiffrées, diagnostics, boutons et changement de réseau. |
-| [granulo-c6-zigbee.yaml](../granulo-c6-zigbee.yaml) | Version Zigbee pour XIAO ESP32C6, indépendante de `commun.yaml` et de la page web. Une correction de la mesure est à reporter dans les deux fichiers. [Guide Zigbee](zigbee.md). |
+| [granulo-c6-zigbee.yaml](../granulo-c6-zigbee.yaml) | Version Zigbee pour XIAO ESP32C6, indépendante de `commun.yaml` et de la page web. Une correction de la mesure est à reporter dans les deux fichiers. [Référence Zigbee](zigbee.md). |
 | [pellet.js](../pellet.js) | Interface servie par la carte. Le navigateur actualise les mesures toutes les cinq secondes au premier plan. Si vous changez le nom réseau, adaptez aussi les liens de la page et du portail. |
 | [components/granulo_web](../components/granulo_web/granulo_web.cpp) | Serveur ESP-IDF, règles d’accès et portail autonome. La déclaration `granulo_web` dans `commun.yaml` relie les entités aux valeurs JSON dans un ordre défini. |
 | [Fichiers mobiles](../components/granulo_web/mobile) | Manifeste, icônes PNG issues du symbole officiel et page de reconnexion. [Procédure HTTPS](mobile.md). |
@@ -35,7 +35,7 @@ py -3 installer.py --compiler
 py -3 installer.py --ha --compiler
 ```
 
-Pour une simple validation après installation sous Windows, utilisez `.venv\Scripts\python.exe -m esphome config autonome.yaml`. Sur Mac et Linux, utilisez `.venv/bin/python -m esphome config autonome.yaml`. Adaptez le nom du profil si nécessaire. Le fichier `commun.yaml` est inclus dans chacun des deux profils Wi-Fi. Pour la version Zigbee, préparez les trois secrets indiqués dans [son guide](zigbee.md#3-installer-le-programme) puis lancez `.venv\Scripts\python.exe -m esphome compile granulo-c6-zigbee.yaml`.
+Pour une simple validation après installation sous Windows, utilisez `.venv\Scripts\python.exe -m esphome config autonome.yaml`. Sur Mac et Linux, utilisez `.venv/bin/python -m esphome config autonome.yaml`. Adaptez le nom du profil si nécessaire. Le fichier `commun.yaml` est inclus dans chacun des deux profils Wi-Fi. Pour la version Zigbee, préparez les trois secrets indiqués dans [son guide](../README.md#3-installer-le-programme) puis lancez `.venv\Scripts\python.exe -m esphome compile granulo-c6-zigbee.yaml`.
 
 1. Ouvrez `apercu.html` et vérifiez le point de départ à 64 %, 9,6 kg et 15 h 29.
 2. Passez sous le seuil de 20 % puis à 0 %. Attendez respectivement **Niveau bas** et **Réserve atteinte**.
