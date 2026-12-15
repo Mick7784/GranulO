@@ -4,7 +4,7 @@
 
 ## [v2.1.0](https://github.com/Mick7784/GranulO/releases/tag/v2.1.0) · 15 décembre 2026
 
-**GranulO existe maintenant en Zigbee**, en plus des deux versions Wi-Fi.
+**GranulO passe au Zigbee.** C’est désormais la version recommandée avec Home Assistant. Le Wi-Fi reste disponible comme alternative.
 
 ### Nouveautés
 
@@ -16,9 +16,9 @@
 
 | Votre version | Fichier |
 |---|---|
+| **Zigbee**, recommandée | `granulo-c6-zigbee.yaml`, dans `GranulO.zip` |
 | Wi-Fi autonome | `GranulO.zip`, puis l’assistant USB |
 | Wi-Fi avec Home Assistant | `GranulO.zip`, ou `granulo-ha.yaml` dans ESPHome Device Builder |
-| Zigbee | `granulo-c6-zigbee.yaml`, dans `GranulO.zip` |
 
 Les fichiers `.bin` sont des programmes Wi-Fi sans accès enregistrés, pour ESP32-C3 uniquement. [Comment les utiliser](https://github.com/Mick7784/GranulO/blob/v2.1.0/docs/publication.md).
 

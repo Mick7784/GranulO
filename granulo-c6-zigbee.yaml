@@ -1,5 +1,5 @@
 # GranulO, variante Zigbee : Seeed XIAO ESP32-C6 + VL53L1X, alimentation USB.
-# Guide : docs/zigbee.md · Câblage : docs/images/cablage-xiao-c6.svg
+# Guide : README.md · Référence : docs/zigbee.md · Câblage : docs/images/cablage-xiao-c6.svg
 #
 # Reprend la mesure, la calibration et le chien de garde de la version C3.
 # - Noms sans accents : ESPHome les supprime en Zigbee ("trémie" -> "trmie").

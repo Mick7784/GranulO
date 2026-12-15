@@ -1,6 +1,6 @@
 # GranulO sur Android et iPhone
 
-Pour retrouver la jauge en un geste, utilisez [le raccourci sur l’écran d’accueil](../README.md#mobile). Il fonctionne avec la configuration HTTP livrée par défaut. La procédure ci-dessous concerne les essais de l’application web installable (PWA) sur une carte équipée de ces sources.
+Pour retrouver la jauge en un geste, utilisez [le raccourci sur l’écran d’accueil](wifi.md#mobile). Il fonctionne avec la configuration HTTP livrée par défaut. La procédure ci-dessous concerne les essais de l’application web installable (PWA) sur une carte équipée de ces sources.
 
 ## Choisir le mode d’accès
 
@@ -48,7 +48,7 @@ Cette option s’adresse aux utilisateurs qui gèrent déjà des certificats loc
    py -3 installer.py --ha --https --compiler
    ```
 
-4. Pour installer sur la carte de test, reprenez la commande choisie sans `--compiler` et suivez [l’installation USB](../README.md). Conservez **`--https` à chaque mise à jour**. Le double-clic sur `Installer.cmd` utilise le mode HTTP par défaut. Pour ESPHome Device Builder, réglez `granulo_https` sur `"true"` dans les substitutions de `commun.yaml` et placez les deux fichiers PEM à côté du profil.
+4. Pour installer sur la carte de test, reprenez la commande choisie sans `--compiler` et suivez [l’installation USB](wifi.md). Conservez **`--https` à chaque mise à jour**. Le double-clic sur `Installer.cmd` utilise le mode HTTP par défaut. Pour ESPHome Device Builder, réglez `granulo_https` sur `"true"` dans les substitutions de `commun.yaml` et placez les deux fichiers PEM à côté du profil.
 5. En autonome, configurez le Wi-Fi via `https://192.168.4.1/wifi` dans les cinq minutes. De retour sur le Wi-Fi de la maison, ouvrez `https://granulo.local/`. Utilisez le compte de consultation, puis **Installer GranulO** dès que le navigateur le propose.
 
 ### Exemple pour un environnement de développement

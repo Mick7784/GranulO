@@ -22,7 +22,7 @@ Téléchargez les fichiers d’une même version. Dans leur répertoire, exécut
 ## Première installation d’un Factory public
 
 > [!WARNING]
-> Cette procédure concerne une carte ESP32-C3 de 4 Mo avec le [câblage standard](../README.md). L’effacement complet supprime les accès et la calibration. Sauvegardez vos réglages. Pour une migration depuis une compilation personnelle ou un changement de profil, utilisez l’USB et effacez la mémoire entière. Une simple réécriture du Factory peut conserver des données en mémoire.
+> Cette procédure concerne une carte ESP32-C3 de 4 Mo avec le [câblage standard](wifi.md). L’effacement complet supprime les accès et la calibration. Sauvegardez vos réglages. Pour une migration depuis une compilation personnelle ou un changement de profil, utilisez l’USB et effacez la mémoire entière. Une simple réécriture du Factory peut conserver des données en mémoire.
 
 1. Depuis un ordinateur de confiance, branchez la carte par USB. Dans un navigateur compatible Web Serial, utilisez un installateur ESP Web Tools configuré comme ci-dessous ou sélectionnez manuellement le Factory vérifié dans [ESPHome Web](https://web.esphome.io/). Vérifiez le port, choisissez l’effacement complet pour cette première installation puis installez l’image.
 2. Fermez la connexion série du navigateur. Sur l’ordinateur, ouvrez le port USB série natif de la carte dans un terminal local **sans enregistrement**, à 115200 bauds. Attendez la fin du démarrage, puis maintenez **BOOT pendant trois secondes**. Évitez de maintenir BOOT lors de la mise sous tension.

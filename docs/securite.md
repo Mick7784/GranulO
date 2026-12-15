@@ -1,6 +1,6 @@
 # Sécurité de GranulO · Wi-Fi
 
-**Bilan du 12 décembre 2026** · [Installation](../README.md) · [Home Assistant](home-assistant.md) · [Vérifications techniques](technique.md)
+**Bilan du 12 décembre 2026** · [Installation](wifi.md) · [Home Assistant](home-assistant.md) · [Vérifications techniques](technique.md)
 
 **Un accès à la jauge donne-t-il accès à toute la maison ?** Le compte de consultation permet de lire la jauge. Le compte administrateur permet aussi de régler le capteur. Aucun des deux ne permet de lire la clé Wi-Fi de la box ni d’installer un programme depuis le navigateur. En revanche, si quelqu’un venait à contrôler le programme lui-même, la carte pourrait communiquer avec ce que votre réseau l’autorise à joindre. Les règles de votre routeur comptent donc autant que les comptes.
 

@@ -34,7 +34,7 @@
   <text x="468" y="233" text-anchor="middle" style="fill:#fff">Vers le capteur</text>
   <text x="34" y="90" class="strong">Charnière gauche</text>
   <path class="lead" d="M35 102H195L224 110H265"/>
-  <text x="35" y="221" class="strong">Vers l’ESP32-C3</text>
+  <text x="35" y="221" class="strong">Vers la carte</text>
   <text x="35" y="246">à l’extérieur</text>
   <text x="727" y="148" class="strong">Joint du réservoir</text>
   <path class="lead" d="M727 160H700L660 183"/>

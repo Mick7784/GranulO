@@ -7,5 +7,5 @@ if errorlevel 1 (
 ) else (
     py -3 installer.py %*
 )
-if errorlevel 1 echo Installation interrompue. Consultez le depannage du README.
+if errorlevel 1 echo Installation interrompue. Consultez le depannage de docs/wifi.md.
 pause

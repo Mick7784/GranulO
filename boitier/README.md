@@ -1,4 +1,4 @@
-# Boîtier Compact · ESP32-C3 Super Mini
+# Boîtier Compact · ESP32-C3 Super Mini, version Wi-Fi
 
 [GranulO by DomotiK Studio](../README.md) · [Historique des versions](../CHANGELOG.md)
 
