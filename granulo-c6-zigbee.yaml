@@ -26,7 +26,7 @@ esphome:
   friendly_name: GranulO C6 Zigbee
   project:
     name: granulo.zigbee
-    version: "2.0.1-zb.6"
+    version: "2.1.0"
   min_version: 2026.11.3
   on_boot:
     # ESPHome ne connaît pas le kg en Zigbee : code BACnet 39 écrit à la main sur

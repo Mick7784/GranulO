@@ -9,7 +9,7 @@ Les [Releases officielles](https://github.com/Mick7784/GranulO/releases) antéri
 | Fichier | Usage |
 |---|---|
 | `granulo-ha.yaml` | Copiez son contenu dans ESPHome Device Builder. Conservez les huit entrées de secrets.yaml. Le composant est téléchargé depuis GitHub. HTTPS nécessite une identité individuelle. |
-| `GranulO.zip` | Sources du commit, assistant, guides et boîtiers. L’assistant construit votre programme personnalisé. |
+| `GranulO.zip` | Sources du commit, assistant, guides, boîtiers et programme Zigbee `granulo-c6-zigbee.yaml`. L’assistant construit votre programme personnalisé. |
 | `GranulO-autonome.factory.bin` | Première installation autonome par USB, adresse `0x0`. |
 | `GranulO-home-assistant.factory.bin` | Première installation Home Assistant par USB, adresse `0x0`. |
 | `GranulO-home-assistant.ota.bin` | Mise à jour chiffrée d’une carte utilisant déjà le profil public Home Assistant. |
@@ -63,7 +63,7 @@ Les chemins sont relatifs au manifeste. Chaque JSON cible `ESP32-C3`, propose l�
 
 ### Créer le tag
 
-1. Dans le [journal des modifications](../CHANGELOG.md), ajoutez une section au format `## [vX.Y.Z](lien)` avec le tag exact, suffixe compris. Résumez les changements en deux ou trois puces et signalez toute migration nécessaire. GitHub reprend cette section pour la publication. Intégrez les changements à `main` puis vérifiez les contrôles du commit exact. Sur une carte de test, vérifiez l’USB, les deux comptes, le Wi-Fi et sa conservation après redémarrage, la calibration et, sur Home Assistant, l’appairage et l’OTA chiffrée. Ces essais physiques restent à réaliser pour les premiers binaires publics.
+1. Dans le [journal des modifications](../CHANGELOG.md), ajoutez une section au format `## [vX.Y.Z](lien)` avec le tag exact, suffixe compris. Commencez par une phrase qui dit ce que la version apporte. Résumez les changements en deux ou trois puces, indiquez le fichier à choisir, les essais réalisés et toute migration nécessaire. Utilisez des liens complets vers le tag, car les liens relatifs ne fonctionnent pas dans une release. Mettez aussi à jour `version` dans `granulo-c6-zigbee.yaml`. GitHub reprend cette section pour la publication. Intégrez les changements à `main` puis vérifiez les contrôles du commit exact. Sur une carte de test, vérifiez l’USB, les deux comptes, le Wi-Fi et sa conservation après redémarrage, la calibration et, sur Home Assistant, l’appairage et l’OTA chiffrée. Ces essais physiques restent à réaliser pour les premiers binaires publics.
 2. Choisissez un numéro inédit. Un tag `vX.Y.Z` crée une version stable. Les suffixes `-alpha.N`, `-beta.N` et `-rc.N` créent une préversion sans modifier la dernière stable. Exemple à adapter pour une première candidate, depuis une copie propre du dépôt.
 
 ```sh

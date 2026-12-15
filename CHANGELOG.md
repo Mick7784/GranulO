@@ -2,32 +2,60 @@
 
 [Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
 
-## Prochaine version
+## [v2.1.0](https://github.com/Mick7784/GranulO/releases/tag/v2.1.0) · 15 décembre 2026
 
-- **Version Zigbee** pour XIAO ESP32C6 et Zigbee2MQTT, avec son [guide](docs/zigbee.md), son schéma de câblage et son [couvercle à imprimer](boitier/xiao-c6/README.md).
-- Le plein peut être calibré à partir de 0 cm, au lieu de 2 cm, pour les trémies qui se remplissent jusqu’au capteur.
-- Un capteur bloqué est relancé seul au bout de 30 secondes, sans attendre le redémarrage de la carte. Home Assistant affiche le nombre de blocages et leur cause.
+**GranulO existe maintenant en Zigbee**, en plus des deux versions Wi-Fi.
 
-**Essais** · La relance et le plein près de 0 cm ont été vérifiés sur un poêle avec la version Zigbee. Pour le Wi-Fi, ces changements sont compilés et testés par logiciel, sans nouvel essai sur carte.
+### Nouveautés
+
+- **Version Zigbee** pour carte XIAO ESP32C6, avec Zigbee2MQTT et Home Assistant. [Guide Zigbee](https://github.com/Mick7784/GranulO/blob/v2.1.0/docs/zigbee.md) · [Couvercle à imprimer](https://github.com/Mick7784/GranulO/blob/v2.1.0/boitier/xiao-c6/README.md)
+- **Plein à partir de 0 cm**, au lieu de 2 cm, pour les trémies qui se remplissent jusqu’au capteur.
+- **Capteur bloqué relancé en 30 secondes**, sans redémarrer la carte. Home Assistant affiche le nombre de blocages et leur cause.
+
+### Quel fichier choisir ?
+
+| Votre version | Fichier |
+|---|---|
+| Wi-Fi autonome | `GranulO.zip`, puis l’assistant USB |
+| Wi-Fi avec Home Assistant | `GranulO.zip`, ou `granulo-ha.yaml` dans ESPHome Device Builder |
+| Zigbee | `granulo-c6-zigbee.yaml`, dans `GranulO.zip` |
+
+Les fichiers `.bin` sont des programmes Wi-Fi sans accès enregistrés, pour ESP32-C3 uniquement. [Comment les utiliser](https://github.com/Mick7784/GranulO/blob/v2.1.0/docs/publication.md).
+
+### Mettre à jour depuis la v2.0
+
+Conservez `secrets.yaml` et relancez l’installation avec le même profil. Les noms des réglages Wi-Fi ne changent pas. Vérifiez tout de même vos deux distances après la mise à jour.
+
+### Ce qui a été essayé
+
+- **Zigbee** : mesures et relance du capteur vérifiées sur un poêle, avec Zigbee2MQTT. ZHA n’a pas été essayé.
+- **Wi-Fi** : programmes compilés et testés par logiciel. Les nouveautés n’ont pas été réessayées sur une carte ESP32-C3.
 
 ## [v2.0.1](https://github.com/Mick7784/GranulO/releases/tag/v2.0.1) · 13 décembre 2026
 
-- Un seul fichier `granulo-ha.yaml` à importer dans ESPHome Device Builder.
-- Le bouton **Admin** ouvre les réglages depuis la jauge.
-- L’option `--pwa` facilite l’installation sur Android avec un certificat HTTPS individuel.
+**Installation plus simple avec Home Assistant et sur Android.** Version Wi-Fi pour ESP32-C3.
 
-**Profil autonome** · Mise à jour par USB uniquement. [Guide des firmwares précompilés](https://github.com/Mick7784/GranulO/blob/v2.0.1/docs/publication.md).
+- Un seul fichier, `granulo-ha.yaml`, à importer dans ESPHome Device Builder.
+- Le bouton **Admin** ouvre les réglages depuis la jauge.
+- L’option `--pwa` installe la page comme une application Android, avec un certificat HTTPS individuel.
+- Des programmes `.bin` déjà compilés sont fournis. [Comment les utiliser](https://github.com/Mick7784/GranulO/blob/v2.0.1/docs/publication.md).
+
+**Mise à jour** · La version autonome se met à jour par USB uniquement.
 
 ## [v2.0.0](https://github.com/Mick7784/GranulO/releases/tag/v2.0.0) · 12 décembre 2026
 
-**Depuis la v1**, sauvegardez `secrets.yaml` et notez votre calibration avant de relancer l’assistant avec le même profil. Les configurations manuelles nécessitent deux nouvelles clés de consultation.
+**Des accès séparés et une page adaptée au téléphone.** Version Wi-Fi pour ESP32-C3.
 
-- Deux comptes distincts pour consulter le niveau et modifier les réglages.
+- Un compte pour consulter le niveau, un autre pour modifier les réglages.
 - Jauge et historique adaptés aux écrans de téléphone.
-- Ajout d’un raccourci sur Android et iPhone.
+- Raccourci sur l’écran d’accueil, sur Android et iPhone.
+
+**Mise à jour depuis la v1** · Sauvegardez `secrets.yaml` et notez votre calibration, puis relancez l’assistant avec le même profil. Si vous avez écrit votre configuration à la main, ajoutez les deux clés `pellet_view_username` et `pellet_view_password`.
 
 ## [v1.0.0](https://github.com/Mick7784/GranulO/releases/tag/v1.0.0) · 12 décembre 2026
 
-- Mesure du niveau de granulés en Wi-Fi, avec ou sans Home Assistant.
+**Première version publique.** Version Wi-Fi pour ESP32-C3, avec ou sans Home Assistant.
+
+- Mesure du niveau de granulés par laser, avec un capteur VL53L1X.
 - Estimation du poids disponible et des heures de chauffe restantes.
 - Historique sur 24 heures et 7 jours.
