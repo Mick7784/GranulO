@@ -2,7 +2,7 @@
 
 [GranulO by DomotiK Studio](../README.md) · [Historique des versions](../CHANGELOG.md)
 
-[**Télécharger Plateau-DK.3mf**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) · [Boîtier du capteur TOF400C](../boitier-capteur/README.md)
+[**Télécharger Plateau-DK.3mf**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf) · [Boîtier du capteur TOF400C](../boitier-capteur/README.md) · [**Couvercle XIAO ESP32C6, version Zigbee**](xiao-c6/README.md)
 
 <img src="compact.png" alt="Rendu du modèle 3MF, couvercle bicolore à gauche et intérieur du socle à droite" width="650">
 

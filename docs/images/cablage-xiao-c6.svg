@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="titre info">
+  <title id="titre">GranulO Zigbee · câblage de la XIAO ESP32C6</title>
+  <desc id="info">XIAO vue côté composants, USB-C en haut. Rouge de 3V3 à VIN, noir de GND à GND, jaune de D4 à SDA, vert de D5 à SCL et bleu de D3 à SHUT. 5V et INT restent libres. Capteur vu côté marquages.</desc>
+  <style>
+    text {font-family:Arial,sans-serif;fill:#173c34;text-anchor:middle;font-size:19px}
+    .titre {font-size:25px;font-weight:bold}
+    .broche {font-size:21px;font-weight:bold;fill:#fff}
+    .libre {font-size:18px;fill:#b8c2c0}
+    .repere {font-weight:bold;font-size:18px}
+    .fil {stroke-width:9;stroke-linecap:round;fill:none}
+  </style>
+  <rect width="1000" height="610" rx="22" fill="#f5f4ed"/>
+  <text class="titre" x="500" y="41">Zigbee · XIAO ESP32C6 vers TOF400C</text>
+  <text x="500" y="73">Chaque couleur représente un fil. Reliez les deux extrémités de même couleur.</text>
+  <rect x="202" y="101" width="90" height="49" rx="9" fill="#c6d1ce" stroke="#718984" stroke-width="2"/>
+  <text class="repere" x="247" y="126">USB-C</text>
+  <rect x="146" y="139" width="202" height="296" rx="16" fill="#202c30"/>
+  <rect x="696" y="168" width="174" height="277" rx="16" fill="#202c30"/>
+  <g fill="#a2afaa"><circle cx="783" cy="188" r="10"/><circle cx="783" cy="425" r="10"/></g>
+  <g fill="#f5f4ed"><circle cx="783" cy="188" r="6"/><circle cx="783" cy="425" r="6"/></g>
+  <g>
+    <text class="libre" x="202" y="180">D0</text>
+    <circle cx="165" cy="173" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="202" y="218">D1</text>
+    <circle cx="165" cy="211" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="202" y="256">D2</text>
+    <circle cx="165" cy="249" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="broche" x="202" y="294">D3</text>
+    <path class="fil" d="M165 287H97" stroke="#2874c6"/>
+    <text class="repere" x="53" y="293">Bleu</text>
+    <circle cx="165" cy="287" r="8" fill="#e4c487"/>
+    <circle cx="165" cy="287" r="4" fill="#2874c6"/>
+  </g>
+  <g>
+    <text class="broche" x="202" y="332">D4</text>
+    <path class="fil" d="M165 325H97" stroke="#edbd05"/>
+    <text class="repere" x="53" y="331">Jaune</text>
+    <circle cx="165" cy="325" r="8" fill="#e4c487"/>
+    <circle cx="165" cy="325" r="4" fill="#edbd05"/>
+  </g>
+  <g>
+    <text class="broche" x="202" y="370">D5</text>
+    <path class="fil" d="M165 363H97" stroke="#278943"/>
+    <text class="repere" x="53" y="369">Vert</text>
+    <circle cx="165" cy="363" r="8" fill="#e4c487"/>
+    <circle cx="165" cy="363" r="4" fill="#278943"/>
+  </g>
+  <g>
+    <text class="libre" x="202" y="408">D6</text>
+    <circle cx="165" cy="401" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="292" y="180">5V</text>
+    <circle cx="329" cy="173" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="broche" x="292" y="218">GND</text>
+    <path class="fil" d="M329 211H397" stroke="#18191b"/>
+    <text class="repere" x="441" y="217">Noir</text>
+    <circle cx="329" cy="211" r="8" fill="#e4c487"/>
+    <circle cx="329" cy="211" r="4" fill="#18191b"/>
+  </g>
+  <g>
+    <text class="broche" x="292" y="256">3V3</text>
+    <path class="fil" d="M329 249H397" stroke="#d53532"/>
+    <text class="repere" x="441" y="255">Rouge</text>
+    <circle cx="329" cy="249" r="8" fill="#e4c487"/>
+    <circle cx="329" cy="249" r="4" fill="#d53532"/>
+  </g>
+  <g>
+    <text class="libre" x="292" y="294">D10</text>
+    <circle cx="329" cy="287" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="292" y="332">D9</text>
+    <circle cx="329" cy="325" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="292" y="370">D8</text>
+    <circle cx="329" cy="363" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="libre" x="292" y="408">D7</text>
+    <circle cx="329" cy="401" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="broche" x="785" y="218">VIN</text>
+    <path class="fil" d="M715 211H647" stroke="#d53532"/>
+    <text class="repere" x="603" y="217">Rouge</text>
+    <circle cx="715" cy="211" r="8" fill="#e4c487"/>
+    <circle cx="715" cy="211" r="4" fill="#d53532"/>
+  </g>
+  <g>
+    <text class="broche" x="785" y="256">GND</text>
+    <path class="fil" d="M715 249H647" stroke="#18191b"/>
+    <text class="repere" x="603" y="255">Noir</text>
+    <circle cx="715" cy="249" r="8" fill="#e4c487"/>
+    <circle cx="715" cy="249" r="4" fill="#18191b"/>
+  </g>
+  <g>
+    <text class="broche" x="785" y="294">SDA</text>
+    <path class="fil" d="M715 287H647" stroke="#edbd05"/>
+    <text class="repere" x="603" y="293">Jaune</text>
+    <circle cx="715" cy="287" r="8" fill="#e4c487"/>
+    <circle cx="715" cy="287" r="4" fill="#edbd05"/>
+  </g>
+  <g>
+    <text class="broche" x="785" y="332">SCL</text>
+    <path class="fil" d="M715 325H647" stroke="#278943"/>
+    <text class="repere" x="603" y="331">Vert</text>
+    <circle cx="715" cy="325" r="8" fill="#e4c487"/>
+    <circle cx="715" cy="325" r="4" fill="#278943"/>
+  </g>
+  <g>
+    <text class="libre" x="785" y="370">INT · libre</text>
+    <circle cx="715" cy="363" r="5" fill="#768c86"/>
+  </g>
+  <g>
+    <text class="broche" x="785" y="408">SHUT</text>
+    <path class="fil" d="M715 401H647" stroke="#2874c6"/>
+    <text class="repere" x="603" y="407">Bleu</text>
+    <circle cx="715" cy="401" r="8" fill="#e4c487"/>
+    <circle cx="715" cy="401" r="4" fill="#2874c6"/>
+  </g>
+  <path d="M500 128V574" stroke="#d6ded7" stroke-width="2"/>
+  <text class="titre" x="250" y="480">XIAO ESP32C6</text>
+  <text x="250" y="512" font-weight="bold">Vue côté composants.</text>
+  <text x="250" y="544">Au dos, gauche et droite sont inversées :</text>
+  <text x="250" y="570">fiez-vous au nom des broches.</text>
+  <text class="titre" x="750" y="516">TOF400C · VL53L1X</text>
+  <text x="750" y="548" font-weight="bold">Vue côté marquages.</text>
+  <text x="750" y="576">Le laser est de l’autre côté.</text>
+</svg>

@@ -44,6 +44,9 @@ int main() {
   assert(valid_setting(2, 100, 60, 10, 28, true));
   assert(valid_setting(3, 25.5f, 60, 10, 25.4f, true));
   assert(valid_setting(4, 25.5f, 60, 10, 25.4f, true));
+  // Trémie remplie jusqu'au capteur : le plein peut valoir 0.
+  assert(valid_setting(4, 0, 60, 10, 0.2f, true));
+  assert(valid_setting(4, 0.5f, 60, 10, 0.3f, true));
   for (int i = 0; i < 5; i++) {
     assert(!valid_setting(i, NAN, 60, 10, 28, true));
     assert(!valid_setting(i, 140, 60, 10, 28, true));

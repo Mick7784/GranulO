@@ -20,7 +20,7 @@ Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été 
 
 Avant de souder, [mesurez la longueur des cinq fils sur votre poêle](../README.md#longueur-fils). Prévoyez assez de jeu pour ouvrir le couvercle et décrocher le boîtier sans tirer sur les soudures.
 
-1. Débranchez l’USB. Vérifiez le [schéma des cinq fils](../docs/images/cablage.svg). Sur le TOF400C, **les fils entrent côté laser et les soudures se font côté marquages**. Laissez INT libre.
+1. Débranchez l’USB. Vérifiez le schéma des cinq fils, [ESP32-C3](../docs/images/cablage.svg) ou [XIAO ESP32C6](../docs/images/cablage-xiao-c6.svg). Sur le TOF400C, **les fils entrent côté laser et les soudures se font côté marquages**. Laissez INT libre.
 2. Faites un essai à blanc. Posez la carte dans le socle **laser vers le haut**, soudures côté fond et rangée de fils vers la sortie du câble. Vérifiez que la carte repose sans contrainte et qu’aucune soudure ne bute contre le fond.
 3. Si vous utilisez les deux aimants de **Ø 6 × 2,6 mm**, retirez la carte puis fixez les aimants dans les logements ronds aux extrémités. Laissez durcir la colle avant de replacer la carte. Gardez les aimants hors de portée des enfants.
 4. Faites passer les cinq fils le long du bord, à l’écart de la lentille. Logez la gaine d’environ 4 mm de diamètre dans la gorge nervurée. Retirez le film de transport s’il y en a un.

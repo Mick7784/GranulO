@@ -1,6 +1,6 @@
 # Ajouter GranulO en Wi-Fi à Home Assistant
 
-Ce guide utilise la connexion Wi-Fi de l’ESP32-C3 et l’intégration ESPHome. Une version Zigbee est prévue pour les installations Home Assistant déjà équipées d’un réseau Zigbee. Son guide d’appairage sera publié séparément.
+Ce guide utilise la connexion Wi-Fi de l’ESP32-C3 et l’intégration ESPHome. Si vous avez déjà un réseau Zigbee avec Zigbee2MQTT, consultez le [guide Zigbee](zigbee.md).
 
 Cette variante garde la même jauge accessible dans le navigateur. Elle ajoute la connexion chiffrée à Home Assistant, des diagnostics et les mises à jour réseau ESPHome. La carte continue de mesurer si Home Assistant est arrêté.
 
@@ -12,7 +12,7 @@ Cette variante garde la même jauge accessible dans le navigateur. Elle ajoute l
 4. Suivez les instructions USB de l’étape 4. La carte tente de rejoindre directement votre box. Ouvrez [la jauge](http://granulo.local/) avec votre identifiant et votre mot de passe web. Si le réseau est inaccessible, attendez que la carte ait démarré puis maintenez BOOT pendant 3 secondes. Reprenez l’étape 5 avec le compte administrateur.
 5. Ouvrez Home Assistant puis **Paramètres → Appareils et services**. Si **GranulO** apparaît dans les appareils découverts, choisissez **Configurer**. Sinon, cliquez sur **Ajouter une intégration**, recherchez **ESPHome**, saisissez `granulo.local` ou l’adresse IP de la carte, et laissez le port `6053`.
 6. Si Home Assistant réclame une clé de chiffrement, copiez la valeur de `api_encryption_key` sans guillemets. Validez et affectez une pièce. [Aide officielle de l’intégration ESPHome](https://www.home-assistant.io/integrations/esphome/).
-7. Effectuez le test au carton et la calibration des étapes 6 et 7. Comparez le niveau et le poids dans la jauge et dans Home Assistant. Le capteur **Pellets niveau bas** change d’état après 60 secondes de stabilité. Une notification sur téléphone demande une automatisation séparée.
+7. Effectuez le test au carton et la calibration des étapes 6 et 7. Comparez le niveau et le poids dans la jauge et dans Home Assistant. Le capteur **Pellets niveau bas** change d’état après 60 secondes de stabilité. Une notification sur téléphone demande une automatisation séparée. **Blocages capteur** compte les arrêts du VL53L1X et **Cause dernier blocage** aide à trouver l’origine. [Signification des codes](zigbee.md#dépannage).
 
 ## Changer de profil ou mettre à jour
 
