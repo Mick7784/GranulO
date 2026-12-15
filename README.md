@@ -41,8 +41,7 @@ Un capteur laser, caché sous le couvercle de la trémie, mesure la distance jus
 | **La carte** | XIAO ESP32C6 | ESP32-C3 Super Mini |
 | **Le guide** | **Cette page. Continuez !** 👇 | [Version Wi-Fi](docs/wifi.md), [avec ou sans Home Assistant](docs/home-assistant.md) |
 
-> [!TIP]
-> Choisissez **avant d’acheter la carte** : chaque version a la sienne. Le capteur et son boîtier sont les mêmes.
+👉 Choisissez **avant d’acheter la carte** : chaque version a la sienne. Le capteur et son boîtier sont les mêmes.
 
 ## 🗺️ Le parcours
 
@@ -75,7 +74,7 @@ Un capteur laser, caché sous le couvercle de la trémie, mesure la distance jus
 | 🤏 | **2 manchons** de [gaine thermorétractable](https://link.amazon/B01CFkJVV) | Ils passent sur la tresse et se resserrent sur les fils. |
 | 🧲 | **6 aimants** [ronds de 6 mm](https://link.amazon/B0iTjkedX) | **2,6 mm** d’épaisseur réelle. La fiche annonce 3 mm. |
 | 🔌 | **1 alimentation USB** [5 V](https://link.amazon/B0aMF96YV) | Un vieux chargeur de téléphone peut suffire. |
-| 🔗 | **1 câble USB** [de données](https://link.amazon/B0bXxPAh4) | USB-C côté carte. Certains câbles ne font que charger. |
+| 🔗 | **1 câble USB** [de données](https://link.amazon/B0bXxPAh4) | Celui-ci est en USB-C des deux côtés. Attention, certains câbles ne font que charger. |
 | 🔥 | **De l’étain** [pour l’électronique](https://link.amazon/B0dS29bK9) | Avec un fer à souder et une pince à dénuder. |
 
 **Un pâté entre deux pastilles ?** Ça arrive à tout le monde. Ce [kit de flux et de tresse à dessouder](https://link.amazon/B07pkUK6W) aide à rattraper le coup. Il est facultatif.
@@ -95,8 +94,7 @@ Un capteur laser, caché sous le couvercle de la trémie, mesure la distance jus
 | [<img src="docs/images/3d/couvercle-carte.webp" width="210" alt="Couvercle de la carte, avec le logo DK et les boutons B et R">](boitier/xiao-c6/stl/couvercle_xiao_c6.stl) | [<img src="docs/images/3d/socle-carte.webp" width="210" alt="Socle de la carte, avec quatre logements d’aimants">](boitier/stl/socle.stl) | [<img src="docs/images/3d/capot-capteur.webp" width="210" alt="Capot du capteur, avec sa fenêtre ovale">](boitier-capteur/capot.stl) | [<img src="docs/images/3d/socle-capteur.webp" width="210" alt="Socle du capteur, avec deux logements d’aimants">](boitier-capteur/socle.stl) |
 | [**3MF**, deux couleurs](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/xiao-c6/Couvercle-XIAO-C6.3mf) | [**STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/stl/socle.stl) | [**STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/capot.stl) | [**STL**](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier-capteur/socle.stl) |
 
-> [!TIP]
-> **Cliquez sur une pièce pour la faire tourner en 3D**, directement dans GitHub.
+👆 **Cliquez sur une pièce pour la faire tourner en 3D**, directement dans GitHub.
 
 - **Matière** — Du **PETG** de préférence. Le PLA ramollit vers 55 à 60 °C.
 - **Couleurs** — Celles que vous voulez ! Le vert et l’orange servent ici à distinguer les pièces.
