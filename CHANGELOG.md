@@ -2,6 +2,10 @@
 
 [Dernière version stable](https://github.com/Mick7784/GranulO/releases/latest) · [Guide d’installation](README.md)
 
+## À venir
+
+- **Carte GranulO pour Home Assistant**, pour les versions Zigbee et Wi-Fi. [Installer la carte](docs/carte-home-assistant.md)
+
 ## [v2.1.0](https://github.com/Mick7784/GranulO/releases/tag/v2.1.0) · 15 décembre 2026
 
 **GranulO passe au Zigbee.** C’est désormais la version recommandée avec Home Assistant. Le Wi-Fi reste disponible comme alternative.
