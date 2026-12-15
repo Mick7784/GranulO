@@ -37,7 +37,7 @@ Prévoyez aussi un ordinateur connecté à Internet avec plusieurs Go libres, un
 **Boîtiers** — Imprimez le [plateau complet ESP32-C3 en 3MF](https://raw.githubusercontent.com/Mick7784/GranulO/main/boitier/Plateau-DK.3mf), qui contient le socle et le couvercle. [Impression et montage](../boitier/README.md). Le [boîtier du capteur](../boitier-capteur/README.md) est commun aux deux versions.
 
 > [!CAUTION]
-> GranulO est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Lisez les [précautions avant la pose](../README.md#boitiers) dans le guide principal.
+> GranulO est un indicateur. Il ne commande pas le poêle et ne remplace aucune sécurité. Lisez les [précautions avant la pose](../README.md#securite-poele) dans le guide principal.
 
 ## 2. Relier les cinq fils
 
