@@ -8,7 +8,7 @@
 
 Ce boîtier mesure environ **26,3 × 40,2 × 7 mm** une fois fermé. Il a été conçu pour le module **TOF400C** de 20 × 12,2 mm avec deux trous de fixation espacés de 16,4 mm. Vérifiez vos dimensions avant l’impression. Les cartes équipées d’un VL53L1X n’ont pas toutes la même forme.
 
-**Module à vérifier avant impression** — [dixfedy TOF400C avec VL53L1X](https://link.amazon/B01whYbW4).
+**Module à vérifier avant impression** — [dixfedy TOF400C avec VL53L1X](https://link.amazon/B01oUf8Sp).
 
 ## Imprimer les deux pièces
 
