@@ -52,7 +52,9 @@
       const named = (role) => ids.some((e) => e.startsWith('sensor.') && ROLES[role][1].test(plain(hass.states[e].attributes.friendly_name)));
       if (!(named('level') && named('kg') && named('distance'))) return null;
       const d = hass.devices?.[id];
-      return { id, name: d?.name_by_user || d?.name || id, roles: rolesOf(hass, ids) };
+      // En Wi-Fi, la surveillance de la carte est sur un sous-appareil relié à celui-ci
+      const sub = Object.entries(by).filter(([k]) => k !== id && hass.devices?.[k]?.via_device_id === id).flatMap(([, e]) => e);
+      return { id, name: d?.name_by_user || d?.name || id, roles: rolesOf(hass, [...ids, ...sub]) };
     }).filter(Boolean).sort((a, b) => Number(alive(hass.states[b.roles.level])) - Number(alive(hass.states[a.roles.level])));
   };
 
@@ -361,14 +363,18 @@ input{width:76px;height:36px;padding:0 8px;border-radius:8px;border:1px solid va
     async _load() {
       if (this._loading) return;
       this._loading = true; this._histAt = Date.now();
-      const { level, kg } = this._r, now = Date.now();
+      const { level, kg, valid } = this._r, now = Date.now();
       try {
         const r = await this._hass.callWS({
-          type: 'history/history_during_period', entity_ids: [level, kg].filter(Boolean), minimal_response: true, no_attributes: true,
+          type: 'history/history_during_period', entity_ids: [level, kg, valid].filter(Boolean), minimal_response: true, no_attributes: true,
           start_time: new Date(now - 7 * 24 * H).toISOString(), end_time: new Date(now).toISOString(),
         });
         const pts = (id) => (r[id] || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, v: parseFloat(p.s) })).filter((p) => Number.isFinite(p.t));
-        this._hist = { level: pts(level), kg: pts(kg) };
+        // Capteur bloqué : le niveau garde sa dernière valeur, seule la validité change
+        const ev = [...pts(level), ...(r[valid] || []).map((p) => ({ t: (p.lu ?? p.lc) * 1000, ok: p.s !== 'off' }))].filter((p) => Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
+        let ok = true, v = NaN;
+        const lv = ev.map((p) => { if ('ok' in p) ok = p.ok; else v = p.v; return { t: p.t, v: ok ? v : NaN }; });
+        this._hist = { level: lv, kg: pts(kg) };
       } catch (e) {
         this._hist ||= { level: [], kg: [], error: true };
         this._histAt = Date.now() - 9 * 60000; // nouvel essai dans une minute
