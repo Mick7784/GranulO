@@ -68,7 +68,7 @@ Un capteur laser, caché sous le couvercle de la trémie, mesure la distance jus
 | | Il vous faut | À vérifier |
 |:---:|---|---|
 | 🧠 | **1 carte** [Seeed Studio XIAO ESP32C6](https://link.amazon/B01LJxbey) | Sans barrettes de broches soudées. Les autres cartes ESP32-C6 n’ont pas le même brochage. |
-| 👁️ | **1 capteur** [TOF400C avec VL53L1X](https://link.amazon/B0inUT6E6) | Bien **VL53L1X**. Le VL53L0X est un autre capteur. |
+| 👁️ | **1 capteur** [TOF400C avec VL53L1X](https://link.amazon/B01oUf8Sp) | Bien **VL53L1X**. Le VL53L0X est un autre capteur. |
 | 🧵 | **5 fils souples** [26 AWG, 5 couleurs](https://link.amazon/B098T1kk7) | [Mesurez le trajet](#longueur-fils) avant de couper. |
 | 🐍 | **1 gaine tressée** [PET de 4 mm](https://link.amazon/B01i5FYby) | Une fois les fils dedans, environ 4 mm côté capteur et 5 mm côté carte. |
 | 🤏 | **2 manchons** de [gaine thermorétractable](https://link.amazon/B01CFkJVV) | Ils passent sur la tresse et se resserrent sur les fils. |
