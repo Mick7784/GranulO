@@ -6,6 +6,8 @@
 
 ## Ce qui apparaît dans Home Assistant
 
+📊 Pour tout voir d’un coup d’œil, ajoutez la [carte GranulO](carte-home-assistant.md) à votre tableau de bord.
+
 Zigbee ne transmet ni accents, ni boutons, ni textes. Les commandes sont donc des interrupteurs qui reviennent seuls sur arrêt. Les identifiants suivent le modèle `sensor.granulo_zigbee_analog_input_1`, où le numéro est celui du tableau.
 
 | N° | Mesure | Réglage | Commande | État |

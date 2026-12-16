@@ -308,6 +308,14 @@ Vérifiez enfin que **Distance tremie vide** et **Distance tremie pleine** ont p
 
 </details>
 
+### 📊 La cerise sur le granulé : la carte Home Assistant
+
+Niveau, kilos restants, poids à verser, courbe et réglages : tout tient dans une seule carte, à ajouter à votre tableau de bord.
+
+[![La carte GranulO avec un niveau correct, un niveau bas et ses réglages ouverts](docs/images/carte-ha.webp)](docs/carte-home-assistant.md)
+
+👉 [**Installer la carte**](docs/carte-home-assistant.md)
+
 **Envie d’aller plus loin ?** [Toutes les mesures et commandes](docs/zigbee.md) · [Surveiller la température du boîtier](docs/zigbee.md#temperature)
 
 ### 🧹 Le jour du ménage
@@ -363,7 +371,7 @@ GranulO vous a évité une soirée au froid ? Vous pouvez [**me payer un café**
 | [Boîtier de la carte XIAO](boitier/xiao-c6/README.md) | [Avec Home Assistant](docs/home-assistant.md) | [Historique des versions](CHANGELOG.md) |
 | [Boîtier du capteur](boitier-capteur/README.md) | [Sur le téléphone](docs/mobile.md) | [Logo et charte graphique](docs/identite/README.md) |
 | [Programme ESPHome](granulo-c6-zigbee.yaml) | [Programmes précompilés](docs/publication.md) | [Documentation ESPHome](https://esphome.io/install/) |
-| | [Boîtier ESP32-C3](boitier/README.md) · [Sécurité](docs/securite.md) | [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) |
+| [Carte Home Assistant](docs/carte-home-assistant.md) | [Boîtier ESP32-C3](boitier/README.md) · [Sécurité](docs/securite.md) | [Capteur VL53L1X](https://esphome.io/components/sensor/vl53l1x/) |
 
 ## ⚖️ Licence
 

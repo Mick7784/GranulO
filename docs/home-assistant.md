@@ -13,6 +13,7 @@ Cette variante garde la même jauge accessible dans le navigateur. Elle ajoute l
 5. Ouvrez Home Assistant puis **Paramètres → Appareils et services**. Si **GranulO** apparaît dans les appareils découverts, choisissez **Configurer**. Sinon, cliquez sur **Ajouter une intégration**, recherchez **ESPHome**, saisissez `granulo.local` ou l’adresse IP de la carte, et laissez le port `6053`.
 6. Si Home Assistant réclame une clé de chiffrement, copiez la valeur de `api_encryption_key` sans guillemets. Validez et affectez une pièce. [Aide officielle de l’intégration ESPHome](https://www.home-assistant.io/integrations/esphome/).
 7. Effectuez le test au carton et la calibration des étapes 6 et 7. Comparez le niveau et le poids dans la jauge et dans Home Assistant. Le capteur **Pellets niveau bas** change d’état après 60 secondes de stabilité. Une notification sur téléphone demande une automatisation séparée. **Blocages capteur** compte les arrêts du VL53L1X et **Cause dernier blocage** aide à trouver l’origine. [Signification des codes](zigbee.md#codes).
+8. Pour afficher la trémie sur votre tableau de bord, [ajoutez la carte GranulO](carte-home-assistant.md).
 
 ## Changer de profil ou mettre à jour
 
